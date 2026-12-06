@@ -1,0 +1,27 @@
+<BbButton Variant="ButtonVariant.Outline" OnClick="@(() => OpenWith("set"))">Open with "set" typed in</BbButton>
+
+<p>Search text: @searchQuery</p>
+
+<BbCommandDialog @bind-Open="isOpen" @bind-SearchQuery="searchQuery">
+    <BbCommandInput Placeholder="Type a command or search..." AutoFocus="true" />
+    <BbCommandList>
+        <BbCommandEmpty>No results found.</BbCommandEmpty>
+        <BbCommandGroup Heading="Suggestions">
+            <BbCommandItem Value="calendar">Calendar</BbCommandItem>
+            <BbCommandItem Value="calculator">Calculator</BbCommandItem>
+            <BbCommandItem Value="profile">Profile</BbCommandItem>
+            <BbCommandItem Value="settings">Settings</BbCommandItem>
+        </BbCommandGroup>
+    </BbCommandList>
+</BbCommandDialog>
+
+@code {
+    private bool isOpen;
+    private string searchQuery = string.Empty;
+
+    private void OpenWith(string query)
+    {
+        searchQuery = query;
+        isOpen = true;
+    }
+}

@@ -6,7 +6,8 @@
 <BbDialog @bind-Open="_isOpen" OnOpenChange="HandleOpenChange" @attributes="AdditionalAttributes">
     <BbDialogContent Class="@ClassNames.cn("bb:overflow-hidden bb:p-0 bb:shadow-lg", Class)">
         <BlazorBlueprint.Components.BbCommand OnValueChange="HandleValueChange"
-                                                   SearchQueryChanged="SearchQueryChanged"
+                                                   SearchQuery="@currentSearchQuery"
+                                                   SearchQueryChanged="HandleSearchQueryChanged"
                                                    FilterFunction="FilterFunction">
             @ChildContent
         </BlazorBlueprint.Components.BbCommand>
@@ -16,6 +17,11 @@
 @code {
     private bool _isOpen;
     private IDisposable? _shortcutRegistration;
+
+    // The search text the command shows. It follows the user's typing and takes a new SearchQuery
+    // from the parent; a parent render that repeats the old value leaves the typing alone.
+    private string currentSearchQuery = string.Empty;
+    private string lastSearchQueryParameter = string.Empty;
 
     /// <summary>
     /// The content to render inside the command dialog (CommandInput, CommandList, etc.).
@@ -73,6 +79,14 @@
     public bool CloseOnSelect { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets the search text. Use with <see cref="SearchQueryChanged"/>
+    /// (<c>@bind-SearchQuery</c>) to read what the user typed and to set or clear it from code.
+    /// The search is cleared when the dialog closes.
+    /// </summary>
+    [Parameter]
+    public string SearchQuery { get; set; } = string.Empty;
+
+    /// <summary>
     /// Event callback invoked when the search query changes (after debounce).
     /// </summary>
     [Parameter]
@@ -85,20 +99,35 @@
     [Parameter]
     public Func<CommandItemMetadata, string, bool>? FilterFunction { get; set; }
 
-    protected override void OnParametersSet()
+    protected override async Task OnParametersSetAsync()
     {
+        var searchQueryParameter = SearchQuery ?? string.Empty;
+        if (!string.Equals(searchQueryParameter, lastSearchQueryParameter, StringComparison.Ordinal))
+        {
+            lastSearchQueryParameter = searchQueryParameter;
+            currentSearchQuery = searchQueryParameter;
+        }
+
+        var wasOpen = _isOpen;
         _isOpen = Open;
+        if (wasOpen && !_isOpen)
+        {
+            await ClearSearchAsync();
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender && !string.IsNullOrEmpty(Shortcut))
         {
-            _shortcutRegistration = await KeyboardShortcuts.RegisterAsync(Shortcut, () =>
+            _shortcutRegistration = await KeyboardShortcuts.RegisterAsync(Shortcut, async () =>
             {
                 _isOpen = !_isOpen;
+                if (!_isOpen)
+                {
+                    await ClearSearchAsync();
+                }
                 StateHasChanged();
-                return Task.CompletedTask;
             }, allowInEditable: AllowShortcutInEditable);
         }
     }
@@ -106,10 +135,33 @@
     private async Task HandleOpenChange(bool open)
     {
         _isOpen = open;
+        if (!open)
+        {
+            await ClearSearchAsync();
+        }
         if (OpenChanged.HasDelegate)
         {
             await OpenChanged.InvokeAsync(open);
         }
+    }
+
+    private async Task HandleSearchQueryChanged(string query)
+    {
+        currentSearchQuery = query;
+        await SearchQueryChanged.InvokeAsync(query);
+    }
+
+    // The command is rebuilt empty on the next open, so a closed dialog reports an empty search:
+    // a bound value, or results the parent loaded for the old text, would otherwise be left stale.
+    private async Task ClearSearchAsync()
+    {
+        if (currentSearchQuery.Length == 0)
+        {
+            return;
+        }
+
+        currentSearchQuery = string.Empty;
+        await SearchQueryChanged.InvokeAsync(string.Empty);
     }
 
     private async Task HandleValueChange(string value)

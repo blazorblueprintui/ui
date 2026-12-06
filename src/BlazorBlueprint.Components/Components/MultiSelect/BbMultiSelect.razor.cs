@@ -118,6 +118,14 @@ public partial class BbMultiSelect<TValue> : ComponentBase, IAsyncDisposable
     public string? EmptyMessage { get; set; }
 
     /// <summary>
+    /// Gets or sets the text in the search box. Use with <see cref="SearchQueryChanged"/>
+    /// (<c>@bind-SearchQuery</c>) to read what the user typed and to set or clear it from code.
+    /// A new value replaces what the user typed; rendering again with the same value does not.
+    /// </summary>
+    [Parameter]
+    public string SearchQuery { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the callback invoked when the search query changes.
     /// Use for server-side filtering or loading external data. When set, the component
     /// bypasses its internal text filter and trusts the consumer to control the displayed items.
@@ -299,6 +307,12 @@ public partial class BbMultiSelect<TValue> : ComponentBase, IAsyncDisposable
     private string _searchQuery = string.Empty;
 
     /// <summary>
+    /// The last <see cref="SearchQuery"/> the parent supplied. Only a value that differs from it is
+    /// applied, so a parent that never sets the parameter does not wipe the search on its renders.
+    /// </summary>
+    private string lastSearchQueryParameter = string.Empty;
+
+    /// <summary>
     /// Gets a unique identifier for this multiselect instance.
     /// </summary>
     private string Id { get; set; } = $"multiselect-{Guid.NewGuid():N}";
@@ -405,6 +419,13 @@ public partial class BbMultiSelect<TValue> : ComponentBase, IAsyncDisposable
     {
         _parametersChanged = true;
         base.OnParametersSet();
+
+        var searchQueryParameter = SearchQuery ?? string.Empty;
+        if (!string.Equals(searchQueryParameter, lastSearchQueryParameter, StringComparison.Ordinal))
+        {
+            lastSearchQueryParameter = searchQueryParameter;
+            _searchQuery = searchQueryParameter;
+        }
 
         // Filter out null options for safety (Options mode only)
         Options = Options?.Where(o => o != null);
@@ -977,7 +998,7 @@ public partial class BbMultiSelect<TValue> : ComponentBase, IAsyncDisposable
     /// <summary>
     /// Gets the current search query for item visibility filtering.
     /// </summary>
-    internal string SearchQuery => _searchQuery;
+    internal string CurrentSearchQuery => _searchQuery;
 
     /// <summary>
     /// Whether external filtering is active (consumer handles search via SearchQueryChanged).

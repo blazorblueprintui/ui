@@ -10,21 +10,12 @@ namespace BlazorBlueprint.Tests.Conventions;
 /// <c>@bind-X</c> sets both <c>X</c> and <c>XChanged</c>. Without an <c>X</c> parameter the value
 /// falls into the unmatched attributes and is rendered as an HTML attribute: the binding compiles,
 /// flows outwards only, and ignores a value set from code without any error. That is how
-/// <c>@bind-SelectedItems</c> on the data grid failed (#659).
+/// <c>@bind-SelectedItems</c> on the data grid failed (#659), and <c>@bind-SearchQuery</c> on the
+/// multi select, its form field and the command dialog.
 /// </para>
 /// </summary>
 public class TwoWayBindingParameterTests
 {
-    /// <summary>
-    /// Callbacks with the same defect that are not fixed yet. Do not add to this list.
-    /// </summary>
-    private static readonly string[] KnownOffenders =
-    [
-        "BlazorBlueprint.Components.BbCommandDialog.SearchQueryChanged",
-        "BlazorBlueprint.Components.BbFormFieldMultiSelect`1.SearchQueryChanged",
-        "BlazorBlueprint.Components.BbMultiSelect`1.SearchQueryChanged",
-    ];
-
     [Fact]
     public void ChangedCallbacksOnAttributeCapturingComponentsHaveAValueParameter()
     {
@@ -47,7 +38,7 @@ public class TwoWayBindingParameterTests
             foreach (var callback in parameters.Where(IsChangedCallback))
             {
                 var valueName = callback.Name[..^"Changed".Length];
-                if (!names.Contains(valueName) && !KnownOffenders.Contains($"{type.FullName}.{callback.Name}"))
+                if (!names.Contains(valueName))
                 {
                     offenders.Add($"{type.FullName}.{callback.Name} has no {valueName} parameter");
                 }

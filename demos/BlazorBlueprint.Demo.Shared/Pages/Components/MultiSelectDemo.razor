@@ -469,6 +469,35 @@
         <CodeBlock Source="Components/MultiSelect/infinite-scroll-compositional.txt" />
     </section>
 
+    <!-- Binding the Search -->
+    <section class="space-y-4">
+        <h2 class="text-2xl font-semibold">Binding the Search</h2>
+        <p class="text-sm text-muted-foreground">
+            Use <code class="bg-muted px-1 py-0.5 rounded text-sm">@@bind-SearchQuery</code> to read the search text
+            and to set or clear it from code. Binding the search hands the filtering to you, as
+            <code class="bg-muted px-1 py-0.5 rounded text-sm">SearchQueryChanged</code> does, so filter the options
+            yourself. The search is cleared when the list closes.
+        </p>
+        <div class="flex flex-col gap-2">
+            <div class="flex gap-2">
+                <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => boundSearchQuery = "script")">Search for "script"</BbButton>
+                <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => boundSearchQuery = string.Empty)">Clear search</BbButton>
+            </div>
+            <BbMultiSelect TValue="string"
+                         Options="@BoundSearchOptions"
+                         @bind-Values="boundSearchValues"
+                         @bind-SearchQuery="boundSearchQuery"
+                         Placeholder="Select languages..."
+                         TriggerId="multiselect-demo-bound-search"
+                         Class="w-[320px]" />
+            <div class="rounded-lg border p-4 bg-muted/50">
+                <p class="text-sm"><span class="font-medium">Search text:</span> <span class="font-mono" data-testid="multiselect-bound-search">@(boundSearchQuery.Length > 0 ? boundSearchQuery : "(empty)")</span></p>
+            </div>
+        </div>
+
+        <CodeBlock Source="Components/MultiSelect/bind-search-query.txt" />
+    </section>
+
     <!-- Accessibility -->
 
     <!-- API Reference -->
@@ -565,6 +594,12 @@
                 <ApiParameter Name="EmptyMessage" Type="string" Default="&quot;No results found.&quot;">
                     Message displayed when no items match the search.
                 </ApiParameter>
+                <ApiParameter Name="SearchQuery" Type="string" Default="&quot;&quot;">
+                    The text in the search box. Use <code>@@bind-SearchQuery</code> for two-way binding. Assign a new value to set or clear the search from code; rendering again with the same value leaves the user's typing alone.
+                </ApiParameter>
+                <ApiParameter Name="SearchQueryChanged" Type="EventCallback&lt;string&gt;">
+                    Callback invoked when the search text changes, and with an empty string when the list closes. When set, the component stops filtering and shows the options you give it.
+                </ApiParameter>
                 <ApiParameter Name="ShowSelectAll" Type="bool" Default="true">
                     Whether to show the Select All option.
                 </ApiParameter>
@@ -641,6 +676,13 @@
     private IEnumerable<string>? footerValues = [];
     private readonly SelectOption<string>[] footerOptions = [new("Design", "Design"), new("Engineering", "Engineering"), new("Support", "Support")];
     private Task ApplyFooterSelection() => footerSelect?.CloseAsync() ?? Task.CompletedTask;
+
+    // Binding the search example
+    private IEnumerable<string>? boundSearchValues;
+    private string boundSearchQuery = string.Empty;
+
+    private IEnumerable<SelectOption<string>> BoundSearchOptions => languages
+        .Where(o => o.Text.Contains(boundSearchQuery, StringComparison.OrdinalIgnoreCase));
 
     protected override void OnInitialized()
     {
