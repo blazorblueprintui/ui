@@ -292,6 +292,38 @@
         <CodeBlock Source="Components/DataGrid/row-selection.txt" />
     </div>
 
+    <!-- ── Binding the Selection (@bind-SelectedItems) ────────────── -->
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Binding the Selection</h2>
+            <p class="text-sm text-muted-foreground">
+                Use <code class="bg-muted px-1 py-0.5 rounded">@@bind-SelectedItems</code> to read the selection
+                and to set it from code. Assign a new collection and the grid replaces its selection with
+                those rows, matching them by <code class="bg-muted px-1 py-0.5 rounded">ItemKey</code> when one
+                is set.
+            </p>
+        </div>
+        <div class="flex gap-2">
+            <BbButton Variant="ButtonVariant.Outline" OnClick="SelectFirstThreeBound">Select the first three</BbButton>
+            <BbButton Variant="ButtonVariant.Outline" OnClick="ClearBoundSelection">Clear</BbButton>
+        </div>
+        <BbDataGrid TData="Person" Items="@people" InitialPageSize="5"
+                   ItemKey="@(p => p.Id)"
+                   SelectionMode="DataTableSelectionMode.Multiple"
+                   @bind-SelectedItems="boundSelectedPeople">
+            <Columns>
+                <BbDataGridSelectColumn TData="Person" />
+                <BbDataGridPropertyColumn TData="Person" TProp="string" Property="@(p => p.Name)" Sortable />
+                <BbDataGridPropertyColumn TData="Person" TProp="string" Property="@(p => p.Email)" />
+                <BbDataGridPropertyColumn TData="Person" TProp="string" Property="@(p => p.Department)" Sortable />
+            </Columns>
+        </BbDataGrid>
+        <p class="text-sm text-muted-foreground">
+            Selected: <span class="font-medium">@boundSelectedPeople.Count</span>
+        </p>
+        <CodeBlock Source="Components/DataGrid/bind-selected-items.txt" />
+    </div>
+
     <!-- ── Selection Behaviour (Replace) ──────────────────────────── -->
     <div class="space-y-4">
         <div class="space-y-2">
@@ -1314,6 +1346,9 @@
                 <ApiParameter Name="SelectionBehavior" Type="DataGridSelectionBehavior" Default="Toggle">
                     How clicking a row changes the selection. Toggle, the default and the long-standing behaviour, flips one row per click and ignores modifier keys. Replace gives the conventions a user brings from a file explorer: a plain click selects only the clicked row, Shift+Click selects the range from the anchor row, and Ctrl+Click (Cmd+Click on macOS) adds or removes one row; clicking the only selected row clears the selection. The range extends from the anchor — the row of the last plain click or Ctrl+Click — not from the last selected row, and repeated Shift+Clicks re-extend from that same anchor. Range and additive selection need SelectionMode.Multiple, and a range covers the current page's rows. Select-column checkboxes and the Space and Enter keys keep toggle semantics under either behaviour.
                 </ApiParameter>
+                <ApiParameter Name="SelectedItems" Type="IReadOnlyCollection&lt;TData&gt;?" Default="null">
+                    The selected rows. Use @@bind-SelectedItems for two-way binding. Assign a new collection to change the selection from code: the grid replaces its selection with those rows, matching them by ItemKey when one is set, and does not invoke SelectedItemsChanged for it. Changing the contents of the same collection instance is not noticed. Leave it null to let the grid keep its own selection.
+                </ApiParameter>
                 <ApiParameter Name="SelectedItemsChanged" Type="EventCallback&lt;IReadOnlyCollection&lt;TData&gt;&gt;">
                     Event callback invoked when the selected items change.
                 </ApiParameter>
@@ -1975,6 +2010,12 @@
             }
         }
     }
+
+    private IReadOnlyCollection<Person> boundSelectedPeople = Array.Empty<Person>();
+
+    private void SelectFirstThreeBound() => boundSelectedPeople = people.Take(3).ToList();
+
+    private void ClearBoundSelection() => boundSelectedPeople = Array.Empty<Person>();
 
     private void HandleSelectionChanged(IReadOnlyCollection<Person> selected)
     {
