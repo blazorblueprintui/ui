@@ -55,6 +55,12 @@ function handleKeyDown(event) {
         return;
     }
 
+    // Some keydown events carry no key: Chrome and Edge fire one when a value
+    // is picked from the autofill list. There is nothing to match.
+    if (typeof event.key !== 'string' || event.key === '') {
+        return;
+    }
+
     const normalizedKey = getNormalizedKey(event);
 
     // Skip editable elements unless this registration opts in.
@@ -134,6 +140,10 @@ function getNormalizedKey(event) {
  * @returns {string} Normalized key name
  */
 function normalizeKeyName(key) {
+    if (typeof key !== 'string') {
+        return '';
+    }
+
     const lowerKey = key.toLowerCase();
 
     // Handle special key names
