@@ -122,11 +122,7 @@
         {
             _shortcutRegistration = await KeyboardShortcuts.RegisterAsync(Shortcut, async () =>
             {
-                _isOpen = !_isOpen;
-                if (!_isOpen)
-                {
-                    await ClearSearchAsync();
-                }
+                await HandleOpenChange(!_isOpen);
                 StateHasChanged();
             }, allowInEditable: AllowShortcutInEditable);
         }
@@ -135,13 +131,15 @@
     private async Task HandleOpenChange(bool open)
     {
         _isOpen = open;
-        if (!open)
-        {
-            await ClearSearchAsync();
-        }
+        // The parent hears about the close first: the cleared search re-renders a bound parent,
+        // and one still holding Open = true at that point would open the dialog again.
         if (OpenChanged.HasDelegate)
         {
             await OpenChanged.InvokeAsync(open);
+        }
+        if (!open)
+        {
+            await ClearSearchAsync();
         }
     }
 
