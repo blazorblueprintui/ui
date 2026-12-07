@@ -7,6 +7,30 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 
+## 2026-11-13 (v4.2.1)
+
+### Upgrade notes
+
+- **DataGrid `SelectedItems`.** `BbDataGrid` has a new `SelectedItems` parameter. A page that wrote `SelectedItems="..."` or `@bind-SelectedItems` before had its value ignored; the grid now selects those rows (#659).
+- **`SearchQuery` on MultiSelect, FormFieldMultiSelect and CommandDialog.** `BbMultiSelect`, `BbFormFieldMultiSelect` and `BbCommandDialog` have a new `SearchQuery` parameter. A page that wrote `SearchQuery="..."` or `@bind-SearchQuery` on one of them before had its value ignored; the component now shows that text in its search box. `BbCommandDialog` also invokes `SearchQueryChanged` with an empty string when it closes with a search typed in, as the multi select and combobox already did, and its `Shortcut` now invokes `OpenChanged`, so a bound `Open` follows the toggle. Without that, a parent binding both `Open` and the search re-opened the dialog the moment the shortcut closed it (#659).
+- **DataGrid primitive event order.** In `DataGridContext`, sorting and paging (`ToggleSort`, `SetSort`, `GoToPage`, `NextPage`, `PreviousPage`, `ChangePageSize`) now run the sort or page callback before raising the state-changed notification, so a subscriber sees the state after the callback has run (#655).
+
+### Fixed
+
+- **DataGrid performance** (#655):
+  - A page change or sort renders each row once. Before, a page change rendered every row twice and a sort click three or four times, whether or not `State` was bound.
+  - Opening or closing a column's filter popover or column menu no longer re-renders the rows. At 100 rows, opening a filter went from 42 ms to 9 ms.
+  - Body cells render as plain `<td>` elements, and row and cell classes, pinned-column offsets and column IDs are computed once per render instead of once per cell.
+  - A property or template column with a cell template no longer reads and formats the cell's value only for the template to ignore it.
+  - In a published WebAssembly build at 100 rows, a page change on a fully featured grid takes about 34 ms and a sort about 53 ms.
+- **`ClassNames.cn()`** caches its results, so components that build the same classes on every render skip the Tailwind merge. Class name validation no longer uses a regular expression, and it rejects the same names as before.
+- **Text inputs lost typed characters on a slow connection.** On Blazor Server, `BbInput`, `BbInputField`, `BbTextarea`, `BbInputGroupInput` and `BbInputGroupTextarea` with `UpdateTiming.Immediate` or `Debounced` replaced the text with an older value when the server's answer arrived after more had been typed. The typed text is now kept, and a value the server sets (cleared, replaced or reformatted) is applied once the server has caught up with the typing (#663).
+- **DataGrid**: `@bind-SelectedItems` now works in both directions. The grid had no `SelectedItems` parameter, so a selection set from code was ignored without an error. Assigning a new collection replaces the selection, matching rows by `ItemKey` when one is set (#659).
+- **MultiSelect, FormFieldMultiSelect, CommandDialog**: `@bind-SearchQuery` now works in both directions. Like the grid, they had a `SearchQueryChanged` callback but no `SearchQuery` parameter, so search text set or cleared from code was ignored. A test now fails the build if a component has an `XChanged` callback without an `X` parameter (#659).
+- **DashboardGrid**: an idle grid in .NET MAUI Blazor Hybrid no longer asks its script to compact the layout about 250 times a second. A compact that moves no widget also no longer re-renders the grid or raises `OnLayoutChanged` (#658).
+- **Keyboard shortcuts**: a `keydown` with no `key`, which Chrome and Edge fire when a value is picked from the autofill list, no longer throws on every page that loads a Blueprint component (#661).
+- **Select**: Escape closes the list straight after it is opened with the mouse in Safari, where it was ignored until the list had taken focus (#649).
+
 ## 2026-11-07 (v4.2.0)
 
 ### Upgrade notes

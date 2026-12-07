@@ -169,6 +169,9 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     // ItemKey tracking
     private Func<TData, object>? _lastItemKey;
 
+    // The last SelectedItems parameter value applied, to tell a new collection from a re-render.
+    private IReadOnlyCollection<TData>? lastSelectedItemsParameter;
+
     // ShouldRender tracking
     private bool _parametersChanged;
     private IEnumerable<TData>? _lastItems;
@@ -262,6 +265,19 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     /// </remarks>
     [Parameter]
     public DataGridSelectionBehavior SelectionBehavior { get; set; } = DataGridSelectionBehavior.Toggle;
+
+    /// <summary>
+    /// The selected rows. Use <c>@bind-SelectedItems</c> for two-way binding.
+    /// </summary>
+    /// <remarks>
+    /// Assign a new collection to change the selection from code: the grid replaces its selection
+    /// with those rows, matching them by <see cref="ItemKey"/> when one is set, and does not raise
+    /// <see cref="SelectedItemsChanged"/> for it. Changing the contents of the same collection
+    /// instance is not noticed. Leave it <c>null</c> (the default) to let the grid keep its own
+    /// selection.
+    /// </remarks>
+    [Parameter]
+    public IReadOnlyCollection<TData>? SelectedItems { get; set; }
 
     /// <summary>
     /// Event callback for selection changes.
@@ -866,6 +882,8 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
         {
             ApplyItemKeyComparer();
         }
+
+        ApplySelectedItemsParameter();
 
         // Detect external state mutations (e.g., Restore() or Reset() called from outside)
         var externalStateChanged = _gridState.Version != _lastGridStateVersion;
@@ -4217,6 +4235,43 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
 
     private bool IsSomeSelected() =>
         _gridState.Selection.AreSomeSelected(_processedData);
+
+    /// <summary>
+    /// Replaces the selection when the <see cref="SelectedItems"/> parameter holds a collection
+    /// the grid has not seen. The grid reports its own selection as one live collection, so a
+    /// bound parent hands that same instance back and nothing is replaced.
+    /// </summary>
+    private void ApplySelectedItemsParameter()
+    {
+        if (ReferenceEquals(SelectedItems, lastSelectedItemsParameter))
+        {
+            return;
+        }
+
+        lastSelectedItemsParameter = SelectedItems;
+
+        var selection = _gridState.Selection;
+        if (SelectedItems == null || ReferenceEquals(SelectedItems, selection.SelectedItems))
+        {
+            return;
+        }
+
+        var incoming = SelectedItems.Where(item => item != null).ToList();
+        var anchor = selection.Anchor;
+
+        selection.Clear();
+        foreach (var item in incoming)
+        {
+            selection.Select(item);
+        }
+
+        if (anchor != null && selection.IsSelected(anchor))
+        {
+            selection.Anchor = anchor;
+        }
+
+        _stateVersion++;
+    }
 
     private void ApplyItemKeyComparer()
     {

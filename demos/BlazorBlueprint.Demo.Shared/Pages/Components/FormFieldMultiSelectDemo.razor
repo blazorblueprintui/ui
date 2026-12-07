@@ -333,6 +333,34 @@
         <CodeBlock Source="Components/FormFieldMultiSelect/infinite-scroll-compositional.txt" />
     </div>
 
+    <!-- Binding the Search -->
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Binding the Search</h2>
+            <p class="text-sm text-muted-foreground">
+                Use <code class="text-xs bg-muted px-1 py-0.5 rounded">@@bind-SearchQuery</code> to read the search text
+                and to set or clear it from code. Binding the search hands the filtering to you, so filter the options
+                yourself. The search is cleared when the list closes.
+            </p>
+        </div>
+        <div class="flex gap-2">
+            <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => boundSearchQuery = "script")">Search for "script"</BbButton>
+            <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => boundSearchQuery = string.Empty)">Clear search</BbButton>
+        </div>
+        <div class="max-w-md">
+            <BbFormFieldMultiSelect TValue="string"
+                                  Options="@BoundSearchOptions"
+                                  @bind-Values="boundSearchValues"
+                                  @bind-SearchQuery="boundSearchQuery"
+                                  Label="Languages"
+                                  Placeholder="Select languages..."
+                                  HelperText="@($"Search text: {(boundSearchQuery.Length > 0 ? boundSearchQuery : "(empty)")}")"
+                                  MatchTriggerWidth="true"
+                                  InputClass="w-full" />
+        </div>
+        <CodeBlock Source="Components/FormFieldMultiSelect/bind-search-query.txt" />
+    </div>
+
     <AccessibilityList>
         <AriaAttributes>
             <AccessibilityItem>Label's <code>for</code> points at the trigger button via a generated ID, so screen readers announce the label with the trigger</AccessibilityItem>
@@ -387,6 +415,12 @@
                 </ApiParameter>
                 <ApiParameter Name="EmptyMessage" Type="string?" Default="null">
                     Message displayed when no items match the search. When null, the inner MultiSelect uses the localized <code>MultiSelect.EmptyMessage</code> key (&quot;No results found.&quot;).
+                </ApiParameter>
+                <ApiParameter Name="SearchQuery" Type="string" Default="&quot;&quot;">
+                    The text in the search box. Use <code>@@bind-SearchQuery</code> for two-way binding. Assign a new value to set or clear the search from code.
+                </ApiParameter>
+                <ApiParameter Name="SearchQueryChanged" Type="EventCallback&lt;string&gt;">
+                    Callback invoked when the search text changes, and with an empty string when the list closes. When set, the component stops filtering and shows the options you give it.
                 </ApiParameter>
                 <ApiParameter Name="ShowSelectAll" Type="bool" Default="true">
                     Whether to show the Select All option.
@@ -443,6 +477,13 @@
     private IEnumerable<Guid>? _selectedProjects;
     private bool _formSubmitted;
     private MultiSelectFormModel _formModel = new();
+
+    // Binding the search example
+    private IEnumerable<string>? boundSearchValues;
+    private string boundSearchQuery = string.Empty;
+
+    private IEnumerable<SelectOption<string>> BoundSearchOptions => _languages
+        .Where(o => o.Text.Contains(boundSearchQuery, StringComparison.OrdinalIgnoreCase));
 
     private readonly SelectOption<string>[] _languages =
     [

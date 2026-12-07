@@ -1,0 +1,21 @@
+<div class="flex gap-2">
+    <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => searchQuery = "script")">Search for "script"</BbButton>
+    <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => searchQuery = string.Empty)">Clear search</BbButton>
+</div>
+
+<BbFormFieldMultiSelect TValue="string"
+                        Options="@FilteredLanguages"
+                        @bind-Values="selectedLanguages"
+                        @bind-SearchQuery="searchQuery"
+                        Label="Languages"
+                        Placeholder="Select languages..."
+                        HelperText="@($"Search text: {searchQuery}")" />
+
+@code {
+    private IEnumerable<string>? selectedLanguages;
+    private string searchQuery = string.Empty;
+
+    // Binding the search hands the filtering to you.
+    private IEnumerable<SelectOption<string>> FilteredLanguages => languages
+        .Where(o => o.Text.Contains(searchQuery, StringComparison.OrdinalIgnoreCase));
+}

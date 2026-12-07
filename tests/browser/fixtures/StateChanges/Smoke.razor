@@ -84,8 +84,30 @@
 <label for="lunch-trigger">Lunch</label>
 <BbMultiSelect TValue="string" Options="options" @bind-Values="lunch" TriggerId="lunch-trigger" />
 </section>
+<section id="slow-typing">
+<BbInput aria-label="Immediate text" @bind-Value="immediateText" UpdateTiming="UpdateTiming.Immediate" />
+<p id="immediate-text">@immediateText</p>
+<BbInput aria-label="Debounced text" @bind-Value="debouncedText" UpdateTiming="UpdateTiming.Debounced" DebounceInterval="100" />
+<p id="debounced-text">@debouncedText</p>
+<button @onclick="() => immediateText = debouncedText = null">Clear typed text</button>
+<button @onclick="@(() => immediateText = "preset")">Preset typed text</button>
+<BbTextarea aria-label="Immediate notes" @bind-Value="immediateNotes" UpdateTiming="UpdateTiming.Immediate" />
+<p id="immediate-notes">@immediateNotes</p>
+<BbInputField TValue="string" aria-label="Immediate field" @bind-Value="immediateField" UpdateTiming="UpdateTiming.Immediate" />
+<p id="immediate-field">@immediateField</p>
+<BbInputGroup><BbInputGroupInput aria-label="Immediate group text" @bind-Value="immediateGroupText" UpdateTiming="UpdateTiming.Immediate" /></BbInputGroup>
+<p id="immediate-group-text">@immediateGroupText</p>
+<BbInput aria-label="Upper-case text" Value="@upperText" ValueChanged="value => upperText = value?.ToUpperInvariant()" UpdateTiming="UpdateTiming.Immediate" />
+<p id="upper-text">@upperText</p>
+</section>
 <BbPortalHost />
 @code {
+    private string? immediateText;
+    private string? debouncedText;
+    private string? immediateNotes;
+    private string? immediateField;
+    private string? immediateGroupText;
+    private string? upperText;
     private string? fruit;
     private readonly SelectOption<string>[] fruits = [new("apple", "Apple"), new("pear", "Pear")];
     private bool pickerDialogOpen;

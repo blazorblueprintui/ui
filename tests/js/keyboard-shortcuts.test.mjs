@@ -69,3 +69,14 @@ test('unregistered keys and editable targets remain untouched', t => {
   }
   assert.deepEqual(s.calls, []);
 });
+
+// Chrome and Edge fire a keydown with no key when a value is picked from the autofill list (#661).
+for (const key of [undefined, null, '']) {
+  test(`a keydown whose key is ${JSON.stringify(key) ?? 'undefined'} is ignored without throwing`, t => {
+    const s = shortcuts(t);
+    const event = s.key({ key, ctrlKey: false });
+    assert.deepEqual(s.calls, []);
+    assert.equal(event.defaultPrevented, false);
+    assert.equal(event.stopped, false);
+  });
+}
