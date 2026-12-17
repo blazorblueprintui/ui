@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using System.Numerics;
 using Microsoft.AspNetCore.Components;
@@ -118,6 +119,16 @@ public partial class BbFormFieldNumericInput<TValue> : FormFieldBase where TValu
     /// </summary>
     [Parameter]
     public string? Format { get; set; }
+
+    /// <summary>
+    /// Gets or sets the culture the value is shown, typed and pasted in.
+    /// </summary>
+    /// <remarks>
+    /// When null (the default), the input works in invariant notation. See
+    /// <see cref="BbNumericInput{TValue}.Culture"/>.
+    /// </remarks>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
 
     /// <summary>
     /// Gets or sets whether debounce is disabled during typing.
