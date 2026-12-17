@@ -1,4 +1,5 @@
 @page "/charts/bar"
+@using System.Globalization
 @using BlazorBlueprint.Icons.Lucide.Components
 <PageTitle>Bar Chart - Blazor Blueprint</PageTitle>
 
@@ -423,6 +424,37 @@
             </div>
             <CodeBlock Source="Charts/BarChart/reference-line.txt" />
         </div>
+
+        <!-- Number formats -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Numbers in a culture</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <div class="flex gap-2 mb-4">
+                        @foreach (var name in _cultures)
+                        {
+                            <BbButton Size="ButtonSize.Small" data-culture="@name"
+                                      Variant="@(_culture.Name == name ? ButtonVariant.Default : ButtonVariant.Outline)"
+                                      OnClick="@(() => _culture = new CultureInfo(name))">@name</BbButton>
+                        }
+                    </div>
+                    <BbBarChart Data="@_revenue" Height="220px" Culture="@_culture" data-testid="culture-chart">
+                        <BbXAxis DataKey="Quarter" />
+                        <BbYAxis ValueFormat="N0" />
+                        <BbChartTooltip ValueFormat="C2" />
+                        <BbBar DataKey="Revenue" Name="Revenue" Color="var(--chart-1)"
+                               ShowLabel="true" LabelValueFormat="C0" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">Numbers follow the chart's culture (the current culture by default). ValueFormat sets N, P or C formats.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/culture.txt" />
+        </div>
     </div>
 
     <!-- Click events -->
@@ -706,6 +738,46 @@
             </div>
             <BbSeparator />
             <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.Culture</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">CultureInfo? (default: current culture)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    The culture axis labels, tooltip values and bar labels are formatted in, and whose currency C formats use. On every chart type.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">XAxis.ValueFormat / YAxis.ValueFormat</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Format of a value axis's labels: N, P or C with decimals, as in .NET (N0, P1, C2). Other formats are ignored.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BbChartTooltip.ValueFormat</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Format of the values in the tooltip, as ValueFormat on an axis.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.LabelValueFormat</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Format of the bar's data labels, as ValueFormat on an axis. Ignored when LabelFormatter is set.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
                 <h3 class="font-mono text-sm font-semibold mb-2">BbChartTooltip.AppendToBody</h3>
                 <p class="text-sm text-muted-foreground mb-2">
                     Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool?</code> (default: null)
@@ -724,6 +796,18 @@
 @code {
     private string? _clickReadout;
     private bool _showDesktop = true;
+    private static readonly string[] _cultures = ["en-US", "de-DE", "ja-JP"];
+    private CultureInfo _culture = new("en-US");
+
+    private record RevenueData(string Quarter, decimal Revenue);
+
+    private readonly List<RevenueData> _revenue =
+    [
+        new("Q1", 128_400.5m),
+        new("Q2", 152_900.25m),
+        new("Q3", 141_250m),
+        new("Q4", 187_600.75m)
+    ];
     private bool _showMobile = true;
 
     private void HandlePointClick(ChartClickEventArgs e) =>

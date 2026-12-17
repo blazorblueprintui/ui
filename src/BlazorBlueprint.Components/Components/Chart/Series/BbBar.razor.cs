@@ -96,6 +96,19 @@ public partial class BbBar : StackableSeriesBase
     public string? FillKey { get; set; }
 
     /// <summary>
+    /// Gets or sets the number format of the bar's data labels: <c>N</c>, <c>P</c> or <c>C</c>, with the number
+    /// of decimals, as in .NET (<c>N0</c>, <c>P1</c>, <c>C2</c>).
+    /// </summary>
+    /// <remarks>
+    /// Numbers are formatted in the app's current culture either way; this sets their style. <c>P</c>
+    /// multiplies by 100, as .NET does, and <c>C</c> uses the culture's currency. When null, numbers
+    /// get the culture's separators and up to three decimals. Other formats are ignored.
+    /// Ignored when <see cref="LabelFormatter"/> is set.
+    /// </remarks>
+    [Parameter]
+    public string? LabelValueFormat { get; set; }
+
+    /// <summary>
     /// Gets or sets the opacity of the bar's fill, from 0 to 1.
     /// </summary>
     /// <remarks>
@@ -184,6 +197,7 @@ public partial class BbBar : StackableSeriesBase
                 Show = true,
                 Position = ToEChartsPosition(LabelPosition),
                 Formatter = LabelFormatter,
+                ValueFormat = ChartValueFormat.Normalize(LabelValueFormat),
                 Color = LabelColor ?? "var(--foreground)",
                 FontSize = LabelFontSize,
                 TextBorderWidth = 0

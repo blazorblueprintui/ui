@@ -122,3 +122,23 @@ test('#667 a reference line runs across the plot and the axis grows to show it',
     await expect(tooltip).toContainText('Desktop');
     await expect(tooltip).not.toContainText('series');
 });
+
+test('#666 numbers follow the chart\'s culture', async ({ page }) => {
+    await page.goto('/charts/bar', { waitUntil: 'networkidle' });
+    const host = chart(page, 'culture-chart');
+    await ready(host);
+    const texts = async () => (await boxes(host, 'svg text')).map(t => t.text.replace(/[\u00a0\u202f]/g, ' '));
+
+    // en-US: grouped with commas, labels in dollars.
+    await expect.poll(texts).toContain('$187,601');
+    expect(await texts()).toContain('210,000');
+
+    await page.locator('[data-culture="de-DE"]').click();
+    await expect.poll(texts).toContain('187.601 €');
+    expect(await texts()).toContain('210.000');
+
+    await host.scrollIntoViewIfNeeded();
+    const box = await host.boundingBox();
+    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2);
+    await expect(host.locator('.bb-chart-tooltip')).toContainText(/187\.600,75\s€/);
+});

@@ -70,6 +70,16 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
     [Parameter]
     public bool EnableAnimations { get; set; } = true;
 
+    /// <summary>
+    /// Gets or sets the culture the chart formats its numbers in.
+    /// </summary>
+    /// <remarks>
+    /// Axis labels, tooltip values and bar labels use its digit grouping and decimal separator,
+    /// and its currency for <c>C</c> formats. When null, the current culture.
+    /// </remarks>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
@@ -101,7 +111,8 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
     {
         var option = new EChartsOption
         {
-            Animation = EnableAnimations
+            Animation = EnableAnimations,
+            NumberFormat = ChartValueFormat.For(Culture ?? CultureInfo.CurrentCulture)
         };
 
         if (!string.IsNullOrEmpty(Title))

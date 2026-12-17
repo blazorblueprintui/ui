@@ -361,6 +361,11 @@ internal sealed class EChartsItemStyleOption
 
 internal sealed class EChartsLabelOption
 {
+    /// <summary>A .NET-style number format (N2, P0, C2) for the browser to apply. Not ECharts'.</summary>
+    [JsonPropertyName("bbValueFormat")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ValueFormat { get; set; }
+
     [JsonPropertyName("show")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Show { get; set; }

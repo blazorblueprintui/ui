@@ -64,6 +64,13 @@ internal sealed class EChartsOption
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EChartsRadiusAxisOption? RadiusAxis { get; set; }
 
+    /// <summary>
+    /// The culture the browser formats numbers in. Read and removed by echarts-renderer.js
+    /// before the option reaches ECharts.
+    /// </summary>
+    [JsonPropertyName("bbNumberFormat")]
+    public ChartNumberFormat? NumberFormat { get; set; }
+
     [JsonPropertyName("visualMap")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EChartsVisualMapOption? VisualMap { get; set; }
@@ -79,6 +86,11 @@ internal sealed class EChartsOption
     internal void AddTitle(EChartsTitleOption title) =>
         (Titles ??= []).Add(title);
 }
+
+/// <summary>The culture a chart formats numbers in, and its currency for <c>C</c> formats.</summary>
+internal sealed record ChartNumberFormat(
+    [property: JsonPropertyName("culture")] string Culture,
+    [property: JsonPropertyName("currency")] string? Currency);
 
 /// <summary>A <see cref="BbReferenceLine"/>, kept until the chart knows its axes.</summary>
 internal sealed record ReferenceLine(
