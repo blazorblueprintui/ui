@@ -33,4 +33,19 @@ public abstract class StackableSeriesBase : SeriesBase
     /// </remarks>
     [Parameter]
     public string StackGroup { get; set; } = "stack";
+
+    /// <summary>
+    /// Gets or sets whether the series is hidden.
+    /// </summary>
+    /// <remarks>
+    /// A hidden series is hidden as the legend hides one when its entry is clicked: it keeps its
+    /// colour and its legend entry (greyed), and the other series keep theirs. Use it to toggle
+    /// series from your own controls. A click on the legend still toggles the series until the
+    /// chart next renders with this value.
+    /// </remarks>
+    [Parameter]
+    public bool Hidden { get; set; }
+
+    private protected override void ApplyVisibility(EChartsSeriesOption series) =>
+        series.Hidden = Hidden;
 }

@@ -124,10 +124,157 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
             option.Color = new List<object>(ChartColor.DefaultColors);
         }
 
+        ApplyBarStyles(option);
+        ApplyHiddenSeries(option);
         AdjustLayoutForLegend(option);
 
         return option;
     }
+
+    /// <summary>
+    /// Value of the container's <c>data-orientation</c>, for charts that have one.
+    /// </summary>
+    internal virtual string? DataOrientation => null;
+
+    /// <summary>
+    /// Hides the series and pie slices marked hidden (#670) through the legend's selection, as a
+    /// click on the legend would, so the others keep their colours. A chart with no
+    /// <see cref="BbChartLegend"/> gets a legend that isn't shown, just to carry the selection.
+    /// </summary>
+    private static void ApplyHiddenSeries(EChartsOption option)
+    {
+        var hidden = new List<string>();
+        foreach (var series in option.Series)
+        {
+            if (series.Hidden && series.Name is { } name)
+            {
+                hidden.Add(name);
+            }
+
+            if (series.HiddenNames is { } names)
+            {
+                hidden.AddRange(names);
+            }
+        }
+
+        if (hidden.Count == 0)
+        {
+            return;
+        }
+
+        option.Legend ??= new EChartsLegendOption { Show = false };
+        option.Legend.Selected ??= [];
+        foreach (var name in hidden)
+        {
+            option.Legend.Selected[name] = false;
+        }
+    }
+
+    /// <summary>
+    /// Applies a bar's <see cref="BbBar.FillOpacity"/>, outline and hover fill (#670). Done here
+    /// rather than in the bar, because a bar with no colour of its own takes one from the palette,
+    /// and only the chart knows which.
+    /// </summary>
+    private static void ApplyBarStyles(EChartsOption option)
+    {
+        for (var i = 0; i < option.Series.Count; i++)
+        {
+            var series = option.Series[i];
+            if (series.BarStyle is not { } style)
+            {
+                continue;
+            }
+
+            var itemStyle = series.ItemStyle ??= new EChartsItemStyleOption();
+            var color = itemStyle.Color as string ?? PaletteColor(option, i);
+            StyleBar(itemStyle, color, style);
+
+            if (style.HoverFillOpacity is { } hover && color is not null)
+            {
+                series.Emphasis = new EChartsEmphasisOption
+                {
+                    Focus = "none",
+                    ItemStyle = new EChartsItemStyleOption { Color = WithOpacity(color, hover) }
+                };
+            }
+
+            // Bars with per-item colours (FillKey) or negative values carry their own item style.
+            foreach (var item in series.Data ?? [])
+            {
+                if (item is not Dictionary<string, object?> point
+                    || point.GetValueOrDefault("itemStyle") is not Dictionary<string, object?> pointStyle)
+                {
+                    continue;
+                }
+
+                var pointColor = pointStyle.GetValueOrDefault("color") as string ?? color;
+                if (style.FillOpacity is { } fill && pointColor is not null)
+                {
+                    pointStyle["color"] = WithOpacity(pointColor, fill);
+                }
+
+                if (style.BorderWidth is { } width)
+                {
+                    pointStyle["borderWidth"] = width;
+                    pointStyle["borderColor"] = style.BorderColor ?? pointColor;
+                }
+
+                if (style.HoverFillOpacity is { } pointHover && pointColor is not null)
+                {
+                    point["emphasis"] = new Dictionary<string, object?>
+                    {
+                        ["itemStyle"] = new Dictionary<string, object?> { ["color"] = WithOpacity(pointColor, pointHover) }
+                    };
+                }
+            }
+        }
+    }
+
+    private static void StyleBar(EChartsItemStyleOption itemStyle, string? color, BarStyle style)
+    {
+        if (style.FillOpacity is { } fill && color is not null)
+        {
+            itemStyle.Color = WithOpacity(color, fill);
+        }
+
+        if (style.BorderWidth is { } width)
+        {
+            itemStyle.BorderWidth = width;
+            itemStyle.BorderColor = style.BorderColor ?? color;
+        }
+    }
+
+    /// <summary>
+    /// The palette colour ECharts gives the series at <paramref name="index"/>. ECharts hands out
+    /// palette colours by series name, in the order the names first appear.
+    /// </summary>
+    private static string? PaletteColor(EChartsOption option, int index)
+    {
+        if (option.Color is not { Count: > 0 } palette)
+        {
+            return null;
+        }
+
+        var names = new List<string>();
+        for (var i = 0; i <= index; i++)
+        {
+            var key = option.Series[i].Name ?? $"\0{i}";
+            if (!names.Contains(key))
+            {
+                names.Add(key);
+            }
+        }
+
+        var target = option.Series[index].Name ?? $"\0{index}";
+        return palette[names.IndexOf(target) % palette.Count] as string;
+    }
+
+    /// <summary>
+    /// A colour at the given opacity. The chart resolves CSS variables in the browser, so this
+    /// mixes with transparent in CSS rather than working out the colour here.
+    /// </summary>
+    internal static string WithOpacity(string color, double opacity) =>
+        string.Create(CultureInfo.InvariantCulture, $"color-mix(in srgb, {color} {Math.Round(opacity * 100, 1)}%, transparent)");
 
     /// <summary>
     /// Adjusts chart layout when a visible legend is present.

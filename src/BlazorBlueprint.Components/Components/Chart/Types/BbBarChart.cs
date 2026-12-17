@@ -41,6 +41,11 @@ public class BbBarChart : BbChartBase
 
     internal override bool SwapAxes => Horizontal;
 
+    /// <summary>
+    /// <c>horizontal</c> or <c>vertical</c> on the container, so CSS can tell the two apart.
+    /// </summary>
+    internal override string DataOrientation => Horizontal ? "horizontal" : "vertical";
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         option.Grid ??= new EChartsGridOption

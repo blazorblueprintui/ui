@@ -342,6 +342,61 @@
             </div>
             <CodeBlock Source="Charts/BarChart/legend-align.txt" />
         </div>
+
+        <!-- Bar Chart - Outlined -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Outlined</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="outlined-bar-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis Show="false" />
+                        <BbChartTooltip />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)"
+                               FillOpacity="0.25" BorderWidth="2" HoverFillOpacity="0.6" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">A light fill with an outline in the bar's colour, filled in further under the pointer.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/outlined.txt" />
+        </div>
+
+        <!-- Bar Chart - Show and hide series -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Show and hide series</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <div class="flex items-center gap-4 mb-4 text-sm">
+                        <label class="flex items-center gap-2">
+                            <BbCheckbox @bind-Checked="_showDesktop" Id="show-desktop" /> Desktop
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <BbCheckbox @bind-Checked="_showMobile" Id="show-mobile" /> Mobile
+                        </label>
+                    </div>
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="hidden-series-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis Show="false" />
+                        <BbChartTooltip />
+                        <BbChartLegend />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" Hidden="@(!_showDesktop)" />
+                        <BbBar DataKey="mobile" Name="Mobile" Color="var(--chart-2)" Hidden="@(!_showMobile)" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">Hidden hides a series as the legend does, so the other keeps its colour.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/hidden-series.txt" />
+        </div>
     </div>
 
     <!-- Click events -->
@@ -475,6 +530,76 @@
             </div>
             <BbSeparator />
             <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.FillOpacity</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">double? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Opacity of the bar's fill, 0 to 1. Only the fill fades; the outline keeps the full colour. Applies to solid colours, not gradients.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.BorderWidth</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">int? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Width of the bar's outline in pixels. No outline when null.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.BorderColor</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string? (default: the bar's colour)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Colour of the outline, drawn when BorderWidth is set.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.HoverFillOpacity</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">double? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Turns hover on: the bar under the pointer is filled at this opacity, and the other bars and series stay as they are.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.Hidden</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool (default: false)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Hides the series as a click on its legend entry would: it keeps its legend entry and colour. Also on Line, Area, Scatter and RadialBar.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart tooltip class</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bb-chart-tooltip</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Every chart tooltip has this class, for styling from CSS. ECharts writes the tooltip's look inline, so a rule needs !important to win.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BarChart data-orientation</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">horizontal | vertical</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Set on a bar chart's container, so CSS can tell horizontal and vertical bar charts apart.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
                 <h3 class="font-mono text-sm font-semibold mb-2">BbChartTooltip.AppendToBody</h3>
                 <p class="text-sm text-muted-foreground mb-2">
                     Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool?</code> (default: null)
@@ -492,6 +617,8 @@
 
 @code {
     private string? _clickReadout;
+    private bool _showDesktop = true;
+    private bool _showMobile = true;
 
     private void HandlePointClick(ChartClickEventArgs e) =>
         _clickReadout = $"{e.SeriesName} · {e.Name} · {e.Value} (index {e.DataIndex})";

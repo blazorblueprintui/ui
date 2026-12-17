@@ -54,4 +54,9 @@ internal sealed class EChartsLegendOption
     /// </summary>
     [JsonIgnore]
     public int? ReservedWidth { get; set; }
+
+    /// <summary>Which series (or pie slices) are shown, by name. A name set to false is hidden.</summary>
+    [JsonPropertyName("selected")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public Dictionary<string, bool>? Selected { get; set; }
 }

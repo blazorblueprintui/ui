@@ -35,6 +35,10 @@ internal sealed class EChartsTooltipOption
     [JsonPropertyName("appendToBody")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? AppendToBody { get; set; }
+
+    [JsonPropertyName("className")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? ClassName { get; set; }
 }
 
 internal sealed class EChartsAxisPointerOption

@@ -4,6 +4,27 @@ namespace BlazorBlueprint.Components;
 
 internal sealed class EChartsSeriesOption
 {
+    /// <summary>
+    /// The series is drawn hidden, as the legend hides it, so the others keep their colours.
+    /// Not sent to ECharts: the chart turns it into the legend's <c>selected</c> map.
+    /// </summary>
+    [JsonIgnore]
+    public bool Hidden { get; set; }
+
+    /// <summary>
+    /// Items of the series (pie slices) drawn hidden, by name. Not sent to ECharts, as
+    /// <see cref="Hidden"/>.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyCollection<string>? HiddenNames { get; set; }
+
+    /// <summary>
+    /// The bar's fill, border and hover, applied once the series' palette colour is known. Not
+    /// sent to ECharts.
+    /// </summary>
+    [JsonIgnore]
+    public BarStyle? BarStyle { get; set; }
+
     [JsonPropertyName("type")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Type { get; set; } = "line";
@@ -253,6 +274,12 @@ internal sealed class EChartsSeriesOption
     [JsonPropertyName("draggable")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public bool? Draggable { get; set; }
+}
+
+/// <summary>How a bar series draws its fill, outline and hover (#670).</summary>
+internal sealed record BarStyle(double? FillOpacity, int? BorderWidth, string? BorderColor, double? HoverFillOpacity)
+{
+    public bool IsEmpty => FillOpacity is null && BorderWidth is null && BorderColor is null && HoverFillOpacity is null;
 }
 
 internal sealed class EChartsBackgroundStyleOption
