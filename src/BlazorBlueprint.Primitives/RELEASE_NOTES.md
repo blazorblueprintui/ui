@@ -1,4 +1,4 @@
-## What's New in v4.2.1
+## What's New in v4.2.2
 
 ### Breaking Changes
 

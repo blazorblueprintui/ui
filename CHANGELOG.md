@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## 2026-12-17 (v4.2.1)
 
+Packages: `BlazorBlueprint.Components` 4.2.1, `BlazorBlueprint.Primitives` 4.2.2 and `BlazorBlueprint.PdfViewer` 1.0.1. Primitives has no 4.2.1; it went straight from 4.2.0 to 4.2.2.
+
 ### Upgrade notes
 
 - **DataGrid `SelectedItems`.** `BbDataGrid` has a new `SelectedItems` parameter. A page that wrote `SelectedItems="..."` or `@bind-SelectedItems` before had its value ignored; the grid now selects those rows (#659).
