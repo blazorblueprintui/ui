@@ -128,6 +128,7 @@
   - Curve : CurveType
   - DataKey : String
   - FillOpacity : Double
+  - Hidden : Boolean
   - Name : String
   - ShowDots : Boolean
   - StackGroup : String
@@ -140,9 +141,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -248,15 +253,21 @@
 
 ### BbBar (BlazorBlueprint.Components)
   - BarWidth : String
+  - BorderColor : String
   - BorderRadius : Int32?
+  - BorderWidth : Int32?
   - ChildContent : RenderFragment
   - Color : String
   - DataKey : String
   - FillKey : String
+  - FillOpacity : Double?
+  - Hidden : Boolean
+  - HoverFillOpacity : Double?
   - LabelColor : String
   - LabelFontSize : Int32?
   - LabelFormatter : String
   - LabelPosition : LabelPosition
+  - LabelValueFormat : String
   - Name : String
   - ShowLabel : Boolean
   - StackGroup : String
@@ -267,10 +278,14 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
   - Horizontal : Boolean
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -451,9 +466,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -572,9 +591,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -586,9 +609,12 @@
   - Class : String
 
 ### BbChartLegend (BlazorBlueprint.Components)
+  - Align : LegendAlign
   - ItemGap : Int32
   - Position : LegendPosition
   - TextColor : String
+  - Width : Int32?
+  - Direction : DirectionContext [CascadingParameter]
   - ParentChart : BbChartBase [CascadingParameter]
 
 ### BbChartTooltip (BlazorBlueprint.Components)
@@ -597,6 +623,7 @@
   - BorderColor : String
   - Indicator : TooltipIndicator
   - TextColor : String
+  - ValueFormat : String
   - ParentChart : BbChartBase [CascadingParameter]
 
 ### BbCheckbox (BlazorBlueprint.Components)
@@ -950,6 +977,7 @@
   - AriaInvalid : Boolean?
   - AriaLabel : String
   - Class : String
+  - Culture : CultureInfo
   - CurrencyCode : String
   - DebounceInterval : Int32
   - DisableDebounce : Boolean
@@ -1288,6 +1316,23 @@
   - VirtualScrollHeight : String
   - Virtualize : Boolean
 
+### BbDataMatrix (BlazorBlueprint.Components)
+  - AdditionalAttributes : Dictionary<String, Object> [CaptureUnmatchedValues]
+  - AriaLabel : String
+  - Background : String
+  - Class : String
+  - EncodingMode : DataMatrixEncodingMode
+  - Foreground : String
+  - IsGs1 : Boolean
+  - Label : String
+  - OnEncoded : EventCallback<DataMatrixSymbol>
+  - QuietZone : Int32
+  - Shape : DataMatrixSymbolShape
+  - ShowValue : Boolean
+  - Size : String
+  - SymbolSize : DataMatrixSymbolSize
+  - Value : String
+
 ### BbDataTableColumn`2 (BlazorBlueprint.Components)
   - CellClass : String
   - CellTemplate : RenderFragment<TData>
@@ -1436,9 +1481,11 @@
 
 ### BbDatePickerInput (BlazorBlueprint.Components)
   - AdditionalAttributes : Dictionary<String, Object> [CaptureUnmatchedValues]
+  - AriaDescribedBy : String
   - AriaLabel : String
   - Class : String
   - Disabled : Boolean
+  - InputId : String
   - IsInvalid : Boolean
   - OnCommit : EventCallback<String>
   - Placeholder : String
@@ -2056,6 +2103,7 @@
   - AllowNegative : Boolean
   - AriaLabel : String
   - Class : String
+  - Culture : CultureInfo
   - CurrencyCode : String
   - DebounceInterval : Int32
   - DisableDebounce : Boolean
@@ -2265,6 +2313,31 @@
   - ValueChanged : EventCallback<String>
   - ValueExpression : Expression<Func<String>>
 
+### BbFormFieldMonthPicker (BlazorBlueprint.Components)
+  - AdditionalAttributes : Dictionary<String, Object> [CaptureUnmatchedValues]
+  - AriaLabel : String
+  - Class : String
+  - Clearable : Boolean
+  - Disabled : Boolean
+  - DisabledMonths : Func<DateOnly, Boolean>
+  - DisplayFormat : String
+  - Editable : Boolean
+  - ErrorText : String
+  - HelperText : String
+  - InputClass : String
+  - InputFormats : String[]
+  - Label : String
+  - MaxMonth : DateOnly?
+  - MinMonth : DateOnly?
+  - Orientation : FieldOrientation
+  - Placeholder : String
+  - Required : Boolean
+  - ShowThisMonth : Boolean
+  - Today : DateOnly?
+  - Value : DateOnly?
+  - ValueChanged : EventCallback<DateOnly?>
+  - ValueExpression : Expression<Func<DateOnly?>>
+
 ### BbFormFieldMultiSelect`1 (BlazorBlueprint.Components)
   - ActiveClass : String
   - AdditionalAttributes : Dictionary<String, Object> [CaptureUnmatchedValues]
@@ -2322,6 +2395,7 @@
   - AllowNegative : Boolean
   - AriaLabel : String
   - Class : String
+  - Culture : CultureInfo
   - DebounceInterval : Int32
   - DecimalPlaces : Int32?
   - DisableDebounce : Boolean
@@ -2591,9 +2665,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -2699,9 +2777,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -2739,9 +2821,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -3011,6 +3097,7 @@
   - Dashed : Boolean
   - DataKey : String
   - DotSize : Int32
+  - Hidden : Boolean
   - Name : String
   - ShowDots : Boolean
   - StackGroup : String
@@ -3023,9 +3110,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -3091,9 +3182,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -3277,6 +3372,44 @@
   - ChildContent : RenderFragment
   - Class : String
 
+### BbMonthPicker (BlazorBlueprint.Components)
+  - AdditionalAttributes : Dictionary<String, Object> [CaptureUnmatchedValues]
+  - AriaDescribedBy : String
+  - AriaLabel : String
+  - Class : String
+  - Clearable : Boolean
+  - Disabled : Boolean
+  - DisabledMonths : Func<DateOnly, Boolean>
+  - DisplayFormat : String
+  - Editable : Boolean
+  - Id : String
+  - InputFormats : String[]
+  - IsInvalid : Boolean
+  - MaxMonth : DateOnly?
+  - MinMonth : DateOnly?
+  - Placeholder : String
+  - Required : Boolean
+  - ShowThisMonth : Boolean
+  - Today : DateOnly?
+  - Value : DateOnly?
+  - ValueChanged : EventCallback<DateOnly?>
+  - ValueExpression : Expression<Func<DateOnly?>>
+  - CascadedEditContext : EditContext [CascadingParameter]
+  - Direction : DirectionContext [CascadingParameter]
+
+### BbMonthPickerPanel (BlazorBlueprint.Components)
+  - Clearable : Boolean
+  - Culture : CultureInfo
+  - DisabledMonths : Func<DateOnly, Boolean>
+  - IsRtl : Boolean
+  - MaxMonth : DateOnly?
+  - MinMonth : DateOnly?
+  - OnPick : EventCallback<DateOnly?>
+  - PanelId : String [EditorRequired]
+  - ShowThisMonth : Boolean
+  - Today : DateOnly
+  - Value : DateOnly?
+
 ### BbMotion (BlazorBlueprint.Components)
   - AdditionalAttributes : Dictionary<String, Object> [CaptureUnmatchedValues]
   - AnimateOnFirstRender : Boolean
@@ -3421,6 +3554,7 @@
   - AriaInvalid : Boolean?
   - AriaLabel : String
   - Class : String
+  - Culture : CultureInfo
   - DebounceInterval : Int32
   - DecimalPlaces : Int32?
   - DisableDebounce : Boolean
@@ -3572,6 +3706,7 @@
   - ChildContent : RenderFragment
   - Color : String
   - DataKey : String
+  - HiddenNames : IReadOnlyCollection<String>
   - InnerRadius : Int32
   - LabelColor : String
   - LabelFontSize : Int32?
@@ -3589,9 +3724,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -3742,12 +3881,16 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - GridFill : Boolean
   - Height : String
   - IndicatorKey : String
   - Indicators : IEnumerable<EChartsRadarIndicator>
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - MaxValue : Double?
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
@@ -3761,6 +3904,7 @@
   - ChildContent : RenderFragment
   - Color : String
   - DataKey : String
+  - Hidden : Boolean
   - Name : String
   - NameKey : String
   - RoundCap : Boolean
@@ -3774,11 +3918,15 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - EndAngle : Int32
   - Height : String
   - InnerRadius : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - OuterRadius : String
@@ -3846,6 +3994,17 @@
   - Size : RatingSize
   - Value : Double
   - ValueChanged : EventCallback<Double>
+
+### BbReferenceLine (BlazorBlueprint.Components)
+  - Axis : ReferenceLineAxis
+  - Category : String
+  - Color : String
+  - Dashed : Boolean
+  - Label : String
+  - LabelPosition : ReferenceLineLabelPosition
+  - Value : Double
+  - Width : Int32
+  - ParentChart : BbChartBase [CascadingParameter]
 
 ### BbRenderStateProvider (BlazorBlueprint.Components)
   - ChildContent : RenderFragment
@@ -3934,6 +4093,7 @@
   - ChildContent : RenderFragment
   - Color : String
   - DataKey : String
+  - HiddenNames : IReadOnlyCollection<String>
   - InnerRadius : Int32
   - LabelColor : String
   - LabelFontSize : Int32?
@@ -3952,9 +4112,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -3987,9 +4151,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -3999,6 +4167,7 @@
   - ChildContent : RenderFragment
   - Color : String
   - DataKey : String
+  - Hidden : Boolean
   - LabelFormatter : String
   - LabelPosition : LabelPosition
   - Name : String
@@ -4014,9 +4183,13 @@
   - ChildContent : RenderFragment
   - Class : String
   - Config : ChartConfig
+  - Culture : CultureInfo
   - Data : Object
   - EnableAnimations : Boolean
   - Height : String
+  - IsLoading : Boolean
+  - LoadingTemplate : RenderFragment
+  - LoadingVariant : ChartLoadingVariant
   - OnChartClick : EventCallback
   - OnDataPointClick : EventCallback<ChartClickEventArgs>
   - Title : String
@@ -5080,6 +5253,7 @@
   - ShowGrid : Boolean
   - ShowTicks : Boolean
   - Type : AxisType
+  - ValueFormat : String
   - ParentChart : BbChartBase [CascadingParameter]
 
 ### BbYAxis (BlazorBlueprint.Components)
@@ -5098,6 +5272,7 @@
   - ShowGrid : Boolean
   - ShowTicks : Boolean
   - Type : AxisType
+  - ValueFormat : String
   - ParentChart : BbChartBase [CascadingParameter]
 
 ### AlertDialog (BlazorBlueprint.Components.Components.Dialog.Internals)
@@ -5279,6 +5454,10 @@
 ### CarouselOrientation (BlazorBlueprint.Components)
   - Horizontal = 0
   - Vertical = 1
+
+### ChartLoadingVariant (BlazorBlueprint.Components)
+  - Shape = 0
+  - Block = 1
 
 ### ChipSelectionMode (BlazorBlueprint.Components)
   - None = 0
@@ -5614,6 +5793,11 @@
   - Center = 10
   - Middle = 11
 
+### LegendAlign (BlazorBlueprint.Components)
+  - Start = 0
+  - Center = 1
+  - End = 2
+
 ### LegendPosition (BlazorBlueprint.Components)
   - Top = 0
   - Bottom = 1
@@ -5761,6 +5945,15 @@
   - Small = 0
   - Default = 1
   - Large = 2
+
+### ReferenceLineAxis (BlazorBlueprint.Components)
+  - Value = 0
+  - Category = 1
+
+### ReferenceLineLabelPosition (BlazorBlueprint.Components)
+  - Start = 0
+  - Middle = 1
+  - End = 2
 
 ### ResizableDirection (BlazorBlueprint.Components)
   - Horizontal = 0

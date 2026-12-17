@@ -24,6 +24,8 @@ public class BbGaugeChart : BbChartBase
 
     internal override string SeriesType => "gauge";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Ring;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         // Gauge charts don't use XAxis, YAxis, or Grid

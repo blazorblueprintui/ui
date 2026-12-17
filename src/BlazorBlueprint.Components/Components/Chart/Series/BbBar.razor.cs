@@ -95,6 +95,59 @@ public partial class BbBar : StackableSeriesBase
     [Parameter]
     public string? FillKey { get; set; }
 
+    /// <summary>
+    /// Gets or sets the number format of the bar's data labels: <c>N</c>, <c>P</c> or <c>C</c>, with the number
+    /// of decimals, as in .NET (<c>N0</c>, <c>P1</c>, <c>C2</c>).
+    /// </summary>
+    /// <remarks>
+    /// Numbers are formatted in the app's current culture either way; this sets their style. <c>P</c>
+    /// multiplies by 100, as .NET does, and <c>C</c> uses the culture's currency. When null, numbers
+    /// get the culture's separators and up to three decimals. Other formats are ignored.
+    /// Ignored when <see cref="LabelFormatter"/> is set.
+    /// </remarks>
+    [Parameter]
+    public string? LabelValueFormat { get; set; }
+
+    /// <summary>
+    /// Gets or sets the opacity of the bar's fill, from 0 to 1.
+    /// </summary>
+    /// <remarks>
+    /// Only the fill fades: an outline set with <see cref="BorderWidth"/> keeps the full colour,
+    /// for a light bar drawn in its own colour. Applies to a solid colour, not to a gradient from
+    /// <see cref="BbFill"/>. When null, the fill is opaque.
+    /// </remarks>
+    [Parameter]
+    public double? FillOpacity { get; set; }
+
+    /// <summary>
+    /// Gets or sets the width of the bar's outline in pixels.
+    /// </summary>
+    /// <remarks>
+    /// When null, bars have no outline. The outline is drawn in <see cref="BorderColor"/>.
+    /// </remarks>
+    [Parameter]
+    public int? BorderWidth { get; set; }
+
+    /// <summary>
+    /// Gets or sets the colour of the bar's outline.
+    /// </summary>
+    /// <remarks>
+    /// When null, the outline takes the bar's own colour at full strength. Only drawn when
+    /// <see cref="BorderWidth"/> is set.
+    /// </remarks>
+    [Parameter]
+    public string? BorderColor { get; set; }
+
+    /// <summary>
+    /// Gets or sets the opacity of the bar's fill under the pointer, from 0 to 1.
+    /// </summary>
+    /// <remarks>
+    /// Setting it turns hover on for the bar: the bar under the pointer is filled at this opacity,
+    /// and the other bars and series stay as they are. When null, bars don't react to hover.
+    /// </remarks>
+    [Parameter]
+    public double? HoverFillOpacity { get; set; }
+
     /// <inheritdoc />
     internal override EChartsSeriesOption BuildSeriesCore()
     {
@@ -144,6 +197,7 @@ public partial class BbBar : StackableSeriesBase
                 Show = true,
                 Position = ToEChartsPosition(LabelPosition),
                 Formatter = LabelFormatter,
+                ValueFormat = ChartValueFormat.Normalize(LabelValueFormat),
                 Color = LabelColor ?? "var(--foreground)",
                 FontSize = LabelFontSize,
                 TextBorderWidth = 0
@@ -153,6 +207,12 @@ public partial class BbBar : StackableSeriesBase
         if (Stacked)
         {
             series.Stack = StackGroup;
+        }
+
+        var style = new BarStyle(Clamp(FillOpacity), BorderWidth, BorderColor, Clamp(HoverFillOpacity));
+        if (!style.IsEmpty)
+        {
+            series.BarStyle = style;
         }
 
         return series;
@@ -189,6 +249,9 @@ public partial class BbBar : StackableSeriesBase
 
         return itemData;
     }
+
+    private static double? Clamp(double? opacity) =>
+        opacity is { } value ? Math.Clamp(value, 0, 1) : null;
 
     private static int[] GetBorderRadiusArray(int radius, bool isHorizontal, bool isNegative)
     {

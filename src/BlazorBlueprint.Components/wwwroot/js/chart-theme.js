@@ -10,7 +10,76 @@
  */
 export function resolveThemeColors(option, contextElement) {
   if (!option || !contextElement) return option;
-  return applyPageFont(deepResolve(structuredClone(option), contextElement), contextElement);
+  const resolved = applyPageFont(deepResolve(structuredClone(option), contextElement), contextElement);
+  return applyLineDots(resolved, contextElement);
+}
+
+/**
+ * Draws a line's points as rings in the series' colour, filled with the surface the chart sits
+ * on (#670). ECharts' own ring, `emptyCircle`, is filled with a fixed white, which shows as white
+ * dots on a dark card. Its fill can't be set, and a plain circle filled with the surface would
+ * hand that fill to the tooltip's and legend's colour marks, so each point is drawn as a small
+ * SVG image instead. The series keeps its own colour for everything else.
+ * @param {object} option - Resolved ECharts option
+ * @param {HTMLElement} el - The chart's element
+ * @returns {object}
+ */
+function applyLineDots(option, el) {
+  if (!option || !Array.isArray(option.series)) return option;
+  const lines = option.series.filter(s => s && s.type === 'line' && s.showSymbol !== false && !s.symbol);
+  if (lines.length === 0) return option;
+
+  const style = getComputedStyle(el);
+  const surface = convertToUsableColor(
+    style.getPropertyValue('--bb-surface').trim() || style.getPropertyValue('--background').trim() || '#fff');
+  const palette = Array.isArray(option.color) ? option.color : [];
+  const paletteIndex = paletteIndexer(option.series);
+
+  for (const series of lines) {
+    const color = solidColor(series.lineStyle?.color) ?? solidColor(series.itemStyle?.color)
+      ?? solidColor(palette[paletteIndex(series) % (palette.length || 1)]);
+    if (!color) continue;
+
+    // The point's ring is 2px wide, centred on the edge of a circle of the dot's size, as
+    // ECharts draws its own ring.
+    const size = (typeof series.symbolSize === 'number' ? series.symbolSize : 4);
+    const box = size + 2;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}" viewBox="0 0 ${box} ${box}">`
+      + `<circle cx="${box / 2}" cy="${box / 2}" r="${size / 2}" fill="${surface}" stroke="${color}" stroke-width="2"/></svg>`;
+    series.symbol = `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    series.symbolSize = box;
+    // The line and the tooltip's mark take the colour the palette would have given.
+    series.lineStyle = { ...(series.lineStyle || {}), color: series.lineStyle?.color ?? color };
+    if (!series.itemStyle?.color) series.itemStyle = { ...(series.itemStyle || {}), color };
+  }
+  return option;
+}
+
+/**
+ * ECharts gives palette colours by series name, in the order names first appear.
+ * @param {object[]} series
+ * @returns {(s: object) => number}
+ */
+function paletteIndexer(series) {
+  const order = [];
+  series.forEach((s, i) => {
+    const key = s?.name ?? `\0${i}`;
+    if (!order.includes(key)) order.push(key);
+  });
+  return s => Math.max(0, order.indexOf(s?.name ?? `\0${series.indexOf(s)}`));
+}
+
+/**
+ * A colour string, or the first stop of a gradient; null for anything else.
+ * @param {any} value
+ * @returns {string|null}
+ */
+function solidColor(value) {
+  if (typeof value === 'string' && value) return value;
+  if (value && Array.isArray(value.colorStops) && typeof value.colorStops[0]?.color === 'string') {
+    return value.colorStops[0].color;
+  }
+  return null;
 }
 
 /**
@@ -69,7 +138,10 @@ function resolveValue(value, el) {
   if (typeof value !== 'string') return value;
 
   const varRegex = /var\(\s*(--[a-zA-Z0-9-]+)\s*(?:,\s*([^)]+))?\s*\)/g;
-  if (!varRegex.test(value)) return value;
+  if (!varRegex.test(value)) {
+    // A colour-mix of plain colours, such as a bar's fill opacity on a hex colour (#670).
+    return /^color-mix\s*\(/i.test(value) ? convertToUsableColor(value) : value;
+  }
 
   // Reset regex lastIndex after test
   varRegex.lastIndex = 0;
@@ -145,6 +217,14 @@ function convertToUsableColor(colorValue) {
   document.documentElement.appendChild(tmp);
   const resolved = getComputedStyle(tmp).color;
   document.documentElement.removeChild(tmp);
+
+  // A colour-mix computes to color(srgb r g b / a), which ECharts can't read.
+  const srgb = /^color\(srgb\s+([-\d.e]+)\s+([-\d.e]+)\s+([-\d.e]+)(?:\s*\/\s*([-\d.e]+))?\s*\)$/i.exec(resolved || '');
+  if (srgb) {
+    const [r, g, b] = srgb.slice(1, 4).map(c => Math.round(Math.min(1, Math.max(0, Number(c))) * 255));
+    const a = srgb[4] === undefined ? 1 : Math.min(1, Math.max(0, Number(srgb[4])));
+    return a === 1 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${a})`;
+  }
 
   // If DOM returned a parseable non-oklch value, use it
   if (resolved && resolved !== 'rgba(0, 0, 0, 0)' && !/^oklch\(/i.test(resolved)) {

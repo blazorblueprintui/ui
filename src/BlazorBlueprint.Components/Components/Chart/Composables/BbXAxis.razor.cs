@@ -173,6 +173,18 @@ public partial class BbXAxis : ComponentBase, IChartComponent, IDisposable
     [Parameter]
     public bool? Scale { get; set; }
 
+    /// <summary>
+    /// Gets or sets the number format of the axis labels, when the axis shows values: <c>N</c>, <c>P</c> or <c>C</c>, with the number
+    /// of decimals, as in .NET (<c>N0</c>, <c>P1</c>, <c>C2</c>).
+    /// </summary>
+    /// <remarks>
+    /// Numbers are formatted in the app's current culture either way; this sets their style. <c>P</c>
+    /// multiplies by 100, as .NET does, and <c>C</c> uses the culture's currency. When null, numbers
+    /// get the culture's separators and up to three decimals. Other formats are ignored.
+    /// </remarks>
+    [Parameter]
+    public string? ValueFormat { get; set; }
+
     protected override void OnInitialized() =>
         ParentChart?.RegisterComponent(this);
 
@@ -218,6 +230,7 @@ public partial class BbXAxis : ComponentBase, IChartComponent, IDisposable
             {
                 Inside = LabelInside ? true : null,
                 Color = LabelColor ?? "var(--muted-foreground)",
+                ValueFormat = ChartValueFormat.Normalize(ValueFormat),
                 FontSize = LabelFontSize,
                 Rotate = LabelRotate
             }

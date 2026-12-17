@@ -90,10 +90,24 @@ public abstract class SeriesBase : ComponentBase, IChartSeries, IDisposable
     private protected virtual void ApplyToOption(EChartsOption option)
     {
         var series = BuildSeriesCore();
+        ApplyVisibility(series);
         option.Series.Add(series);
     }
 
-    EChartsSeriesOption IChartSeries.BuildSeries() => BuildSeriesCore();
+    EChartsSeriesOption IChartSeries.BuildSeries()
+    {
+        var series = BuildSeriesCore();
+        ApplyVisibility(series);
+        return series;
+    }
+
+    /// <summary>
+    /// Marks the built series, or items of it, as hidden. The chart turns the marks into the
+    /// legend's selection once every series is in.
+    /// </summary>
+    private protected virtual void ApplyVisibility(EChartsSeriesOption series)
+    {
+    }
 
     /// <summary>
     /// Builds the ECharts series option for this series type.

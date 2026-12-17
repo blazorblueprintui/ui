@@ -376,6 +376,14 @@ Use `ChartContainer` for a Card-like wrapper with consistent styling:
 | `Title` | `string?` | `null` | Chart title |
 | `EnableAnimations` | `bool` | `true` | Enable/disable animations |
 | `Class` | `string?` | `null` | Additional CSS classes |
+| `Culture` | `CultureInfo?` | `null` | Culture numbers are formatted in (current culture when null) |
+| `IsLoading` | `bool` | `false` | Cover the chart with a loading skeleton |
+| `LoadingVariant` | `ChartLoadingVariant` | `Shape` | Skeleton: outline of the chart type (`Shape`) or one block (`Block`) |
+| `LoadingTemplate` | `RenderFragment?` | `null` | Content shown in place of the skeleton |
+
+A bar chart's container carries `data-orientation="horizontal|vertical"`, and every chart tooltip the
+class `bb-chart-tooltip`. Axis labels, tooltip values and bar and line labels are formatted in the
+chart's culture with `Intl.NumberFormat`.
 
 ### Chart-Specific Parameters
 
@@ -419,6 +427,7 @@ Use `ChartContainer` for a Card-like wrapper with consistent styling:
 | `Name` | `string?` | `null` | Axis name |
 | `Min` | `object?` | `null` | Minimum value |
 | `Max` | `object?` | `null` | Maximum value |
+| `ValueFormat` | `string?` | `null` | Number format of a value axis's labels: `N`, `P` or `C` with decimals (`N0`, `P1`, `C2`) |
 
 XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 
@@ -440,6 +449,7 @@ XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 | `BackgroundColor` | `string?` | `null` | Background color |
 | `BorderColor` | `string?` | `null` | Border color |
 | `TextColor` | `string?` | `null` | Text color |
+| `ValueFormat` | `string?` | `null` | Number format of the values (`N`, `P`, `C`) |
 
 ### ChartLegend
 
@@ -448,6 +458,24 @@ XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 | `Position` | `LegendPosition` | `Bottom` | Position (Top, Bottom, Left, Right, Hidden) |
 | `TextColor` | `string?` | `null` | Text color |
 | `ItemGap` | `int` | `16` | Gap between items |
+| `Align` | `LegendAlign` | `Center` | Start, Center or End, for Top and Bottom legends (follows the text direction) |
+| `Width` | `int?` | `null` | Room kept beside the plot for a Left or Right legend (estimated from the names when null; not applied when a `BbGrid` sets that side) |
+
+### ReferenceLine
+
+A line across the plot of a line, bar, area or composite chart, drawn as a mark line outside the
+tooltip and legend. The value axis grows to show it.
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `Value` | `double` | `0` | Position on the value axis |
+| `Axis` | `ReferenceLineAxis` | `Value` | `Value` marks `Value`; `Category` marks `Category` |
+| `Category` | `string?` | `null` | Category to mark |
+| `Label` | `string?` | `null` | Text at the line (`{c}` is the value) |
+| `LabelPosition` | `ReferenceLineLabelPosition` | `End` | Start, Middle or End |
+| `Color` | `string?` | `var(--muted-foreground)` | Line and label colour |
+| `Dashed` | `bool` | `true` | Dashed line |
+| `Width` | `int` | `1` | Line width in px |
 
 ## Series Components
 
@@ -460,6 +488,7 @@ XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 | `Color` | `string?` | `null` | Series color (CSS color or `var()`) |
 | `Stacked` | `bool` | `false` | Stack with other series |
 | `StackGroup` | `string` | `"stack"` | Stack group identifier |
+| `Hidden` | `bool` | `false` | Hide the series as its legend entry would (bar, line, area, scatter, radial bar) |
 
 ### Line
 
@@ -483,6 +512,11 @@ XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 | `LabelColor` | `string?` | `null` | Label text color |
 | `LabelFontSize` | `int?` | `null` | Label font size |
 | `FillKey` | `string?` | `null` | Property for per-item fill colors |
+| `LabelValueFormat` | `string?` | `null` | Number format of the labels (`N`, `P`, `C`) |
+| `FillOpacity` | `double?` | `null` | Opacity of the fill only (0–1) |
+| `BorderWidth` | `int?` | `null` | Outline width in px |
+| `BorderColor` | `string?` | bar colour | Outline colour |
+| `HoverFillOpacity` | `double?` | `null` | Fill opacity under the pointer; turns hover on |
 
 ### Area
 
@@ -498,6 +532,7 @@ XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `NameKey` | `string?` | `null` | Property for category names |
+| `HiddenNames` | `IReadOnlyCollection<string>?` | `null` | Slices to hide, as their legend entries would |
 | `OuterRadius` | `int` | `80` | Outer radius (%) |
 | `InnerRadius` | `int` | `0` | Inner radius (%) — >0 for donut |
 | `PaddingAngle` | `int` | `2` | Angle between slices |

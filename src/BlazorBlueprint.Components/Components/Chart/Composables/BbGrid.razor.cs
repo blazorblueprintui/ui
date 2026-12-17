@@ -83,7 +83,8 @@ public partial class BbGrid : ComponentBase, IChartComponent, IDisposable
             Right = Right,
             Top = Top,
             Bottom = Bottom,
-            ContainLabel = ContainLabel
+            ContainLabel = ContainLabel,
+            SetByComponent = true
         };
     }
 

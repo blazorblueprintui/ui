@@ -1,0 +1,20 @@
+<EditForm Model="_model" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <BbFormFieldMonthPicker @bind-Value="_model.Period"
+                            Label="Report month"
+                            Required="true" />
+    <BbButton Type="ButtonType.Submit">Submit</BbButton>
+</EditForm>
+
+@code {
+    private ReportModel _model = new();
+    private bool _submitted;
+
+    private void HandleSubmit() => _submitted = true;
+
+    private class ReportModel
+    {
+        [Required(ErrorMessage = "Pick the month to report on.")]
+        public DateOnly? Period { get; set; }
+    }
+}

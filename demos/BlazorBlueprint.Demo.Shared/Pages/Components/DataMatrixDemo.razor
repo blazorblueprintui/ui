@@ -1,0 +1,359 @@
+@page "/components/data-matrix"
+@using System.Text
+@using BlazorBlueprint.Primitives.DataMatrix
+<PageTitle>Data Matrix - Blazor Blueprint</PageTitle>
+
+<div class="space-y-8 max-w-4xl">
+    <div>
+        <div class="space-y-3">
+            <h1 class="text-4xl font-bold tracking-tight">Data Matrix</h1>
+            <p class="text-xl text-muted-foreground">
+                A Data Matrix ECC 200 symbol drawn as SVG: the 2D code for small part marking, healthcare and
+                pharmaceutical packaging (GS1 DataMatrix), electronics and logistics labels. The encoder is
+                written in C#, with no JavaScript and no dependency.
+            </p>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">Basic Usage</h2>
+                <p class="text-muted-foreground">
+                    Set <code class="text-xs bg-muted px-1 py-0.5 rounded">Value</code>, and turn on
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">ShowValue</code> so the value can be read
+                    without a scanner.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6 flex flex-col items-center gap-4">
+                <BbDataMatrix Value="BB-2026-0917" ShowValue="true" Size="8rem" />
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/basic.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">Try It</h2>
+                <p class="text-muted-foreground">
+                    Type anything. The encoder switches between its packing modes as it goes (two digits to a
+                    codeword, three capital letters to two codewords, and so on), then picks the smallest square
+                    that holds the result. Text beyond Latin-1 is encoded as UTF-8.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6 space-y-4">
+                <BbInput @bind-Value="liveValue"
+                         UpdateTiming="UpdateTiming.Debounced"
+                         DebounceInterval="250"
+                         Placeholder="Anything you like"
+                         aria-label="Value to encode" />
+
+                <div class="flex flex-col items-center gap-3">
+                    <BbDataMatrix Value="@liveValue" OnEncoded="@(s => liveSymbol = s)" Size="12rem" />
+                    @if (liveSymbol is { } live)
+                    {
+                        <dl class="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-1 text-sm" data-testid="live-symbol">
+                            <dt class="text-muted-foreground">Size</dt>
+                            <dd class="font-mono">@live.Rows &times; @live.Columns</dd>
+                            <dt class="text-muted-foreground">Codewords</dt>
+                            <dd class="font-mono">@live.DataCodewordsUsed of @live.DataCapacity data, @live.ErrorCorrectionCodewords error correction</dd>
+                            <dt class="text-muted-foreground">Modes</dt>
+                            <dd class="font-mono">@string.Join(", ", live.Modes)</dd>
+                            @if (live.Eci is { } eci)
+                            {
+                                <dt class="text-muted-foreground">ECI</dt>
+                                <dd class="font-mono">@eci (UTF-8)</dd>
+                            }
+                        </dl>
+                    }
+                </div>
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/inspect.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">GS1 DataMatrix</h2>
+                <p class="text-muted-foreground">
+                    With <code class="text-xs bg-muted px-1 py-0.5 rounded">IsGs1</code> the symbol starts with
+                    FNC1, and the value can be written as it is printed under the symbol. Separators go in after
+                    the variable-length elements, and the rules that do not change are checked: the character
+                    set, fixed lengths, real dates, and the check digits of an SSCC, GTIN or GLN.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6">
+                <div class="grid gap-6 sm:grid-cols-2">
+                    <div class="flex flex-col items-center gap-2">
+                        <BbDataMatrix Value="(01)09501101530003(17)261231(10)ABC123(21)XYZ" IsGs1="true" ShowValue="true" Size="9rem" />
+                        <p class="text-xs text-muted-foreground text-center">GTIN, expiry date, batch and serial.</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <BbDataMatrix Value="(01)09501101530004(10)ABC123" IsGs1="true" Size="9rem" />
+                        <p class="text-xs text-muted-foreground text-center">A GTIN with a wrong check digit says so.</p>
+                    </div>
+                </div>
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/gs1.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">Shape and Size</h2>
+                <p class="text-muted-foreground">
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">Shape</code> chooses between squares, the
+                    six classic rectangles for a strip, and the rectangular extensions (DMRE, ISO/IEC 21471) that
+                    go up to 26 &times; 64 and 8 &times; 144. Check that your scanners read DMRE before using it.
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">SymbolSize</code> fixes one size, so a run
+                    of labels comes out identical.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6">
+                <div class="grid gap-6 sm:grid-cols-2">
+                    <div class="flex flex-col items-center gap-2">
+                        <BbDataMatrix Value="@ShapeSample" Size="7rem" OnEncoded="@(s => squareSymbol = s)" />
+                        <p class="text-xs text-muted-foreground">Square (the default) @SizeOf(squareSymbol)</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <BbDataMatrix Value="@ShapeSample" Shape="DataMatrixSymbolShape.Rectangle" Size="12rem" OnEncoded="@(s => rectangleSymbol = s)" />
+                        <p class="text-xs text-muted-foreground">Rectangle @SizeOf(rectangleSymbol)</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <BbDataMatrix Value="@ShapeSample" Shape="DataMatrixSymbolShape.RectangleExtended" Size="16rem" OnEncoded="@(s => dmreSymbol = s)" />
+                        <p class="text-xs text-muted-foreground">Rectangle with DMRE @SizeOf(dmreSymbol)</p>
+                    </div>
+                    <div class="flex flex-col items-center gap-2">
+                        <BbDataMatrix Value="LOT 7" SymbolSize="DataMatrixSymbolSize.Square16" Size="7rem" />
+                        <p class="text-xs text-muted-foreground">Fixed at 16 &times; 16</p>
+                    </div>
+                </div>
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/shape.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">When It Does Not Fit</h2>
+                <p class="text-muted-foreground">
+                    A value that is too long, too long for a fixed size, or GS1 data that breaks a rule shows an
+                    alert saying what is wrong instead of throwing, which on Blazor Server would take the circuit
+                    down. The messages come from <code class="text-xs bg-muted px-1 py-0.5 rounded">IBbLocalizer</code>,
+                    so they can be translated.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6 space-y-3">
+                <BbDataMatrix Value="This sentence is longer than a 12 x 12 symbol holds." SymbolSize="DataMatrixSymbolSize.Square12" />
+                <BbDataMatrix Value="(17)261331(10)ABC" IsGs1="true" />
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/errors.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">Saving It</h2>
+                <p class="text-muted-foreground">
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">GetSvg()</code> returns the rendered markup
+                    as a standalone document with its colours baked in, ready for a download or a print run.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6 flex flex-col items-center gap-4">
+                <BbDataMatrix @ref="downloadCode" Value="BB-2026-0917" Size="8rem" />
+                <a class="inline-flex h-9 items-center justify-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+                   download="data-matrix.svg"
+                   href="@DownloadHref">
+                    Download the SVG
+                </a>
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/download.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">Headless</h2>
+                <p class="text-muted-foreground">
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">DataMatrixEncoder</code> in
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">BlazorBlueprint.Primitives</code> returns the
+                    module grid and how it was built, for a canvas, a label printer or a PDF.
+                </p>
+            </div>
+
+            <div class="rounded-lg border bg-card p-6 space-y-3">
+                @* Fixed dark-on-light: block characters take the text colour, which a dark theme would invert. *@
+                <pre class="overflow-x-auto rounded-md bg-white text-black p-3 text-[0.5rem] leading-[0.55rem] font-mono"><code>@asciiArt</code></pre>
+                <p class="text-sm text-muted-foreground">
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">"123456"</code> as two characters per module,
+                    straight from <code class="text-xs bg-muted px-1 py-0.5 rounded">DataMatrixEncoder.Encode</code>.
+                </p>
+            </div>
+
+            <CodeBlock Source="Components/DataMatrix/headless.txt" />
+        </section>
+
+        <section class="space-y-4">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-semibold">API Reference</h2>
+            </div>
+
+            <div class="space-y-4">
+                <ApiReference ComponentName="BbDataMatrix">
+                    <ApiParameter Name="Value" Type="string?">
+                        The text to encode. Nothing renders while this is empty. Text beyond Latin-1 is encoded as UTF-8 behind ECI 26.
+                    </ApiParameter>
+                    <ApiParameter Name="EncodingMode" Type="DataMatrixEncodingMode" Default="Auto">
+                        <code class="text-xs bg-muted px-1 py-0.5 rounded">Auto</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">Ascii</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">C40</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">Text</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">X12</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">Edifact</code> or <code class="text-xs bg-muted px-1 py-0.5 rounded">Base256</code>. Auto mixes modes for a small symbol.
+                    </ApiParameter>
+                    <ApiParameter Name="Shape" Type="DataMatrixSymbolShape" Default="Auto">
+                        <code class="text-xs bg-muted px-1 py-0.5 rounded">Auto</code> (the smallest square), <code class="text-xs bg-muted px-1 py-0.5 rounded">Square</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">Rectangle</code> (the six classic sizes) or <code class="text-xs bg-muted px-1 py-0.5 rounded">RectangleExtended</code> (adds the 18 DMRE sizes). Ignored when SymbolSize is set.
+                    </ApiParameter>
+                    <ApiParameter Name="SymbolSize" Type="DataMatrixSymbolSize" Default="Auto">
+                        A fixed size, such as <code class="text-xs bg-muted px-1 py-0.5 rounded">Square16</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">Rectangle12x36</code> or <code class="text-xs bg-muted px-1 py-0.5 rounded">Dmre8x80</code>. A value that does not fit shows an error.
+                    </ApiParameter>
+                    <ApiParameter Name="IsGs1" Type="bool" Default="false">
+                        GS1 DataMatrix: a leading FNC1, with the value in printed (AI) notation or as an element string with U+001D separators.
+                    </ApiParameter>
+                    <ApiParameter Name="Size" Type="string" Default="12rem">
+                        The rendered width, as a CSS length. The height follows the symbol's shape.
+                    </ApiParameter>
+                    <ApiParameter Name="Foreground" Type="string" Default="#18181b">
+                        The colour of the dark modules. Stays dark in a dark theme, for scanner contrast.
+                    </ApiParameter>
+                    <ApiParameter Name="Background" Type="string" Default="#ffffff">
+                        The colour behind the symbol, including the quiet zone.
+                    </ApiParameter>
+                    <ApiParameter Name="QuietZone" Type="int" Default="1">
+                        The light margin, in modules, 0 to 16. One is the specified minimum.
+                    </ApiParameter>
+                    <ApiParameter Name="ShowValue" Type="bool" Default="false">
+                        Whether the value is also written as selectable text under the symbol.
+                    </ApiParameter>
+                    <ApiParameter Name="Label" Type="string?">
+                        A label shown above the symbol.
+                    </ApiParameter>
+                    <ApiParameter Name="AriaLabel" Type="string?">
+                        The accessible name. Defaults to the value where it is short, and to "Data Matrix code" where it is not.
+                    </ApiParameter>
+                    <ApiParameter Name="OnEncoded" Type="EventCallback&lt;DataMatrixSymbol?&gt;">
+                        Invoked when the symbol changes, with the new symbol, or null where the value is empty or cannot be encoded.
+                    </ApiParameter>
+                    <ApiParameter Name="Symbol" Type="DataMatrixSymbol?">
+                        Read-only. The encoded symbol.
+                    </ApiParameter>
+                    <ApiParameter Name="GetSvg()" Type="string?">
+                        Method. The rendered SVG as a standalone document.
+                    </ApiParameter>
+                    <ApiParameter Name="Class" Type="string?">
+                        Additional CSS classes for the root element.
+                    </ApiParameter>
+                    <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?">
+                        Additional HTML attributes applied to the root element.
+                    </ApiParameter>
+                </ApiReference>
+
+                <ApiReference ComponentName="DataMatrixEncoder">
+                    <ApiParameter Name="Encode(value, mode, shape, isGs1, size)" Type="DataMatrixSymbol">
+                        Encodes text as a Data Matrix symbol. Throws <code class="text-xs bg-muted px-1 py-0.5 rounded">DataMatrixFormatException</code>, whose <code class="text-xs bg-muted px-1 py-0.5 rounded">Error</code> and <code class="text-xs bg-muted px-1 py-0.5 rounded">Arguments</code> say what is wrong.
+                    </ApiParameter>
+                </ApiReference>
+
+                <ApiReference ComponentName="DataMatrixSymbol">
+                    <ApiParameter Name="this[int x, int y]" Type="bool">
+                        Whether the module is dark. Out-of-range reads as light.
+                    </ApiParameter>
+                    <ApiParameter Name="Rows / Columns" Type="int">
+                        The grid size in modules, including the finder pattern and excluding the quiet zone.
+                    </ApiParameter>
+                    <ApiParameter Name="SymbolSize" Type="DataMatrixSymbolSize">
+                        The size the symbol was built at.
+                    </ApiParameter>
+                    <ApiParameter Name="DataCapacity / DataCodewordsUsed" Type="int">
+                        The data codewords the size holds, and how many carry the value.
+                    </ApiParameter>
+                    <ApiParameter Name="ErrorCorrectionCodewords" Type="int">
+                        The Reed-Solomon codewords the size adds.
+                    </ApiParameter>
+                    <ApiParameter Name="RegionRows / RegionColumns" Type="int">
+                        The size of each data region inside its patterns.
+                    </ApiParameter>
+                    <ApiParameter Name="VerticalRegions / HorizontalRegions" Type="int">
+                        How many data regions the symbol has each way.
+                    </ApiParameter>
+                    <ApiParameter Name="Codewords" Type="IReadOnlyList&lt;byte&gt;">
+                        Every codeword in placement order: data with padding, then error correction.
+                    </ApiParameter>
+                    <ApiParameter Name="Modes" Type="IReadOnlyList&lt;DataMatrixEncodingMode&gt;">
+                        The encodation modes used, in the order first used.
+                    </ApiParameter>
+                    <ApiParameter Name="IsGs1 / Eci" Type="bool / int?">
+                        Whether the symbol starts with FNC1, and the ECI it declares (26 for UTF-8), if any.
+                    </ApiParameter>
+                </ApiReference>
+
+                <ApiReference ComponentName="Gs1ElementString">
+                    <ApiParameter Name="FromHumanReadable(value)" Type="string">
+                        Converts "(01)09501101530003(10)ABC123(21)XYZ" into an element string, adding separators after variable-length elements and checking the GS1 rules.
+                    </ApiParameter>
+                    <ApiParameter Name="Validate(elementString)" Type="void">
+                        Checks an element string's character set and leading AI.
+                    </ApiParameter>
+                    <ApiParameter Name="Separator" Type="char">
+                        U+001D, the group separator after a variable-length element.
+                    </ApiParameter>
+                </ApiReference>
+            </div>
+        </section>
+    </div>
+</div>
+
+@code {
+    private const string ShapeSample = "PART 4471-B REV C LOT 7";
+
+    private static readonly string asciiArt = BuildAsciiArt();
+
+    private string liveValue = "https://blazorblueprintui.com";
+    private DataMatrixSymbol? liveSymbol;
+    private DataMatrixSymbol? squareSymbol;
+    private DataMatrixSymbol? rectangleSymbol;
+    private DataMatrixSymbol? dmreSymbol;
+    private BbDataMatrix? downloadCode;
+
+    private string DownloadHref
+    {
+        get
+        {
+            var markup = downloadCode?.GetSvg();
+            return markup is null
+                ? "#"
+                : "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(markup));
+        }
+    }
+
+    private static string SizeOf(DataMatrixSymbol? symbol) =>
+        symbol is null ? string.Empty : $"({symbol.Rows} × {symbol.Columns})";
+
+    private static string BuildAsciiArt()
+    {
+        var code = DataMatrixEncoder.Encode("123456");
+        var builder = new StringBuilder();
+        for (var y = -1; y < code.Rows + 1; y++)
+        {
+            for (var x = -1; x < code.Columns + 1; x++)
+            {
+                builder.Append(code[x, y] ? "██" : "  ");
+            }
+
+            builder.Append('\n');
+        }
+
+        return builder.ToString();
+    }
+}

@@ -1,0 +1,10 @@
+<BbDataMatrix @ref="code" Value="BB-2026-0917" />
+<a download="data-matrix.svg" href="@Href">Download the SVG</a>
+
+@code {
+    private BbDataMatrix? code;
+
+    private string Href => code?.GetSvg() is { } svg
+        ? "data:image/svg+xml;base64," + Convert.ToBase64String(Encoding.UTF8.GetBytes(svg))
+        : "#";
+}

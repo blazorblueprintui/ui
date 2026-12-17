@@ -235,16 +235,36 @@ export function initialize(element, dotNetRef, instanceId, config) {
     }
   };
 
+  /**
+   * Reads a pasted number in the input's culture (#666), only when C# sent a culture's group
+   * separator. Without this the sanitizer keeps the first separator as the decimal point, so
+   * "1.234,5" pasted from a Dutch or German spreadsheet became 1.2345.
+   */
+  const handlePaste = (e) => {
+    const cfg = state.config;
+    if (!cfg.groupSeparator || !e.clipboardData) return;
+    const text = e.clipboardData.getData('text/plain');
+    if (!text) return;
+    e.preventDefault();
+    const normalized = readInCulture(text, cfg.decimalSeparator || '.', cfg.groupSeparator);
+    const start = element.selectionStart ?? element.value.length;
+    const end = element.selectionEnd ?? start;
+    element.setRangeText(normalized, start, end, 'end');
+    handleInput();
+  };
+
   const guard = createCompositionGuard(element, { onFlush: handleInput });
 
   element.addEventListener('input', handleInput);
   element.addEventListener('blur', handleBlur);
   element.addEventListener('focus', handleFocus);
   element.addEventListener('keydown', handleKeyDown);
+  element.addEventListener('paste', handlePaste);
 
   const stored = {
     state,
     handleInput,
+    handlePaste,
     handleBlur,
     handleFocus,
     handleKeyDown,
@@ -315,6 +335,7 @@ export function dispose(instanceId) {
   stored.element.removeEventListener('blur', stored.handleBlur);
   stored.element.removeEventListener('focus', stored.handleFocus);
   stored.element.removeEventListener('keydown', stored.handleKeyDown);
+  stored.element.removeEventListener('paste', stored.handlePaste);
   if (stored.wheelAttached) {
     stored.element.removeEventListener('wheel', stored.handleWheel);
   }
@@ -325,4 +346,51 @@ export function dispose(instanceId) {
   }
 
   instances.delete(instanceId);
+}
+
+/**
+ * Rewrites a pasted number in a culture's notation as digits, a minus and the culture's decimal
+ * separator, with no grouping.
+ *
+ * - Both separators present: grouping is dropped and the decimal kept ("1.234,5" in nl-NL). If
+ *   the group separator comes after the decimal one, the text is in the other notation
+ *   ("1,234.5" in nl-NL) and the roles swap.
+ * - Only the group separator: grouping when every group after the first has three digits
+ *   ("1.234", "1.234.567"); otherwise, if it occurs once, it was meant as the decimal point
+ *   ("12.5" pasted into nl-NL).
+ * - A space-like group separator: every space is dropped.
+ * @param {string} text
+ * @param {string} decimal - The culture's decimal separator
+ * @param {string} group - The culture's group separator
+ * @returns {string}
+ */
+export function readInCulture(text, decimal, group) {
+  let t = String(text).trim();
+  const spaceGroup = /^\s$/.test(group) || group === ' ' || group === ' ';
+  // Spaces never belong in a number: they are grouping, or padding.
+  t = t.replace(/[\s  ]/g, '');
+  if (spaceGroup || group === decimal) return t;
+
+  // Swiss German groups with an apostrophe, written either way.
+  const groupChars = group === '’' || group === "'" ? ["'", '’'] : [group];
+  const lastGroup = Math.max(...groupChars.map(c => t.lastIndexOf(c)));
+  const lastDecimal = t.lastIndexOf(decimal);
+  const dropGroups = s => groupChars.reduce((acc, c) => acc.split(c).join(''), s);
+
+  if (lastGroup >= 0 && lastDecimal >= 0) {
+    if (lastGroup > lastDecimal) {
+      // The other notation: its group mark is our decimal, its decimal mark is our group.
+      return t.split(decimal).join('').split(group).join(decimal);
+    }
+    return dropGroups(t);
+  }
+
+  if (lastGroup >= 0) {
+    const parts = t.split(new RegExp(`[${groupChars.map(c => c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('')}]`));
+    const grouped = parts.slice(1).every(p => /^\d{3}/.test(p) && p.replace(/\D.*$/, '').length === 3);
+    if (!grouped && parts.length === 2) return parts.join(decimal);
+    return dropGroups(t);
+  }
+
+  return t;
 }

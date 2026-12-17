@@ -7,6 +7,39 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 
+## 2026-12-17 (v4.3.0)
+
+### Upgrade notes
+
+- **Charts format numbers in the app's culture.** Value-axis labels, tooltip values and bar and line labels are formatted with the chart's new `Culture`, which defaults to `CultureInfo.CurrentCulture`. Before, ECharts wrote every number as en-US, so a de-DE app now shows `1.234,5` where it showed `1,234.5`. Set `Culture="CultureInfo.InvariantCulture"` to keep the old output (#666).
+- **Line chart dots** are rings filled with the surface the chart sits on (`--bb-surface`) instead of a fixed white, so they match a dark card or theme (#670).
+- **BbPdfViewer's zoom level** is written as the current culture writes a percentage (`125 %` in French). It stays `125%` under the invariant culture (#666).
+
+### Added
+
+- **MonthPicker**: `BbMonthPicker` and `BbFormFieldMonthPicker`, a month and year picker with no day, matching `BbDatePicker`'s trigger. `Value` is `DateOnly?` (the first of the month); `MinMonth`, `MaxMonth` and `DisabledMonths` limit it through every way in, including typing with `Editable`. It has a year view, This month and Clear, full keyboard support, and month names, order and era from the current culture (including Thai years and right-to-left).
+- **DataMatrix**: `BbDataMatrix` draws a Data Matrix (ECC 200) code as SVG, with a dependency-free encoder in Primitives (`DataMatrixEncoder`, `DataMatrixSymbol`, `Gs1ElementString`) (#652):
+  - All six encodation modes, with `Auto` picking the cheapest mix.
+  - All 24 square, 6 rectangular and 18 DMRE (ISO/IEC 21471) sizes; a fixed `SymbolSize` overrides `Shape`.
+  - Text beyond Latin-1 as UTF-8 behind ECI 26.
+  - GS1 DataMatrix (`IsGs1`), from printed `(AI)` notation or an element string, checked for the GS1 character set, fixed lengths, real dates and GTIN, GLN and SSCC check digits.
+  - A value that cannot be encoded renders a localized alert instead of throwing; `DataMatrixFormatException.Error` and `Arguments` say why.
+- **Charts**:
+  - `IsLoading` on every chart covers it with a skeleton at its own size: an outline of the chart type (`ChartLoadingVariant.Shape`, the default), one block (`Block`) or your own `LoadingTemplate` (#662).
+  - `Culture` on every chart, `ValueFormat` on `BbXAxis`, `BbYAxis` and `BbChartTooltip`, and `LabelValueFormat` on `BbBar`, taking .NET-style `N`, `P` and `C` formats (#666).
+  - `BbReferenceLine`, a target or marker line across a line, bar, area or composite chart, on the value or category axis, with a label, colour, dash and width (#667).
+  - `BbChartLegend.Align` places a top or bottom legend at the start, centre or end. A left or right legend reserves room in the grid, sized from the longest series name or set with `Width` (#669).
+  - `FillOpacity`, `BorderWidth`, `BorderColor` and `HoverFillOpacity` on `BbBar`. `Hidden` on bar, line, area, scatter and radial bar series and `HiddenNames` on `BbPie` and `BbRose` hide series from code, as the legend does. Tooltips carry the `bb-chart-tooltip` class and bar charts `data-orientation`, for styling (#670).
+- **NumericInput**: `Culture` on `BbNumericInput` and `BbFormFieldNumericInput` shows, edits and reads pasted numbers in that culture: `1.234,5` pasted under nl-NL is 1234.5. Without it the input stays in invariant notation, as before (#666).
+- **CurrencyInput**: `Culture` on `BbCurrencyInput` and `BbFormFieldCurrencyInput` writes the amount with the culture's separators and symbol position while the currency keeps its symbol and decimals: euros read `€ 1.234,50` in nl-NL and `1 234,50 €` in fr-FR. Without it, amounts are written as in the currency's home culture, as before (#666).
+- **DatePicker**: `BbDatePickerInput` gains `InputId` and `AriaDescribedBy`.
+- **Localization**: `Chart.Loading`, the nine `MonthPicker.*` keys and the thirteen `DataMatrix.*` keys.
+
+### Fixed
+
+- **CurrencyInput**: a pasted amount is read in the input's culture, so `1.234,50` is 1234.50 rather than 1.2345, and space-grouped cultures accept no-break spaces (#666).
+- **DatePicker**: in `Editable` mode, focus returns to the calendar button when the popover closes. It had nowhere to go before. The calendar icons are now `aria-hidden`.
+
 ## 2026-12-17 (v4.2.1)
 
 Packages: `BlazorBlueprint.Components` 4.2.1, `BlazorBlueprint.Primitives` 4.2.2 and `BlazorBlueprint.PdfViewer` 1.0.1. Primitives has no 4.2.1; it went straight from 4.2.0 to 4.2.2.

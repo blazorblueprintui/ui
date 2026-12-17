@@ -1,4 +1,5 @@
 @page "/charts/bar"
+@using System.Globalization
 @using BlazorBlueprint.Icons.Lucide.Components
 <PageTitle>Bar Chart - Blazor Blueprint</PageTitle>
 
@@ -294,6 +295,195 @@
             </div>
             <CodeBlock Source="Charts/BarChart/negative.txt" />
         </div>
+
+        <!-- Bar Chart - Legend on the side -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Legend on the side</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="legend-right-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis />
+                        <BbChartTooltip />
+                        <BbChartLegend Position="LegendPosition.Right" />
+                        <BbBar DataKey="desktop" Name="Desktop visitors" Color="var(--chart-1)" />
+                        <BbBar DataKey="mobile" Name="Mobile visitors" Color="var(--chart-2)" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">The plot leaves room for the legend; set Width to choose it.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/legend-side.txt" />
+        </div>
+
+        <!-- Bar Chart - Legend aligned to start -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Legend aligned to start</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis Show="false" />
+                        <BbChartTooltip />
+                        <BbChartLegend Position="LegendPosition.Top" Align="LegendAlign.Start" />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" />
+                        <BbBar DataKey="mobile" Name="Mobile" Color="var(--chart-2)" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">Align lines the legend up with the card's title.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/legend-align.txt" />
+        </div>
+
+        <!-- Bar Chart - Outlined -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Outlined</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="outlined-bar-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis Show="false" />
+                        <BbChartTooltip />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)"
+                               FillOpacity="0.25" BorderWidth="2" HoverFillOpacity="0.6" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">A light fill with an outline in the bar's colour, filled in further under the pointer.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/outlined.txt" />
+        </div>
+
+        <!-- Bar Chart - Show and hide series -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Show and hide series</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <div class="flex items-center gap-4 mb-4 text-sm">
+                        <label class="flex items-center gap-2">
+                            <BbCheckbox @bind-Checked="_showDesktop" Id="show-desktop" /> Desktop
+                        </label>
+                        <label class="flex items-center gap-2">
+                            <BbCheckbox @bind-Checked="_showMobile" Id="show-mobile" /> Mobile
+                        </label>
+                    </div>
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="hidden-series-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis Show="false" />
+                        <BbChartTooltip />
+                        <BbChartLegend />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" Hidden="@(!_showDesktop)" />
+                        <BbBar DataKey="mobile" Name="Mobile" Color="var(--chart-2)" Hidden="@(!_showMobile)" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">Hidden hides a series as the legend does, so the other keeps its colour.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/hidden-series.txt" />
+        </div>
+
+        <!-- Reference line -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Reference line</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="reference-line-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis />
+                        <BbChartTooltip />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" />
+                        <BbReferenceLine Value="320" Label="Target" />
+                        <BbReferenceLine Axis="ReferenceLineAxis.Category" Category="Apr"
+                                         Label="Launch" LabelPosition="ReferenceLineLabelPosition.Start"
+                                         Color="var(--chart-2)" Dashed="false" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">A target above the data, and a marker at a category. Neither shows in the tooltip.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/reference-line.txt" />
+        </div>
+
+        <!-- Number formats -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Numbers in a culture</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <div class="flex gap-2 mb-4">
+                        @foreach (var name in _cultures)
+                        {
+                            <BbButton Size="ButtonSize.Small" data-culture="@name"
+                                      Variant="@(_culture.Name == name ? ButtonVariant.Default : ButtonVariant.Outline)"
+                                      OnClick="@(() => _culture = new CultureInfo(name))">@name</BbButton>
+                        }
+                    </div>
+                    <BbBarChart Data="@_revenue" Height="220px" Culture="@_culture" data-testid="culture-chart">
+                        <BbXAxis DataKey="Quarter" />
+                        <BbYAxis ValueFormat="N0" />
+                        <BbChartTooltip ValueFormat="C2" />
+                        <BbBar DataKey="Revenue" Name="Revenue" Color="var(--chart-1)"
+                               ShowLabel="true" LabelValueFormat="C0" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">Numbers follow the chart's culture (the current culture by default). ValueFormat sets N, P or C formats.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/culture.txt" />
+        </div>
+
+        <!-- Loading -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Chart - Loading</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <label class="flex items-center gap-2 mb-4 text-sm">
+                        <BbCheckbox @bind-Checked="_loading" Id="chart-loading" /> Loading
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <BbBarChart Data="@_monthlyData" Height="160px" IsLoading="@_loading" data-testid="loading-bar-chart">
+                            <BbXAxis DataKey="month" />
+                            <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" />
+                        </BbBarChart>
+                        <BbAreaChart Data="@_monthlyData" Height="160px" IsLoading="@_loading">
+                            <BbXAxis DataKey="month" />
+                            <BbArea DataKey="desktop" Name="Desktop" Color="var(--chart-2)" />
+                        </BbAreaChart>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">IsLoading draws a skeleton shaped like the chart, at the chart's size.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/loading.txt" />
+        </div>
     </div>
 
     <!-- Click events -->
@@ -329,6 +519,17 @@
         </div>
         <CodeBlock Source="Charts/BarChart/click-events.txt" />
     </div>
+
+    <LocalizationSection
+        Description="The name screen readers hear for a loading chart is configurable."
+        Labels="@(new LocalizationSection.LabelInfo[]
+        {
+            new("Chart.Loading", "Loading chart", "Announced while a chart's IsLoading is true"),
+        })"
+        CodeExample="@(@"builder.Services.AddBlazorBlueprintComponents(localizer =>
+{
+    localizer.Set(""Chart.Loading"", ""Diagramm wird geladen"");
+});")" />
 
     <!-- API Reference -->
     <div class="space-y-4">
@@ -407,6 +608,246 @@
             </div>
             <BbSeparator />
             <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BbChartLegend.Align</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">LegendAlign (default: Center)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Where a top or bottom legend sits along its edge: Start, Center or End. Start and End follow the text direction.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BbChartLegend.Width</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">int? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Room in pixels kept beside the plot for a left or right legend. When null it is estimated from the longest series name. Not applied when a BbGrid sets that side.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.FillOpacity</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">double? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Opacity of the bar's fill, 0 to 1. Only the fill fades; the outline keeps the full colour. Applies to solid colours, not gradients.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.BorderWidth</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">int? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Width of the bar's outline in pixels. No outline when null.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.BorderColor</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string? (default: the bar's colour)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Colour of the outline, drawn when BorderWidth is set.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.HoverFillOpacity</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">double? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Turns hover on: the bar under the pointer is filled at this opacity, and the other bars and series stay as they are.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.Hidden</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool (default: false)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Hides the series as a click on its legend entry would: it keeps its legend entry and colour. Also on Line, Area, Scatter and RadialBar.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart tooltip class</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bb-chart-tooltip</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Every chart tooltip has this class, for styling from CSS. ECharts writes the tooltip's look inline, so a rule needs !important to win.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BarChart data-orientation</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">horizontal | vertical</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Set on a bar chart's container, so CSS can tell horizontal and vertical bar charts apart.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">component</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    A line across the plot of a line, bar, area or composite chart, such as a target. Not a series: it stays out of the tooltip and legend, and the value axis grows to show it.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Value</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">double</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Where the line sits on the value axis, when Axis is Value.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Axis</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">ReferenceLineAxis (default: Value)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Value marks Value; Category marks the category named in Category.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Category</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    The category the line marks, when Axis is Category.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Label</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Text drawn at the line; none when empty. {c} is replaced by the value.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.LabelPosition</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">ReferenceLineLabelPosition (default: End)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Where the label sits along the line: Start, Middle or End.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Color</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string? (default: var(--muted-foreground))</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Colour of the line and its label.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Dashed / Width</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool (default: true) / int (default: 1)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Whether the line is dashed, and its width in pixels.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.Culture</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">CultureInfo? (default: current culture)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    The culture axis labels, tooltip values and bar labels are formatted in, and whose currency C formats use. On every chart type.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">XAxis.ValueFormat / YAxis.ValueFormat</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Format of a value axis's labels: N, P or C with decimals, as in .NET (N0, P1, C2). Other formats are ignored.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BbChartTooltip.ValueFormat</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Format of the values in the tooltip, as ValueFormat on an axis.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Bar.LabelValueFormat</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Format of the bar's data labels, as ValueFormat on an axis. Ignored when LabelFormatter is set.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.IsLoading</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool (default: false)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Covers the chart with a skeleton at its own size, sets aria-busy and data-state="loading", and announces "Loading chart" (Chart.Loading). On every chart type.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.LoadingVariant</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">ChartLoadingVariant (default: Shape)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Shape draws a muted outline of the chart type (columns, bars, a line, an area or a ring); Block draws one block.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.LoadingTemplate</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">RenderFragment?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Content shown in place of the skeleton while loading. LoadingVariant is ignored when it is set.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
                 <h3 class="font-mono text-sm font-semibold mb-2">BbChartTooltip.AppendToBody</h3>
                 <p class="text-sm text-muted-foreground mb-2">
                     Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool?</code> (default: null)
@@ -424,6 +865,21 @@
 
 @code {
     private string? _clickReadout;
+    private bool _showDesktop = true;
+    private bool _loading = true;
+    private static readonly string[] _cultures = ["en-US", "de-DE", "ja-JP"];
+    private CultureInfo _culture = new("en-US");
+
+    private record RevenueData(string Quarter, decimal Revenue);
+
+    private readonly List<RevenueData> _revenue =
+    [
+        new("Q1", 128_400.5m),
+        new("Q2", 152_900.25m),
+        new("Q3", 141_250m),
+        new("Q4", 187_600.75m)
+    ];
+    private bool _showMobile = true;
 
     private void HandlePointClick(ChartClickEventArgs e) =>
         _clickReadout = $"{e.SeriesName} · {e.Name} · {e.Value} (index {e.DataIndex})";
