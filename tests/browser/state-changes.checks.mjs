@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { startSlowProxy } from './slow-proxy.mjs';
 
 test.beforeEach(async ({ page }) => {
     await page.goto('/');
@@ -295,4 +296,71 @@ test('overlays open and dismiss without crypto.randomUUID, as on a plain-HTTP si
     await expect(dialogOpen).toHaveText('False');
 
     expect(errors.filter(text => /overlay|randomUUID/.test(text))).toEqual([]);
+});
+
+// Each keystroke the server echoes back must not overwrite what was typed after it (#663).
+// The proxy adds 100 ms each way, so an echo lands about three keystrokes late.
+test.describe('typing faster than the server answers', () => {
+    let proxy;
+    test.beforeEach(async ({ page, baseURL }) => {
+        proxy = await startSlowProxy(Number(new URL(baseURL).port), 100);
+        await page.goto(proxy.url);
+        await expect(page.locator('#chart-callback svg')).toBeVisible({ timeout: 20_000 });
+    });
+    test.afterEach(async () => { await proxy.close(); });
+
+    const fields = [
+        ['Immediate text', '#immediate-text'],
+        ['Debounced text', '#debounced-text'],
+        ['Immediate notes', '#immediate-notes'],
+        ['Immediate field', '#immediate-field'],
+        ['Immediate group text', '#immediate-group-text'],
+    ];
+    for (const [label, output] of fields) {
+        test(`${label} keeps every character`, async ({ page }) => {
+            const input = page.getByRole('textbox', { name: label, exact: true });
+            await input.click();
+            await input.pressSequentially('Kontantkunde 10000568', { delay: 60 });
+            await expect(page.locator(output)).toHaveText('Kontantkunde 10000568');
+            await expect(input).toHaveValue('Kontantkunde 10000568');
+        });
+    }
+
+    // #665: typing into the middle of the text used to throw the caret to the end.
+    for (const [label, output] of [['Immediate notes', '#immediate-notes'], ['Immediate text', '#immediate-text']]) {
+        test(`${label} keeps the caret when typing mid-text`, async ({ page }) => {
+            const input = page.getByRole('textbox', { name: label, exact: true });
+            await input.click();
+            await input.pressSequentially('Hello world', { delay: 60 });
+            await expect(page.locator(output)).toHaveText('Hello world');
+            await input.evaluate(el => el.setSelectionRange(5, 5));
+            await input.pressSequentially(' there, big', { delay: 60 });
+            await expect(page.locator(output)).toHaveText('Hello there, big world');
+            await expect(input).toHaveValue('Hello there, big world');
+            expect(await input.evaluate(el => [el.selectionStart, el.selectionEnd])).toEqual([16, 16]);
+        });
+    }
+
+    test('a value set from code still replaces the text, including back to empty', async ({ page }) => {
+        const input = page.getByRole('textbox', { name: 'Immediate text', exact: true });
+        const output = page.locator('#immediate-text');
+        await input.click();
+        await input.pressSequentially('abc', { delay: 60 });
+        await expect(output).toHaveText('abc');
+        await page.getByRole('button', { name: 'Clear typed text' }).click();
+        await expect(input).toHaveValue('');
+        await input.pressSequentially('xy', { delay: 60 });
+        await expect(output).toHaveText('xy');
+        await page.getByRole('button', { name: 'Preset typed text' }).click();
+        await expect(input).toHaveValue('preset');
+        await expect(output).toHaveText('preset');
+    });
+
+    test('a value the server changes while typing arrives once typing stops', async ({ page }) => {
+        const input = page.getByRole('textbox', { name: 'Upper-case text', exact: true });
+        await input.click();
+        await input.pressSequentially('kontantkunde', { delay: 60 });
+        await expect(input).toHaveValue('KONTANTKUNDE');
+        await expect(page.locator('#upper-text')).toHaveText('KONTANTKUNDE');
+    });
 });

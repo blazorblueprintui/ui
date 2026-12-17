@@ -153,6 +153,38 @@
         <CodeBlock Source="Components/Command/command-dialog.txt" />
     </section>
 
+    <!-- CommandDialog: Binding the Search -->
+    <section class="space-y-4">
+        <h2 class="text-2xl font-semibold">CommandDialog: Binding the Search</h2>
+        <p class="text-sm text-muted-foreground">
+            Use <code class="bg-muted px-1 py-0.5 rounded">@@bind-SearchQuery</code> to read the search text and to set it from code,
+            for example to open the dialog with a search already typed in. The search is cleared when the dialog closes.
+        </p>
+
+        <div class="flex flex-col gap-2">
+            <div class="flex gap-2">
+                <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => OpenBoundDialog("set"))">Open with "set" typed in</BbButton>
+                <BbButton Variant="ButtonVariant.Outline" OnClick="@(() => OpenBoundDialog(string.Empty))">Open empty</BbButton>
+            </div>
+            <p class="text-sm">Search text: <span class="font-mono" data-testid="command-dialog-bound-search">@(boundDialogQuery.Length > 0 ? boundDialogQuery : "(empty)")</span></p>
+        </div>
+
+        <BbCommandDialog @bind-Open="isBoundDialogOpen" @bind-SearchQuery="boundDialogQuery">
+            <BbCommandInput Placeholder="Type a command or search..." AutoFocus="true" />
+            <BbCommandList>
+                <BbCommandEmpty>No results found.</BbCommandEmpty>
+                <BbCommandGroup Heading="Suggestions">
+                    <BbCommandItem Value="calendar">Calendar</BbCommandItem>
+                    <BbCommandItem Value="calculator">Calculator</BbCommandItem>
+                    <BbCommandItem Value="profile">Profile</BbCommandItem>
+                    <BbCommandItem Value="settings">Settings</BbCommandItem>
+                </BbCommandGroup>
+            </BbCommandList>
+        </BbCommandDialog>
+
+        <CodeBlock Source="Components/Command/command-dialog-bind-search-query.txt" />
+    </section>
+
     <!-- Basic Command -->
     <section class="space-y-4">
         <h2 class="text-2xl font-semibold">Basic Command Menu</h2>
@@ -649,13 +681,22 @@
                     Whether the dialog is open. Supports two-way binding with <code>@@bind-Open</code>.
                 </ApiParameter>
                 <ApiParameter Name="Shortcut" Type="string?" Default="null">
-                    Keyboard shortcut to toggle the dialog (e.g., "Ctrl+J", "Ctrl+K").
+                    Keyboard shortcut to toggle the dialog (e.g., "Ctrl+J", "Ctrl+K"). The toggle invokes <code>OpenChanged</code>, so a bound <code>Open</code> follows it.
                 </ApiParameter>
                 <ApiParameter Name="AllowShortcutInEditable" Type="bool" Default="false">
                     Allows Shortcut to fire in inputs, textareas, selects and contenteditable elements.
                 </ApiParameter>
                 <ApiParameter Name="OnValueChange" Type="EventCallback&lt;string&gt;">
                     Callback when an item is selected.
+                </ApiParameter>
+                <ApiParameter Name="SearchQuery" Type="string" Default="&quot;&quot;">
+                    The search text. Use <code>@@bind-SearchQuery</code> for two-way binding. Assign a new value to set or clear the search from code.
+                </ApiParameter>
+                <ApiParameter Name="SearchQueryChanged" Type="EventCallback&lt;string&gt;">
+                    Callback invoked when the search text changes (after the input's debounce), and with an empty string when the dialog closes with a search typed in.
+                </ApiParameter>
+                <ApiParameter Name="FilterFunction" Type="Func&lt;CommandItemMetadata, string, bool&gt;?" Default="null">
+                    Custom filter for the items. Replaces the default contains match.
                 </ApiParameter>
                 <ApiParameter Name="CloseOnSelect" Type="bool" Default="true">
                     Whether to close the dialog when an item is selected.
@@ -797,6 +838,14 @@
     // Independent state for each section
     private bool isCommandPaletteOpen;
     private bool isCommandDialogOpen;
+    private bool isBoundDialogOpen;
+    private string boundDialogQuery = string.Empty;
+
+    private void OpenBoundDialog(string query)
+    {
+        boundDialogQuery = query;
+        isBoundDialogOpen = true;
+    }
     private string? paletteSelected;
     private string? dialogSelected;
     private string? basicSelected;

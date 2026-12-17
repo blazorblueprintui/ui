@@ -57,6 +57,8 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
 
     private readonly Func<TData, bool> _isRowEditing;
 
+    private readonly EventCallback<DataGridState<TData>> _handlePrimitiveStateChanged;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="BbDataGrid{TData}"/> class.
     /// </summary>
@@ -65,6 +67,22 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
         _commitEditFromRow = async () => await CommitEditAsync();
         _cancelEditFromRow = CancelEditAsync;
         _isRowEditing = IsEditing;
+        _handlePrimitiveStateChanged = EventCallback.Factory.Create<DataGridState<TData>>(this, HandlePrimitiveStateChanged);
+    }
+
+    /// <summary>
+    /// Receives the primitive grid's state changes (selection, sort, page) and re-renders.
+    /// </summary>
+    /// <remarks>
+    /// The primitive leaves the render to this grid when it is bound like this (see its
+    /// <c>ParentDrivesRender</c>). Each context action also reaches a handler here that re-renders
+    /// on its own, but the version is bumped regardless so <see cref="ShouldRender"/> can never
+    /// swallow a state change: a plain <c>@bind-State</c> assignment changed nothing it checks.
+    /// </remarks>
+    private void HandlePrimitiveStateChanged(DataGridState<TData> state)
+    {
+        _gridState = state;
+        _stateVersion++;
     }
 
     private bool warnedAboutProviderExportScope;
@@ -72,11 +90,12 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     private List<TData>? _processedDataList;
     private CancellationTokenSource? _loadCts;
     private bool _selectAllDropdownOpen;
-    private readonly Dictionary<string, bool> _filterPopoverOpen = new();
+    // Bumped to close any open header popup (filter popover, column menu) after an action taken
+    // from it. The popups hold their own open state: see DataGridPopupScope.
+    private int headerPopupCloseVersion;
     private bool _needsDataRefresh = true;
     private bool columnStateInitialized;
     private int columnStateSyncedVersion = -1;
-    private readonly Dictionary<string, bool> _headerMenuOpen = new();
 
     // Grouping/hierarchy state
     private List<DataGridRenderItem<TData>>? _groupedRenderItems;
@@ -115,6 +134,16 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     private string? _cachedLastLeftId;
     private string? _cachedFirstRightId;
 
+    // Cell and row classes that do not depend on the row, merged once per render rather than once
+    // per cell. ClassNames.cn() validates and merges every token it is given, and running it for
+    // every cell of a 100-row page was a large share of a page change in WebAssembly (#655).
+    private readonly Dictionary<IDataGridColumn<TData>, string> cellClassCache = new(ReferenceEqualityComparer.Instance);
+
+    // Pinned (sticky) offsets per column for the current render. Each pinned cell otherwise walks
+    // every visible column to sum the widths before it.
+    private readonly Dictionary<IDataGridColumn<TData>, string?> pinnedStyleCache = new(ReferenceEqualityComparer.Instance);
+    private string? rowClassCache;
+
     // Expand column reference for detail rows
     private BbDataGridExpandColumn<TData>? _expandColumn;
 
@@ -139,6 +168,9 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
 
     // ItemKey tracking
     private Func<TData, object>? _lastItemKey;
+
+    // The last SelectedItems parameter value applied, to tell a new collection from a re-render.
+    private IReadOnlyCollection<TData>? lastSelectedItemsParameter;
 
     // ShouldRender tracking
     private bool _parametersChanged;
@@ -233,6 +265,19 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     /// </remarks>
     [Parameter]
     public DataGridSelectionBehavior SelectionBehavior { get; set; } = DataGridSelectionBehavior.Toggle;
+
+    /// <summary>
+    /// The selected rows. Use <c>@bind-SelectedItems</c> for two-way binding.
+    /// </summary>
+    /// <remarks>
+    /// Assign a new collection to change the selection from code: the grid replaces its selection
+    /// with those rows, matching them by <see cref="ItemKey"/> when one is set, and does not raise
+    /// <see cref="SelectedItemsChanged"/> for it. Changing the contents of the same collection
+    /// instance is not noticed. Leave it <c>null</c> (the default) to let the grid keep its own
+    /// selection.
+    /// </remarks>
+    [Parameter]
+    public IReadOnlyCollection<TData>? SelectedItems { get; set; }
 
     /// <summary>
     /// Event callback for selection changes.
@@ -838,6 +883,8 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
             ApplyItemKeyComparer();
         }
 
+        ApplySelectedItemsParameter();
+
         // Detect external state mutations (e.g., Restore() or Reset() called from outside)
         var externalStateChanged = _gridState.Version != _lastGridStateVersion;
         if (externalStateChanged)
@@ -1363,32 +1410,34 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
         return columnId;
     }
 
-    private bool GetHeaderMenuOpen(string columnId) =>
-        _headerMenuOpen.TryGetValue(columnId, out var open) && open;
-
-    private void SetHeaderMenuOpen(string columnId, bool open)
+    /// <summary>
+    /// Wraps a header popup in a <see cref="DataGridPopupScope"/>, which holds its open state so
+    /// opening it re-renders the scope rather than the grid. Built here rather than as a tag in
+    /// markup because the scope is internal, and Razor only resolves public component tags.
+    /// </summary>
+    private RenderFragment PopupScope(RenderFragment<DataGridPopupState> popup) => builder =>
     {
-        _headerMenuOpen[columnId] = open;
-
-        // Same reasoning as SetFilterPopoverOpen — BbDropdownMenu is controlled the same way.
-        _stateVersion++;
-    }
+        builder.OpenComponent<DataGridPopupScope>(0);
+        builder.AddComponentParameter(1, nameof(DataGridPopupScope.CloseVersion), headerPopupCloseVersion);
+        builder.AddComponentParameter(2, nameof(DataGridPopupScope.ChildContent), popup);
+        builder.CloseComponent();
+    };
 
     private async Task HandleGroupByColumnAsync(string columnId)
     {
-        _headerMenuOpen[columnId] = false;
+        headerPopupCloseVersion++;
         await GroupByColumnAsync(columnId);
     }
 
     private async Task HandleUngroupColumnAsync(string columnId)
     {
-        _headerMenuOpen[columnId] = false;
+        headerPopupCloseVersion++;
         await RemoveGroupByColumnAsync(columnId);
     }
 
     private async Task HandleAddGroupColumnAsync(string columnId)
     {
-        _headerMenuOpen[columnId] = false;
+        headerPopupCloseVersion++;
         await AddGroupByColumnAsync(columnId);
     }
 
@@ -1436,6 +1485,9 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     private void RefreshVisibleColumnsCache()
     {
         _cachedVisibleColumns = GetVisibleColumns();
+        cellClassCache.Clear();
+        pinnedStyleCache.Clear();
+        rowClassCache = null;
         _cachedLastLeftId = _cachedVisibleColumns.LastOrDefault(c => c.Pinned == ColumnPinning.Left)?.ColumnId;
         _cachedFirstRightId = _cachedVisibleColumns.FirstOrDefault(c => c.Pinned == ColumnPinning.Right)?.ColumnId;
     }
@@ -3136,23 +3188,9 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     /// Handles a column filter being applied or cleared.
     /// Updates state, resets pagination, reprocesses data, and fires OnFilter.
     /// </summary>
-    private bool GetFilterPopoverOpen(string columnId) =>
-        _filterPopoverOpen.TryGetValue(columnId, out var open) && open;
-
-    private void SetFilterPopoverOpen(string columnId, bool open)
-    {
-        _filterPopoverOpen[columnId] = open;
-
-        // ShouldRender gates on these version counters, so a change it cannot see is a change
-        // that never reaches the DOM. Without the bump the grid skipped the re-render, BbPopover
-        // never received fresh parameters, and its controlled value stayed stale — after which
-        // dismissing a filter stopped reporting back and left the button dead (#437).
-        _stateVersion++;
-    }
-
     internal async Task HandleColumnFilterChanged(string columnId, FilterCondition? condition)
     {
-        _filterPopoverOpen[columnId] = false;
+        headerPopupCloseVersion++;
         _filterVersion++;
         _gridState.Filtering.SetFilter(columnId, condition);
         _gridState.Pagination.GoToPage(1);
@@ -4198,6 +4236,43 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
     private bool IsSomeSelected() =>
         _gridState.Selection.AreSomeSelected(_processedData);
 
+    /// <summary>
+    /// Replaces the selection when the <see cref="SelectedItems"/> parameter holds a collection
+    /// the grid has not seen. The grid reports its own selection as one live collection, so a
+    /// bound parent hands that same instance back and nothing is replaced.
+    /// </summary>
+    private void ApplySelectedItemsParameter()
+    {
+        if (ReferenceEquals(SelectedItems, lastSelectedItemsParameter))
+        {
+            return;
+        }
+
+        lastSelectedItemsParameter = SelectedItems;
+
+        var selection = _gridState.Selection;
+        if (SelectedItems == null || ReferenceEquals(SelectedItems, selection.SelectedItems))
+        {
+            return;
+        }
+
+        var incoming = SelectedItems.Where(item => item != null).ToList();
+        var anchor = selection.Anchor;
+
+        selection.Clear();
+        foreach (var item in incoming)
+        {
+            selection.Select(item);
+        }
+
+        if (anchor != null && selection.IsSelected(anchor))
+        {
+            selection.Anchor = anchor;
+        }
+
+        _stateVersion++;
+    }
+
     private void ApplyItemKeyComparer()
     {
         _lastItemKey = ItemKey;
@@ -4308,8 +4383,34 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
         return Math.Max(1, _cachedVisibleColumns.Count - aggregateColumnCount);
     }
 
+    /// <summary>
+    /// The class for a body cell. Everything but <c>CellClassFunc</c> is the same for every row of
+    /// a column, so that part is merged once per render and reused; only a cell whose
+    /// <c>CellClassFunc</c> returns a class for its row is merged on its own.
+    /// </summary>
     private string GetCellClass(IDataGridColumn<TData> column, bool isSelectColumn,
         bool isExpandColumn, bool isLastLeft, bool isFirstRight, TData? item = null)
+    {
+        if (!isSelectColumn && !isExpandColumn && item != null && column.CellClassFunc != null)
+        {
+            var perItemClass = column.CellClassFunc(item);
+            if (!string.IsNullOrWhiteSpace(perItemClass))
+            {
+                return BuildCellClass(column, isSelectColumn, isExpandColumn, isLastLeft, isFirstRight, perItemClass);
+            }
+        }
+
+        if (!cellClassCache.TryGetValue(column, out var cached))
+        {
+            cached = BuildCellClass(column, isSelectColumn, isExpandColumn, isLastLeft, isFirstRight, null);
+            cellClassCache[column] = cached;
+        }
+
+        return cached;
+    }
+
+    private string BuildCellClass(IDataGridColumn<TData> column, bool isSelectColumn,
+        bool isExpandColumn, bool isLastLeft, bool isFirstRight, string? perItemClass)
     {
         var baseClass = "bb:p-4 bb:align-middle bb:transition-colors";
 
@@ -4337,12 +4438,27 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
         }
 
         var cellClass = column.CellClass;
-        var perItemClass = item != null ? column.CellClassFunc?.Invoke(item) : null;
 
         var overflowClass = HasTableFixed() ? "bb:overflow-hidden" : "";
         var noWrapClass = column.NoWrap ? "bb:whitespace-nowrap bb:overflow-hidden bb:text-ellipsis" : "";
 
         return ClassNames.cn(baseClass, cellClass, perItemClass, overflowClass, noWrapClass, pinnedClass, separatorClass);
+    }
+
+    /// <summary>
+    /// The class for a data row. Without a <c>RowClass</c> callback or an edit in progress it is the
+    /// same for every row, so it is merged once per render.
+    /// </summary>
+    private string GetRowClass(TData item)
+    {
+        var perItemClass = RowClass?.Invoke(item);
+        var editing = IsEditing(item);
+        if (!string.IsNullOrWhiteSpace(perItemClass) || editing)
+        {
+            return ClassNames.cn("bb:group/row bb:bg-surface", Striped ? StripeClass : null, perItemClass, editing ? "bb:bg-muted/40" : null);
+        }
+
+        return rowClassCache ??= ClassNames.cn("bb:group/row bb:bg-surface", Striped ? StripeClass : null);
     }
 
     private bool IsStacked => MobileLayout == DataGridMobileLayout.Stacked;
@@ -4431,6 +4547,23 @@ public partial class BbDataGrid<TData> : ComponentBase, IAsyncDisposable where T
             return null;
         }
 
+        if (!ReferenceEquals(visibleColumns, _cachedVisibleColumns))
+        {
+            return BuildPinnedStyle(column, visibleColumns);
+        }
+
+        if (!pinnedStyleCache.TryGetValue(column, out var style))
+        {
+            style = BuildPinnedStyle(column, visibleColumns);
+            pinnedStyleCache[column] = style;
+        }
+
+        return style;
+    }
+
+    private string BuildPinnedStyle(IDataGridColumn<TData> column,
+        IReadOnlyList<IDataGridColumn<TData>> visibleColumns)
+    {
         var offset = 0.0;
 
         if (column.Pinned == ColumnPinning.Left)

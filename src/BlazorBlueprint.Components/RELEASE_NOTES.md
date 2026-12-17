@@ -1,59 +1,26 @@
-## What's New in v4.2.0
+## What's New in v4.2.1
 
 ### Breaking Changes
 
-- **Text parameter defaults**: these parameters now default to `null` instead of English text, and fall back to `IBbLocalizer` keys, so what renders is unchanged. Code that reads them before setting them now gets `null`.
-  - `BbFormFieldCombobox`: `Placeholder`, `SearchPlaceholder`, `EmptyMessage`
-  - `BbFormFieldMultiSelect`: `Placeholder`, `SearchPlaceholder`, `EmptyMessage`, `SelectAllLabel`, `ClearLabel`, `CloseLabel`
-  - `BbCheckboxGroup`, `BbFormFieldCheckboxGroup`: `SelectAllLabel`
-  - `BbTimePicker`, `BbFormFieldTimePicker`: `Placeholder`
-  - `BbCommandInput.Placeholder`, `BbTreeView.SearchPlaceholder`, `BbDynamicForm.SubmitText`
-  - `DialogOptions.ConfirmText`/`CancelText`, `AlertDialogOptions.ButtonText`
-- **Input styling**: field boxes use shadcn v4's fill (`bg-transparent dark:bg-input/30`, `shadow-xs`), so a theme's `--input` colour now shows in dark mode. Fields look slightly different in dark mode.
-- **BbToastProvider**: its stacks now sit inside a polite live region (`<section aria-live="polite">`). Only destructive toasts keep `role="alert"`.
-- **Text inputs** (`BbInput`, `BbTextarea`, `BbInputGroupInput`, `BbInputGroupTextarea`): with `Immediate` or `Debounced` timing, blur no longer raises `ValueChanged` a second time with the value typing already raised.
-- **Dependencies**: `Microsoft.AspNetCore.Components.Web` is now 10.0.14.
-
-### New Features
-
-- **BlazorBlueprint.PdfViewer**: a new opt-in package with `BbPdfViewer`, a PDF.js-based viewer with paging, zoom, fit-to-width and download, loading from a URL or from bytes and streams. It is a separate package because PDF.js is over 2 MB; load `blazorblueprint-pdfviewer.css` after `blazorblueprint.css`.
-- **BbDialog** and **DialogOpenOptions**:
-  - `Position` (`DialogPosition`, nine placements).
-  - Enter and exit animations: `EnterPreset`, `ExitPreset`, `EnterKeyframes`, `ExitKeyframes`, `AnimationDuration`. A closing dialog stays mounted until its exit animation ends, and reduced motion skips them.
-- **BbSheetContent**: `ShowOverlay="false"` gives a non-modal sheet (no overlay, `aria-modal="false"`, no focus trap or scroll lock), and `CloseOnInteractOutside` closes it on an outside pointer-down.
-- **Overlays**: Sheet, Dialog, DialogService, AlertDialog and Drawer overlays carry a `data-slot` (`sheet-overlay`, `dialog-overlay`, `alert-dialog-overlay`, `drawer-overlay`).
-- **BbDataGrid**:
-  - `MobileLayout="Stacked"` with `MobileBreakpoint` turns rows into cards on small screens. Columns take `MobileLabel` and `HideOnMobile`.
-  - The expand and edit columns gain `HeaderClass` and `CellClass`.
-- **Toasts**:
-  - `ToastService.Show<TComponent>()` shows a component in a toast. `IToastReference.DismissAsync()` lets it close itself.
-  - `ToastData.Icon`, `Content` and `Actions` slots.
-  - A toast with `Content` or `Actions` stops auto-dismissing once the user presses or moves focus inside it.
-- **BbCombobox**, **BbMultiSelect**: `TriggerId`, `TriggerAttributes` and `IsInvalid`.
-- **BbColorPicker**: `ActionButtons` adds Apply and Cancel.
-- **BbMenubarItem**, **BbCommandDialog**: `AllowShortcutInEditable`.
-- **Localization**:
-  - `DefaultBbLocalizer.EnglishDefaults` lists every key with its English text.
-  - About 90 new keys cover text that was hard-coded English: TimePicker, MarkdownEditor, RichTextEditor, Toast, Carousel, Rating, TreeView, DynamicForm, dialogs, and barcode, Gantt and form-field validation messages.
-- **Theme**:
-  - A `surface` colour token (`--bb-surface`). Cards, dashboard widgets, popovers and hover cards declare it, so sticky DataGrid, Gantt and Scheduler surfaces match their container.
-  - Theme switcher radius buttons preview their corner radius.
+- **Dependencies**: `Microsoft.AspNetCore.Components.Web` is now 10.0.16. Version 10.0.14 pulls in `Microsoft.Extensions.Validation` 10.0.14, which has a high-severity denial-of-service vulnerability (CVE-2026-136568, GHSA-rqwp-67g9-2w53).
+- **BbDataGrid**: new `SelectedItems` parameter. A page that already wrote `SelectedItems="..."` or `@bind-SelectedItems` had its value ignored; the grid now selects those rows.
+- **BbMultiSelect, BbFormFieldMultiSelect, BbCommandDialog**: new `SearchQuery` parameter. A page that already wrote `SearchQuery="..."` or `@bind-SearchQuery` had its value ignored; the search box now shows that text. `BbCommandDialog` invokes `SearchQueryChanged` with an empty string when it closes with a search typed in, and its `Shortcut` now invokes `OpenChanged`.
+- **Charts**: chart text uses the font of the element the chart sits in instead of ECharts' default. Set CSS `font-family` on the chart, or `textStyle.fontFamily` in the option, for a different font.
 
 ### Bug Fixes
 
-- **BbGauge**: `Color` and `ProgressColor` now colour the progress arc.
-- **BbTreeView**: selection stays fast with thousands of siblings.
-- **BbToastProvider**: toasts already showing time out after navigating to a page with another layout.
-- **BbMenubar**:
-  - One roving Tab stop.
-  - Clicks in portaled submenus keep it open.
-  - Item shortcuts follow parameter changes.
-- **Form fields**: FormFieldSelect, FormFieldCombobox and FormFieldMultiSelect labels point at the trigger, and the invalid state reaches `aria-invalid`. Combobox `aria-controls` names the list that opens.
-- **Comma-decimal cultures**: TreeView indentation, Progress, context menu position, Rating, and ARIA and `data-*` numbers are written invariantly. NumericInput keeps its decimals through focus and blur.
-- **BbDataGrid**: a column width is never stored as zero, and sticky surfaces no longer show a darker box in dark cards.
-- **BbDataTable**: wide tables scroll inside their border.
-- **BbDateRangePicker**: only the picked preset is highlighted when presets share a range.
-- **BbInputGroup**: one focus ring on the group.
-- **BbMultiSelect**: Escape closes only the list inside a dialog.
-- **Text inputs**: `UpdateTiming` and `DebounceInterval` changes apply after the first render.
-- **BbColorPicker**: the presets label spacing applies.
+- **Text inputs** (`BbInput`, `BbInputField`, `BbTextarea`, `BbInputGroupInput`, `BbInputGroupTextarea`): on Blazor Server with `UpdateTiming.Immediate` or `Debounced`, typed text is no longer replaced by an older value when the server answers late, and typing mid-text no longer moves the caret to the end. A value the server sets is applied once it has caught up with the typing.
+- **BbDataGrid**: `@bind-SelectedItems` works in both directions.
+- **BbMultiSelect, BbFormFieldMultiSelect, BbCommandDialog**: `@bind-SearchQuery` works in both directions.
+- **BbTreeView**: dragging shows where the node will land. The drop line, the drop target's row and the dragged node are styled in the stylesheet (`.bb-tree-drop-indicator`, `.bb-tree-drop-target`, `[data-dragging]`), and the line for a drop after an expanded node is drawn below its children.
+- **Charts**: text is no longer drawn in ECharts' default font (Microsoft YaHei on Windows).
+- **BbSelect**: Escape closes the list straight after it is opened with the mouse in Safari, and the open list keeps its own compositing layer for Safari on iPhone, which could leave it unpainted.
+- **BbDashboardGrid**: an idle grid in .NET MAUI Blazor Hybrid no longer compacts its layout about 250 times a second. A compact that moves nothing no longer re-renders or raises `OnLayoutChanged`.
+- **Keyboard shortcuts**: a `keydown` with no `key` (picking an autofill value in Chrome or Edge) no longer throws.
+
+### Performance
+
+- **BbDataGrid**: a page change or sort renders each row once, instead of two to four times. Opening a column's filter or menu no longer re-renders the rows, body cells render as plain `<td>` elements, and per-cell classes and offsets are computed once per render. In a published WebAssembly build at 100 rows, a page change takes about 34 ms.
+- **ClassNames.cn()**: results are cached, so components that build the same classes on every render skip the Tailwind merge.
+
+See the full changelog: https://github.com/blazorblueprintui/ui/blob/main/CHANGELOG.md

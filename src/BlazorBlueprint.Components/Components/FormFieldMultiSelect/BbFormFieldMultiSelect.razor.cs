@@ -133,6 +133,13 @@ public partial class BbFormFieldMultiSelect<TValue> : FormFieldBase
     public bool AutoClose { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets the text in the search box. Use with <see cref="SearchQueryChanged"/>
+    /// (<c>@bind-SearchQuery</c>) to read what the user typed and to set or clear it from code.
+    /// </summary>
+    [Parameter]
+    public string SearchQuery { get; set; } = string.Empty;
+
+    /// <summary>
     /// Gets or sets the callback invoked when the search query changes.
     /// Use for server-side filtering or loading external data.
     /// </summary>
