@@ -47,4 +47,11 @@ internal sealed class EChartsLegendOption
     [JsonPropertyName("type")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Type { get; set; }
+
+    /// <summary>
+    /// The room, in pixels, a legend on the left or right asks the grid to leave for it. Null
+    /// lets the chart estimate it from the series names. Not sent to ECharts.
+    /// </summary>
+    [JsonIgnore]
+    public int? ReservedWidth { get; set; }
 }

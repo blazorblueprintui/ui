@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using Microsoft.AspNetCore.Components;
 using Microsoft.JSInterop;
@@ -140,6 +141,12 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
             return;
         }
 
+        if (option.Legend.Orient == "vertical")
+        {
+            ReserveRoomForSideLegend(option);
+            return;
+        }
+
         var legendAtBottom = option.Legend.Bottom != null;
         var legendAtTop = option.Legend.Top != null;
 
@@ -195,6 +202,55 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
             option.Radar.Center = ["50%", centerY];
             option.Radar.Radius = "65%";
         }
+    }
+
+    /// <summary>
+    /// Keeps a legend on the left or right off the plot (#669). The grid's side grows by the
+    /// legend's width, unless a <see cref="BbGrid"/> set the grid, in which case the app has
+    /// already chosen its margins. A pie or funnel moves its centre away from the legend instead.
+    /// </summary>
+    private static void ReserveRoomForSideLegend(EChartsOption option)
+    {
+        var legend = option.Legend!;
+        var onLeft = legend.Left != null;
+        var width = legend.ReservedWidth ?? EstimateLegendWidth(option);
+
+        if (option.Grid is { SetByComponent: false } grid)
+        {
+            var side = onLeft ? grid.Left : grid.Right;
+            var margin = int.TryParse(side, NumberStyles.Integer, CultureInfo.InvariantCulture, out var px) ? px : 12;
+            var room = (margin + width).ToString(CultureInfo.InvariantCulture);
+            if (onLeft)
+            {
+                grid.Left = room;
+            }
+            else
+            {
+                grid.Right = room;
+            }
+        }
+
+        foreach (var series in option.Series)
+        {
+            if (series.Type is "pie" or "funnel" && series.Center == null)
+            {
+                series.Center = [onLeft ? "60%" : "40%", "50%"];
+                ShrinkPieRadius(series, 0.85);
+            }
+        }
+    }
+
+    /// <summary>
+    /// A legend's width from its longest entry: about 7px a character at the legend's 12px font,
+    /// plus the 25px mark, its 5px gap and the legend's padding. Bounded so a long name can't take
+    /// the plot.
+    /// </summary>
+    private static int EstimateLegendWidth(EChartsOption option)
+    {
+        var names = option.Legend?.Data
+            ?? option.Series.Select(s => s.Name).OfType<string>().ToList();
+        var longest = names.Count == 0 ? 0 : names.Max(n => n.Length);
+        return Math.Clamp((longest * 7) + 40, 48, 240);
     }
 
     private static void ShrinkPieRadius(EChartsSeriesOption series, double scale)

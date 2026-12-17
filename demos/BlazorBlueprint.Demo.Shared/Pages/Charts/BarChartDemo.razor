@@ -294,6 +294,54 @@
             </div>
             <CodeBlock Source="Charts/BarChart/negative.txt" />
         </div>
+
+        <!-- Bar Chart - Legend on the side -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Legend on the side</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="legend-right-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis />
+                        <BbChartTooltip />
+                        <BbChartLegend Position="LegendPosition.Right" />
+                        <BbBar DataKey="desktop" Name="Desktop visitors" Color="var(--chart-1)" />
+                        <BbBar DataKey="mobile" Name="Mobile visitors" Color="var(--chart-2)" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">The plot leaves room for the legend; set Width to choose it.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/legend-side.txt" />
+        </div>
+
+        <!-- Bar Chart - Legend aligned to start -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Legend aligned to start</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis Show="false" />
+                        <BbChartTooltip />
+                        <BbChartLegend Position="LegendPosition.Top" Align="LegendAlign.Start" />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" />
+                        <BbBar DataKey="mobile" Name="Mobile" Color="var(--chart-2)" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">Align lines the legend up with the card's title.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/legend-align.txt" />
+        </div>
     </div>
 
     <!-- Click events -->
@@ -403,6 +451,26 @@
                 </p>
                 <p class="text-sm text-muted-foreground">
                     CSS color for the bar. Use var(--chart-N) tokens.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BbChartLegend.Align</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">LegendAlign (default: Center)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Where a top or bottom legend sits along its edge: Start, Center or End. Start and End follow the text direction.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">BbChartLegend.Width</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">int? (default: null)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Room in pixels kept beside the plot for a left or right legend. When null it is estimated from the longest series name. Not applied when a BbGrid sets that side.
                 </p>
             </div>
             <BbSeparator />
