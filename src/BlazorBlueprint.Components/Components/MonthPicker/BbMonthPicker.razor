@@ -1,0 +1,54 @@
+@namespace BlazorBlueprint.Components
+@using BlazorBlueprint.Icons.Lucide.Components
+
+@* Month Picker component - the month version of BbDatePicker, sharing its triggers. *@
+
+<BbPopover Open="_isOpen" OpenChanged="HandleOpenChanged" RestoreFocusOnClose="true">
+    <BbPopoverTrigger AsChild="true">
+        @if (Editable)
+        {
+            <BbDatePickerInput @ref="_input"
+                               InputId="@Id"
+                               AriaLabel="@EffectiveAriaLabel"
+                               AriaDescribedBy="@AriaDescribedBy"
+                               IsInvalid="@EffectiveInvalid"
+                               Text="@_inputText"
+                               Placeholder="@EffectivePlaceholder"
+                               Disabled="@Disabled"
+                               Required="@Required"
+                               Class="@Class"
+                               OnCommit="HandleInputCommit"
+                               @onkeydown="HandleTriggerKeyDown"
+                               @attributes="AdditionalAttributes" />
+        }
+        else
+        {
+            <BbButton @ref="_button"
+                      AriaLabel="@EffectiveAriaLabel"
+                      Variant="ButtonVariant.Outline"
+                      Class="@ButtonCssClass"
+                      Disabled="@Disabled"
+                      @attributes="ButtonAttributes">
+                <LucideIcon Name="calendar" Class="bb:me-2 bb:h-4 bb:w-4 bb:shrink-0" aria-hidden="true" />
+                <span class="@(_value is null ? "bb:truncate bb:text-muted-foreground" : "bb:truncate")">@(_value is { } month ? MonthText.Display(month, DisplayFormat, _culture) : EffectivePlaceholder)</span>
+            </BbButton>
+        }
+    </BbPopoverTrigger>
+    <BbPopoverContent Class="bb:w-[280px] bb:p-0"
+                      Align="PopoverAlign.Start"
+                      AutoFocusId="@BbMonthPickerPanel.MonthId(_panelId, _initialMonth)"
+                      aria-label="@(AriaLabel ?? Localizer["MonthPicker.Placeholder"])">
+        <BbMonthPickerPanel @key="_openCount"
+                            PanelId="@_panelId"
+                            Value="@_value"
+                            MinMonth="@MinMonth"
+                            MaxMonth="@MaxMonth"
+                            DisabledMonths="@DisabledMonths"
+                            Today="@EffectiveToday"
+                            Clearable="@Clearable"
+                            ShowThisMonth="@ShowThisMonth"
+                            IsRtl="@DirectionContext.Resolve(Direction)"
+                            Culture="@_culture"
+                            OnPick="HandlePick" />
+    </BbPopoverContent>
+</BbPopover>

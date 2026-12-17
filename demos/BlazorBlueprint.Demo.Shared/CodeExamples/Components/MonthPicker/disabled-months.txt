@@ -1,0 +1,11 @@
+<BbMonthPicker AriaLabel="Open period" @bind-Value="_month"
+               Today="_today"
+               DisabledMonths="IsClosed" />
+
+@code {
+    private static readonly DateOnly _today = new(2026, 12, 17);
+    private DateOnly? _month;
+
+    // Quarters already closed: everything before October 2026
+    private static bool IsClosed(DateOnly month) => month < new DateOnly(2026, 10, 1);
+}

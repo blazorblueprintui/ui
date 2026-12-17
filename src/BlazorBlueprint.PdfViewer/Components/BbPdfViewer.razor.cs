@@ -73,6 +73,15 @@ public partial class BbPdfViewer : ComponentBase, IAsyncDisposable
     /// it entirely and call <see cref="LoadDataAsync(byte[])"/> instead to show
     /// a document from local bytes.
     /// </summary>
+    /// <summary>
+    /// The zoom level as the current culture writes a percentage (#666): "125%" in English,
+    /// "125 %" in French, German or Swedish. The invariant culture, which would write "125 %",
+    /// keeps the plain "125%".
+    /// </summary>
+    private string ZoomText => string.IsNullOrEmpty(CultureInfo.CurrentCulture.Name)
+        ? CurrentScale.ToString("0%", CultureInfo.InvariantCulture)
+        : CurrentScale.ToString("P0", CultureInfo.CurrentCulture);
+
     [Parameter]
     public string? Url { get; set; }
 

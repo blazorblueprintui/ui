@@ -50,6 +50,52 @@ public class PdfViewerTests
         });
     }
 
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("fr-FR")]
+    [InlineData("sv-SE")]
+    public async Task TheZoomIsWrittenAsTheCultureWritesAPercentage(string culture)
+    {
+        // #666: "125 %" in French or Swedish, "125%" in English.
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = new CultureInfo(culture);
+        try
+        {
+            await RunAsync((renderer, viewer, js) =>
+            {
+                var expected = 1.25.ToString("P0", CultureInfo.CurrentCulture).Trim();
+                var markup = renderer.Markup();
+                Assert.Contains(expected, markup, StringComparison.Ordinal);
+                Assert.Equal(culture != "en-US", expected.Any(char.IsWhiteSpace));
+                return Task.CompletedTask;
+            });
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [Fact]
+    public async Task UnderTheInvariantCultureTheZoomHasNoSpace()
+    {
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
+        try
+        {
+            await RunAsync((renderer, viewer, js) =>
+            {
+                Assert.Contains("125%", renderer.Markup(), StringComparison.Ordinal);
+                Assert.DoesNotContain("125 %", renderer.Markup(), StringComparison.Ordinal);
+                return Task.CompletedTask;
+            });
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
+    }
+
     [Fact]
     public async Task ToolbarFalseOmitsTheToolbarButKeepsTheCanvas()
     {

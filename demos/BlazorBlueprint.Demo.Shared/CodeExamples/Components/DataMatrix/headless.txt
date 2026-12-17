@@ -1,0 +1,23 @@
+@using BlazorBlueprint.Primitives.DataMatrix
+
+@* DataMatrixEncoder returns the module grid and how it was built - no colour, no size, no quiet
+   zone. Out-of-range reads come back light, so a renderer can walk the margin too. *@
+@code {
+    private static string AsAscii()
+    {
+        var code = DataMatrixEncoder.Encode("123456");
+        var builder = new StringBuilder();
+
+        for (var y = -1; y < code.Rows + 1; y++)
+        {
+            for (var x = -1; x < code.Columns + 1; x++)
+            {
+                builder.Append(code[x, y] ? "██" : "  ");
+            }
+
+            builder.Append('\n');
+        }
+
+        return builder.ToString();
+    }
+}

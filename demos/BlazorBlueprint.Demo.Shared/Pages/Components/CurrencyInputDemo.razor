@@ -1,5 +1,6 @@
 @page "/components/currency-input"
 @using System.ComponentModel.DataAnnotations
+@using System.Globalization
 
 <PageTitle>CurrencyInput Component - Blazor Blueprint</PageTitle>
 
@@ -40,6 +41,32 @@
             <BbCurrencyInput @bind-Value="_eurValue" CurrencyCode="EUR" Placeholder="0,00" />
         </div>
         <p class="text-sm text-muted-foreground">Value: @_eurValue.ToString("F2")</p>
+    </div>
+
+    <!-- Culture -->
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Culture <span class="text-xs font-normal text-primary bg-primary/10 px-1.5 py-0.5 rounded">New</span></h2>
+            <p class="text-sm text-muted-foreground">
+                By default an amount is written as in the currency's home culture, so every euro amount looks German.
+                With <code class="bg-muted px-1 py-0.5 rounded">Culture</code> set, it uses that culture's separators and
+                symbol position, while the currency still sets the symbol and decimals. A pasted amount is read in the
+                same culture.
+            </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+            @foreach (var name in _cultureNames)
+            {
+                <div class="space-y-1">
+                    <label class="text-sm font-medium" for="@($"eur-{name}")">@name</label>
+                    <BbCurrencyInput Id="@($"eur-{name}")" CurrencyCode="EUR" Value="@_cultureValue"
+                                     ValueChanged="@(v => _cultureValue = v)"
+                                     Culture="@(new CultureInfo(name))" />
+                </div>
+            }
+        </div>
+        <p class="text-sm text-muted-foreground" data-testid="currency-culture-value">Value: @_cultureValue.ToString(CultureInfo.InvariantCulture)</p>
+        <CodeBlock Source="Components/CurrencyInput/culture.txt" />
     </div>
 
     <!-- British Pound -->
@@ -332,6 +359,9 @@
                 <ApiParameter Name="UseThousandSeparator" Type="bool" Default="true">
                     Use thousand separators.
                 </ApiParameter>
+                <ApiParameter Name="Culture" Type="CultureInfo?" Default="null">
+                    Culture the amount is written, edited and pasted in; the currency still sets the symbol and decimals. When null, the currency's home culture (every euro amount as in de-DE). Pass CultureInfo.CurrentCulture to follow the app.
+                </ApiParameter>
                 <ApiParameter Name="DisableDebounce" Type="bool" Default="false">
                     Disable debounce to fire ValueChanged on every keystroke.
                 </ApiParameter>
@@ -373,6 +403,8 @@
     private decimal _constrainedValue = 500.00m;
     private decimal _positiveValue = 100.00m;
     private decimal _dynamicValue = 1000.00m;
+    private decimal _cultureValue = 1234.50m;
+    private static readonly string[] _cultureNames = ["en-IE", "nl-NL", "fr-FR"];
     private string _selectedCurrency = "USD";
     private decimal _debouncedCurrency = 0m;
     private decimal _immediateCurrency = 0m;

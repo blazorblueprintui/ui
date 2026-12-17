@@ -8,6 +8,13 @@ internal sealed class EChartsGridOption
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Left { get; set; }
 
+    /// <summary>
+    /// Whether a <see cref="BbGrid"/> set this grid, so the chart leaves its sides alone. Not
+    /// sent to ECharts.
+    /// </summary>
+    [JsonIgnore]
+    public bool SetByComponent { get; set; }
+
     [JsonPropertyName("right")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Right { get; set; }

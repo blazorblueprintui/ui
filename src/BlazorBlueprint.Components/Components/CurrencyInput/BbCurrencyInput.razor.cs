@@ -184,12 +184,44 @@ public partial class BbCurrencyInput : ComponentBase
     [Parameter]
     public bool EnableWheelStep { get; set; }
 
+    /// <summary>
+    /// Gets or sets the culture the amount is written, typed and pasted in.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When set, the amount uses the culture's separators and the symbol sits where the culture
+    /// puts it, while the currency still decides the symbol and the number of decimals: euros in
+    /// an <c>en-IE</c> app read "€1,234.50", in <c>nl-NL</c> "€ 1.234,50" and in <c>fr-FR</c>
+    /// "1 234,50 €".
+    /// </para>
+    /// <para>
+    /// When null (the default), the amount is written as in the currency's home culture, as
+    /// before 4.3: every euro amount as in <c>de-DE</c>. Pass
+    /// <see cref="System.Globalization.CultureInfo.CurrentCulture"/> to follow the app's culture.
+    /// </para>
+    /// </remarks>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
     private CurrencyDefinition Currency => currency ??= CurrencyCatalog.GetCurrency(CurrencyCode);
+
+    /// <summary>
+    /// Whether the symbol comes before the amount: as the <see cref="Culture"/> writes currency
+    /// when one is set, otherwise as the currency's catalogue entry says.
+    /// </summary>
+    private bool SymbolBefore => Culture is null
+        ? Currency.SymbolBefore
+        : Culture.NumberFormat.CurrencyPositivePattern is 0 or 2;
 
     private CultureInfo CultureInfo
     {
         get
         {
+            if (Culture is not null)
+            {
+                return Culture;
+            }
+
             if (cultureInfo == null || cultureInfo.Name != Currency.CultureName)
             {
                 try
@@ -312,6 +344,9 @@ public partial class BbCurrencyInput : ComponentBase
         allowDecimal = true,
         allowNegative = AllowNegative,
         decimalSeparator = CultureInfo.NumberFormat.NumberDecimalSeparator,
+        // A pasted amount is read in the same culture (#666), so "1.234,50" pasted into a euro
+        // input is 1234.50, not 1.2345.
+        groupSeparator = CultureInfo.NumberFormat.NumberGroupSeparator,
         enableWheelStep = EnableWheelStep
     };
 
@@ -509,8 +544,11 @@ public partial class BbCurrencyInput : ComponentBase
         var decimalSeparator = CultureInfo.NumberFormat.NumberDecimalSeparator;
         var groupSeparator = CultureInfo.NumberFormat.NumberGroupSeparator;
 
-        // Remove thousand separators
-        input = input.Replace(groupSeparator, "");
+        // Remove thousand separators. A culture that groups with a space may write a no-break
+        // or narrow no-break space.
+        input = string.IsNullOrWhiteSpace(groupSeparator)
+            ? string.Concat(input.Where(c => !char.IsWhiteSpace(c)))
+            : input.Replace(groupSeparator, "", StringComparison.Ordinal);
 
         // Normalize decimal separator to invariant culture
         if (decimalSeparator != ".")

@@ -27,6 +27,8 @@ public class BbPieChart : BbChartBase
 
     internal override string SeriesType => "pie";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Ring;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         // Pie charts don't use XAxis, YAxis, or Grid

@@ -1,5 +1,6 @@
 @page "/components/numeric-input"
 @using System.ComponentModel.DataAnnotations
+@using System.Globalization
 
 <PageTitle>NumericInput Component - Blazor Blueprint</PageTitle>
 
@@ -155,6 +156,31 @@
             <BbNumericInput TValue="decimal" @bind-Value="_decimalValue" DecimalPlaces="2" Step="0.01m" Min="0m" />
         </div>
         <p class="text-sm text-muted-foreground">Value: $@_decimalValue.ToString("F2")</p>
+    </div>
+
+    <!-- Culture -->
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Culture <span class="text-xs font-normal text-primary bg-primary/10 px-1.5 py-0.5 rounded">New</span></h2>
+            <p class="text-sm text-muted-foreground">
+                With <code class="bg-muted px-1 py-0.5 rounded">Culture</code> set, the value is shown, typed and pasted
+                in that culture. Paste <code class="bg-muted px-1 py-0.5 rounded">1.234,5</code> into the Dutch input and
+                it reads 1234.5. Without it, the input stays in invariant notation.
+            </p>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+            @foreach (var name in _cultureNames)
+            {
+                <div class="space-y-1">
+                    <label class="text-sm font-medium" for="@($"amount-{name}")">@name</label>
+                    <BbNumericInput TValue="decimal" Id="@($"amount-{name}")" Value="@_cultureValue"
+                                    ValueChanged="@(v => _cultureValue = v)"
+                                    Format="N2" Culture="@(new CultureInfo(name))" />
+                </div>
+            }
+        </div>
+        <p class="text-sm text-muted-foreground" data-testid="culture-value">Value: @_cultureValue.ToString(CultureInfo.InvariantCulture)</p>
+        <CodeBlock Source="Components/NumericInput/culture.txt" />
     </div>
 
     <!-- Positive Only -->
@@ -359,6 +385,9 @@
                 <ApiParameter Name="Format" Type="string?">
                     Custom format string (e.g., "F2", "N0").
                 </ApiParameter>
+                <ApiParameter Name="Culture" Type="CultureInfo?" Default="null">
+                    Culture the value is shown, edited and pasted in: "1.234,5" pasted under nl-NL is 1234.5. When null, invariant notation (a full stop for decimals). Pass CultureInfo.CurrentCulture to follow the app. ARIA values stay invariant.
+                </ApiParameter>
                 <ApiParameter Name="DisableDebounce" Type="bool" Default="false">
                     Disable debounce to fire ValueChanged on every keystroke.
                 </ApiParameter>
@@ -404,6 +433,8 @@
     private bool _wheelStepEnabled = true;
     private int _buttonValue = 1;
     private decimal _decimalValue = 99.99m;
+    private decimal _cultureValue = 1234.5m;
+    private static readonly string[] _cultureNames = ["en-US", "nl-NL", "fr-FR"];
     private int _positiveValue = 0;
     private float _floatValue = 3.14f;
     private long _longValue = 0;

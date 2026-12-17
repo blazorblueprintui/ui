@@ -1,0 +1,21 @@
+<div class="flex items-center gap-4 mb-4 text-sm">
+    <label class="flex items-center gap-2">
+        <BbCheckbox @bind-Checked="showDesktop" Id="show-desktop" /> Desktop
+    </label>
+    <label class="flex items-center gap-2">
+        <BbCheckbox @bind-Checked="showMobile" Id="show-mobile" /> Mobile
+    </label>
+</div>
+<BbBarChart Data="@data" Height="200px">
+    <BbXAxis DataKey="month" />
+    <BbYAxis Show="false" />
+    <BbChartTooltip />
+    <BbChartLegend />
+    <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" Hidden="@(!showDesktop)" />
+    <BbBar DataKey="mobile" Name="Mobile" Color="var(--chart-2)" Hidden="@(!showMobile)" />
+</BbBarChart>
+
+@code {
+    private bool showDesktop = true;
+    private bool showMobile = true;
+}

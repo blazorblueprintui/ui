@@ -1,0 +1,331 @@
+@namespace BlazorBlueprint.Components
+@using System.ComponentModel
+@using System.Globalization
+@using BlazorBlueprint.Icons.Lucide.Components
+@attribute [EditorBrowsable(EditorBrowsableState.Never)]
+@inject IBbLocalizer Localizer
+@inject IJSRuntime JS
+
+@* The popover content of BbMonthPicker: year navigation, a 3 × 4 grid of months or years, and the footer. *@
+
+<div class="bb:p-3">
+    <div class="bb:flex bb:items-center bb:justify-between bb:pb-3">
+        <BbButton Variant="ButtonVariant.Outline"
+                  Size="ButtonSize.Icon"
+                  Class="@NavButtonClass"
+                  Disabled="@(!CanGoBack)"
+                  OnClick="@(() => Step(-1))"
+                  AriaLabel="@Localizer[_choosingYear ? "MonthPicker.PreviousYears" : "MonthPicker.PreviousYear"]">
+            <LucideIcon Name="chevron-left" Class="bb:h-4 bb:w-4 bb:rtl:rotate-180" aria-hidden="true" />
+        </BbButton>
+        <BbButton Variant="ButtonVariant.Ghost"
+                  Class="bb:h-7 bb:gap-1 bb:px-2 bb:py-0 bb:text-sm bb:font-medium"
+                  OnClick="@ToggleYears"
+                  AriaLabel="@Localizer[_choosingYear ? "MonthPicker.ChooseMonth" : "MonthPicker.ChooseYear", Heading]">
+            <span>@Heading</span>
+            <LucideIcon Name="@(_choosingYear ? "chevron-up" : "chevron-down")" Class="bb:h-4 bb:w-4 bb:opacity-50" aria-hidden="true" />
+        </BbButton>
+        <BbButton Variant="ButtonVariant.Outline"
+                  Size="ButtonSize.Icon"
+                  Class="@NavButtonClass"
+                  Disabled="@(!CanGoForward)"
+                  OnClick="@(() => Step(1))"
+                  AriaLabel="@Localizer[_choosingYear ? "MonthPicker.NextYears" : "MonthPicker.NextYear"]">
+            <LucideIcon Name="chevron-right" Class="bb:h-4 bb:w-4 bb:rtl:rotate-180" aria-hidden="true" />
+        </BbButton>
+    </div>
+
+    <div class="bb:sr-only" aria-live="polite" aria-atomic="true">@Heading</div>
+
+    @* The gridcell is the button itself, so the element that takes focus is the one that carries the
+       selected and disabled states. Unavailable months use aria-disabled: they have to be reachable
+       to be announced as such. *@
+    <div @ref="_gridRef" role="grid" aria-label="@Heading" class="bb:flex bb:flex-col bb:gap-1" @onkeydown="HandleKeyDown">
+        @for (var row = 0; row < Rows; row++)
+        {
+            <div role="row" class="bb:grid bb:grid-cols-3 bb:gap-1">
+                @for (var column = 0; column < Columns; column++)
+                {
+                    var offset = (row * Columns) + column;
+                    if (_choosingYear)
+                    {
+                        var year = FirstYearOnPage + offset;
+                        if (year is < 1 or > 9999)
+                        {
+                            <span role="gridcell"></span>
+                        }
+                        else
+                        {
+                            var selected = Value?.Year == year;
+                            var allowed = Range.ContainsYear(year);
+                            <button type="button"
+                                    role="gridcell"
+                                    id="@YearId(PanelId, year)"
+                                    class="@CellClass(selected, Today.Year == year, allowed)"
+                                    tabindex="@(year == ActiveYear ? 0 : -1)"
+                                    aria-selected="@(selected ? "true" : "false")"
+                                    aria-disabled="@(allowed ? null : "true")"
+                                    aria-current="@(Today.Year == year ? "date" : null)"
+                                    @onclick="@(() => PickYear(year))">
+                                @MonthText.Year(year, Culture)
+                            </button>
+                        }
+                    }
+                    else
+                    {
+                        var index = (ActiveYear * 12) + offset;
+                        var month = MonthRange.MonthAt(index);
+                        var selected = Value is { } picked && MonthRange.IndexOf(picked) == index;
+                        var current = MonthRange.IndexOf(Today) == index;
+                        var allowed = Range.IsSelectable(index);
+                        <button type="button"
+                                role="gridcell"
+                                id="@MonthId(PanelId, index)"
+                                class="@CellClass(selected, current, allowed)"
+                                tabindex="@(index == _active ? 0 : -1)"
+                                aria-label="@MonthText.Full(month, Culture)"
+                                aria-selected="@(selected ? "true" : "false")"
+                                aria-disabled="@(allowed ? null : "true")"
+                                aria-current="@(current ? "date" : null)"
+                                @onclick="@(() => PickMonthAsync(index))">
+                            <span class="bb:truncate">@MonthText.ShortName(month, Culture)</span>
+                        </button>
+                    }
+                }
+            </div>
+        }
+    </div>
+</div>
+@if (ShowThisMonth || Clearable)
+{
+    <div class="bb:flex bb:flex-wrap bb:items-center bb:justify-between bb:gap-2 bb:border-t bb:border-border bb:p-2">
+        @if (ShowThisMonth)
+        {
+            <BbButton Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Class="bb:h-8"
+                      Disabled="@(!Range.IsSelectable(MonthRange.IndexOf(Today)))"
+                      OnClick="@(() => PickMonthAsync(MonthRange.IndexOf(Today)))">
+                @Localizer["MonthPicker.ThisMonth"]
+            </BbButton>
+        }
+        @if (Clearable)
+        {
+            <BbButton Variant="ButtonVariant.Ghost" Size="ButtonSize.Small" Class="bb:ms-auto bb:h-8"
+                      Disabled="@(Value is null)"
+                      OnClick="@(() => OnPick.InvokeAsync(null))">
+                @Localizer["MonthPicker.Clear"]
+            </BbButton>
+        }
+    </div>
+}
+
+@code {
+    private const int Columns = 3;
+    private const int Rows = 4;
+    private const int PageSize = Columns * Rows;
+
+    private const string NavButtonClass = "bb:h-7 bb:w-7 bb:bg-transparent bb:p-0 bb:opacity-50 bb:hover:opacity-100 bb:disabled:opacity-25";
+
+    private ElementReference _gridRef;
+    private int _active;
+    private bool _choosingYear;
+    private bool _focusActive;
+    private DateOnly? _lastValue;
+    private DateOnly? _lastMin;
+    private DateOnly? _lastMax;
+
+    /// <summary>Prefix for the ids of the cells.</summary>
+    [Parameter, EditorRequired] public string PanelId { get; set; } = null!;
+
+    /// <summary>The picked month.</summary>
+    [Parameter] public DateOnly? Value { get; set; }
+
+    /// <summary>The first month that can be picked.</summary>
+    [Parameter] public DateOnly? MinMonth { get; set; }
+
+    /// <summary>The last month that can be picked.</summary>
+    [Parameter] public DateOnly? MaxMonth { get; set; }
+
+    /// <summary>Function to determine if a month is disabled.</summary>
+    [Parameter] public Func<DateOnly, bool>? DisabledMonths { get; set; }
+
+    /// <summary>The current date.</summary>
+    [Parameter] public DateOnly Today { get; set; }
+
+    /// <summary>Whether to show Clear.</summary>
+    [Parameter] public bool Clearable { get; set; }
+
+    /// <summary>Whether to show This month.</summary>
+    [Parameter] public bool ShowThisMonth { get; set; }
+
+    /// <summary>Whether the left arrow key moves forward. Passed in, as a cascaded direction doesn't reach a portal.</summary>
+    [Parameter] public bool IsRtl { get; set; }
+
+    /// <summary>The culture months and years are written in.</summary>
+    [Parameter] public CultureInfo Culture { get; set; } = CultureInfo.CurrentCulture;
+
+    /// <summary>Raised with the picked month, or null for Clear.</summary>
+    [Parameter] public EventCallback<DateOnly?> OnPick { get; set; }
+
+    internal static string MonthId(string panelId, int index) => $"{panelId}-month-{index}";
+
+    private static string YearId(string panelId, int year) => $"{panelId}-year-{year}";
+
+    private MonthRange Range => new(MinMonth, MaxMonth, DisabledMonths);
+
+    private int ActiveYear => _active / 12;
+
+    private int FirstYearOnPage => ActiveYear / PageSize * PageSize;
+
+    private string Heading => _choosingYear
+        ? $"{MonthText.Year(Math.Max(FirstYearOnPage, 1), Culture)} – {MonthText.Year(Math.Min(FirstYearOnPage + PageSize - 1, 9999), Culture)}"
+        : MonthText.Year(ActiveYear, Culture);
+
+    // Looking only at whether an allowed year lies further that way, and not at the very next one,
+    // keeps a way back into range when the picked month is outside it.
+    private bool CanGoBack => Range.Min <= Range.Max && Range.Min / 12 < (_choosingYear ? FirstYearOnPage : ActiveYear);
+
+    private bool CanGoForward => Range.Min <= Range.Max && Range.Max / 12 > (_choosingYear ? FirstYearOnPage + PageSize - 1 : ActiveYear);
+
+    protected override void OnInitialized()
+    {
+        _active = Range.InitialMonth(Value, Today);
+        (_lastValue, _lastMin, _lastMax) = (Value, MinMonth, MaxMonth);
+    }
+
+    protected override void OnParametersSet()
+    {
+        // Only a real change moves the view: any other parent render must leave the user where they are.
+        if (Value != _lastValue)
+        {
+            if (Value is { } picked)
+            {
+                _active = MonthRange.IndexOf(picked);
+                _choosingYear = false;
+            }
+        }
+        else if (MinMonth != _lastMin || MaxMonth != _lastMax)
+        {
+            _active = Range.Clamp(_active);
+        }
+
+        (_lastValue, _lastMin, _lastMax) = (Value, MinMonth, MaxMonth);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender && !_focusActive)
+        {
+            return;
+        }
+
+        var focus = _focusActive;
+        _focusActive = false;
+
+        try
+        {
+            var module = await PrimitiveModules.GetAsync(JS);
+            if (firstRender)
+            {
+                // Stops the arrow and page keys scrolling the page. Not @onkeydown:preventDefault,
+                // which would take Tab, Enter and Space from the cells as well.
+                await module.InvokeVoidAsync("keyboardNav.setupKeyboardNav", _gridRef);
+            }
+
+            if (focus)
+            {
+                await module.InvokeVoidAsync("elementUtils.focusElement",
+                    _choosingYear ? YearId(PanelId, ActiveYear) : MonthId(PanelId, _active));
+            }
+        }
+        catch (Exception ex) when (ex is JSException or JSDisconnectedException or InvalidOperationException or OperationCanceledException)
+        {
+            // The popover closed or the page went away while the call was in flight.
+        }
+    }
+
+    private void HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.CtrlKey || args.AltKey || args.MetaKey)
+        {
+            return;
+        }
+
+        // Months are one apart, years twelve. The same moves then serve both grids.
+        var unit = _choosingYear ? 12 : 1;
+        var position = _choosingYear ? ActiveYear % PageSize : _active % 12;
+
+        int? delta = args.Key switch
+        {
+            "ArrowLeft" => IsRtl ? unit : -unit,
+            "ArrowRight" => IsRtl ? -unit : unit,
+            "ArrowUp" => -Columns * unit,
+            "ArrowDown" => Columns * unit,
+            "PageUp" => -PageSize * unit,
+            "PageDown" => PageSize * unit,
+            "Home" => -position * unit,
+            "End" => (PageSize - 1 - position) * unit,
+            _ => null
+        };
+
+        if (delta is { } months)
+        {
+            Move(months);
+            _focusActive = true;
+        }
+    }
+
+    // Stops at the limits. The second test keeps a move from going the wrong way when the picked
+    // month is itself outside them.
+    private void Move(int months)
+    {
+        var target = Range.Clamp(_active + months);
+        if (Math.Sign(target - _active) == Math.Sign(months))
+        {
+            _active = target;
+        }
+    }
+
+    private void Step(int direction)
+    {
+        Move(direction * PageSize * (_choosingYear ? 12 : 1));
+
+        // A button that disables itself drops focus on the page, outside the popover.
+        _focusActive = direction < 0 ? !CanGoBack : !CanGoForward;
+    }
+
+    private void ToggleYears()
+    {
+        _choosingYear = !_choosingYear;
+        _focusActive = true;
+    }
+
+    private void PickYear(int year)
+    {
+        if (!Range.ContainsYear(year))
+        {
+            return;
+        }
+
+        _active = Range.Clamp((year * 12) + (_active % 12));
+        _choosingYear = false;
+        _focusActive = true;
+    }
+
+    private async Task PickMonthAsync(int index)
+    {
+        if (Range.IsSelectable(index))
+        {
+            await OnPick.InvokeAsync(MonthRange.MonthAt(index));
+        }
+    }
+
+    private static string CellClass(bool selected, bool current, bool allowed) => ClassNames.cn(
+        "bb:inline-flex bb:h-9 bb:w-full bb:min-w-0 bb:items-center bb:justify-center bb:rounded-md bb:border bb:border-transparent bb:px-1 bb:text-sm bb:font-normal",
+        "bb:ring-offset-background bb:transition-colors bb:focus-visible:outline-none bb:focus-visible:ring-2 bb:focus-visible:ring-ring bb:focus-visible:ring-offset-2",
+        current ? "bb:border-ring" : null,
+        selected ? "bb:bg-primary bb:text-primary-foreground" : null,
+        allowed
+            ? selected ? "bb:cursor-pointer" : "bb:cursor-pointer bb:hover:bg-accent bb:hover:text-accent-foreground"
+            : "bb:cursor-not-allowed bb:opacity-50",
+        !allowed && !selected ? "bb:text-muted-foreground" : null);
+}

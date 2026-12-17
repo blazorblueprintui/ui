@@ -64,11 +64,56 @@ internal sealed class EChartsOption
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EChartsRadiusAxisOption? RadiusAxis { get; set; }
 
+    /// <summary>
+    /// The culture the browser formats numbers in. Read and removed by echarts-renderer.js
+    /// before the option reaches ECharts.
+    /// </summary>
+    [JsonPropertyName("bbNumberFormat")]
+    public ChartNumberFormat? NumberFormat { get; set; }
+
     [JsonPropertyName("visualMap")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public EChartsVisualMapOption? VisualMap { get; set; }
 
     /// <summary>Adds a title, creating the list on first use.</summary>
+    /// <summary>
+    /// The chart's <see cref="BbReferenceLine"/>s, turned into a mark line once the axes are
+    /// known. Not sent to ECharts.
+    /// </summary>
+    [JsonIgnore]
+    public List<ReferenceLine> ReferenceLines { get; } = [];
+
     internal void AddTitle(EChartsTitleOption title) =>
         (Titles ??= []).Add(title);
+}
+
+/// <summary>The culture a chart formats numbers in, and its currency for <c>C</c> formats.</summary>
+internal sealed record ChartNumberFormat(
+    [property: JsonPropertyName("culture")] string Culture,
+    [property: JsonPropertyName("currency")] string? Currency);
+
+/// <summary>A <see cref="BbReferenceLine"/>, kept until the chart knows its axes.</summary>
+internal sealed record ReferenceLine(
+    ReferenceLineAxis Axis,
+    double Value,
+    string? Category,
+    string? Label,
+    ReferenceLineLabelPosition LabelPosition,
+    string Color,
+    bool Dashed,
+    int Width);
+
+internal sealed class EChartsMarkLineOption
+{
+    [JsonPropertyName("silent")]
+    public bool Silent { get; set; } = true;
+
+    [JsonPropertyName("symbol")]
+    public string[] Symbol { get; set; } = ["none", "none"];
+
+    [JsonPropertyName("animation")]
+    public bool Animation { get; set; }
+
+    [JsonPropertyName("data")]
+    public List<Dictionary<string, object?>> Data { get; set; } = [];
 }
