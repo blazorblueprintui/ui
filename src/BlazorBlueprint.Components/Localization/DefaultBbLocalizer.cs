@@ -519,6 +519,17 @@ public class DefaultBbLocalizer : IBbLocalizer
         ["MarkdownEditor.Preview"] = "Preview",
         ["MarkdownEditor.TextStyle"] = "Text Style",
 
+        // MonthPicker
+        ["MonthPicker.Placeholder"] = "Pick a month",
+        ["MonthPicker.ThisMonth"] = "This month",
+        ["MonthPicker.Clear"] = "Clear",
+        ["MonthPicker.PreviousYear"] = "Go to previous year",
+        ["MonthPicker.NextYear"] = "Go to next year",
+        ["MonthPicker.PreviousYears"] = "Go to previous years",
+        ["MonthPicker.NextYears"] = "Go to next years",
+        ["MonthPicker.ChooseYear"] = "{0}, choose a year",
+        ["MonthPicker.ChooseMonth"] = "{0}, choose a month",
+
         // MultiSelect
         ["MultiSelect.EmptyMessage"] = "No results found.",
         ["MultiSelect.Placeholder"] = "Select items...",
