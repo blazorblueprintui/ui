@@ -126,6 +126,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
 
         ApplyBarStyles(option);
         ApplyHiddenSeries(option);
+        ApplyReferenceLines(option);
         AdjustLayoutForLegend(option);
 
         return option;
@@ -168,6 +169,83 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
         {
             option.Legend.Selected[name] = false;
         }
+    }
+
+    /// <summary>
+    /// Draws the <see cref="BbReferenceLine"/>s (#667) as a mark line on a series of their own,
+    /// so hiding a data series doesn't hide them. That series has no name, no tooltip and nothing
+    /// to draw, apart from one invisible point at each value line's value, which makes the value
+    /// axis grow to show a line that lies beyond the data.
+    /// </summary>
+    private static void ApplyReferenceLines(EChartsOption option)
+    {
+        if (option.ReferenceLines.Count == 0 || option.XAxis is null || option.YAxis is null)
+        {
+            return;
+        }
+
+        // The value axis is the y axis, unless a horizontal bar chart swapped them.
+        var valueOnX = option.YAxis.Type != "value" && option.XAxis.Type == "value";
+        var categoryAxis = valueOnX ? option.YAxis : option.XAxis;
+        var categoryKey = valueOnX ? "yAxis" : "xAxis";
+        var valueKey = valueOnX ? "xAxis" : "yAxis";
+        var categoryIsCategory = categoryAxis.Type is null or "category";
+
+        var marks = new List<Dictionary<string, object?>>();
+        var points = new List<object?>();
+        foreach (var line in option.ReferenceLines)
+        {
+            var mark = new Dictionary<string, object?>
+            {
+                [line.Axis == ReferenceLineAxis.Value ? valueKey : categoryKey] =
+                    line.Axis == ReferenceLineAxis.Value ? line.Value : line.Category,
+                ["lineStyle"] = new EChartsLineStyleOption
+                {
+                    Color = line.Color,
+                    Width = line.Width,
+                    Type = line.Dashed ? "dashed" : "solid"
+                },
+                ["label"] = line.Label is null
+                    ? new EChartsLabelOption { Show = false }
+                    : new EChartsLabelOption
+                    {
+                        Show = true,
+                        Formatter = line.Label,
+                        Position = line.LabelPosition switch
+                        {
+                            ReferenceLineLabelPosition.Start => "insideStartTop",
+                            ReferenceLineLabelPosition.Middle => "insideMiddleTop",
+                            _ => "insideEndTop"
+                        },
+                        Color = line.Color,
+                        FontSize = 11
+                    }
+            };
+            marks.Add(mark);
+
+            if (line.Axis == ReferenceLineAxis.Value && categoryIsCategory)
+            {
+                points.Add(valueOnX ? new object[] { line.Value, 0 } : new object[] { 0, line.Value });
+            }
+        }
+
+        // With no list of names of its own, a legend lists every series, this one included.
+        if (option.Legend is { Show: true, Data: null } legend)
+        {
+            legend.Data = option.Series.Select(s => s.Name).OfType<string>().Distinct().ToList();
+        }
+
+        option.Series.Add(new EChartsSeriesOption
+        {
+            Type = "line",
+            Data = points,
+            Symbol = "none",
+            ShowSymbol = false,
+            Silent = true,
+            Tooltip = new Dictionary<string, object> { ["show"] = false },
+            LineStyle = new EChartsLineStyleOption { Width = 0 },
+            MarkLine = new EChartsMarkLineOption { Data = marks }
+        });
     }
 
     /// <summary>

@@ -100,3 +100,25 @@ for (const scheme of ['light', 'dark']) {
         expect(dot.stroke).not.toBe(dot.fill);
     });
 }
+
+test('#667 a reference line runs across the plot and the axis grows to show it', async ({ page }) => {
+    await page.goto('/charts/bar', { waitUntil: 'networkidle' });
+    const host = chart(page, 'reference-line-chart');
+    await ready(host);
+
+    const texts = await boxes(host, 'svg text');
+    expect(texts.some(t => t.text === 'Target')).toBe(true);
+    expect(texts.some(t => t.text === 'Launch')).toBe(true);
+    // The highest bar is 305; the axis reaches past the 320 target.
+    const ticks = texts.map(t => Number(t.text)).filter(n => !Number.isNaN(n));
+    expect(Math.max(...ticks)).toBeGreaterThanOrEqual(320);
+
+    // Not in the tooltip.
+    await host.scrollIntoViewIfNeeded();
+    const box = await host.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    const tooltip = host.locator('.bb-chart-tooltip');
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText('Desktop');
+    await expect(tooltip).not.toContainText('series');
+});

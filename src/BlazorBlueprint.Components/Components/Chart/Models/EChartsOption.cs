@@ -69,6 +69,39 @@ internal sealed class EChartsOption
     public EChartsVisualMapOption? VisualMap { get; set; }
 
     /// <summary>Adds a title, creating the list on first use.</summary>
+    /// <summary>
+    /// The chart's <see cref="BbReferenceLine"/>s, turned into a mark line once the axes are
+    /// known. Not sent to ECharts.
+    /// </summary>
+    [JsonIgnore]
+    public List<ReferenceLine> ReferenceLines { get; } = [];
+
     internal void AddTitle(EChartsTitleOption title) =>
         (Titles ??= []).Add(title);
+}
+
+/// <summary>A <see cref="BbReferenceLine"/>, kept until the chart knows its axes.</summary>
+internal sealed record ReferenceLine(
+    ReferenceLineAxis Axis,
+    double Value,
+    string? Category,
+    string? Label,
+    ReferenceLineLabelPosition LabelPosition,
+    string Color,
+    bool Dashed,
+    int Width);
+
+internal sealed class EChartsMarkLineOption
+{
+    [JsonPropertyName("silent")]
+    public bool Silent { get; set; } = true;
+
+    [JsonPropertyName("symbol")]
+    public string[] Symbol { get; set; } = ["none", "none"];
+
+    [JsonPropertyName("animation")]
+    public bool Animation { get; set; }
+
+    [JsonPropertyName("data")]
+    public List<Dictionary<string, object?>> Data { get; set; } = [];
 }

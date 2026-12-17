@@ -397,6 +397,32 @@
             </div>
             <CodeBlock Source="Charts/BarChart/hidden-series.txt" />
         </div>
+
+        <!-- Reference line -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Bar Chart - Reference line</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <BbBarChart Data="@_monthlyData" Height="200px" data-testid="reference-line-chart">
+                        <BbXAxis DataKey="month" />
+                        <BbYAxis />
+                        <BbChartTooltip />
+                        <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" />
+                        <BbReferenceLine Value="320" Label="Target" />
+                        <BbReferenceLine Axis="ReferenceLineAxis.Category" Category="Apr"
+                                         Label="Launch" LabelPosition="ReferenceLineLabelPosition.Start"
+                                         Color="var(--chart-2)" Dashed="false" />
+                    </BbBarChart>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">A target above the data, and a marker at a category. Neither shows in the tooltip.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/reference-line.txt" />
+        </div>
     </div>
 
     <!-- Click events -->
@@ -596,6 +622,86 @@
                 </p>
                 <p class="text-sm text-muted-foreground">
                     Set on a bar chart's container, so CSS can tell horizontal and vertical bar charts apart.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">component</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    A line across the plot of a line, bar, area or composite chart, such as a target. Not a series: it stays out of the tooltip and legend, and the value axis grows to show it.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Value</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">double</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Where the line sits on the value axis, when Axis is Value.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Axis</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">ReferenceLineAxis (default: Value)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Value marks Value; Category marks the category named in Category.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Category</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    The category the line marks, when Axis is Category.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Label</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Text drawn at the line; none when empty. {c} is replaced by the value.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.LabelPosition</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">ReferenceLineLabelPosition (default: End)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Where the label sits along the line: Start, Middle or End.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Color</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">string? (default: var(--muted-foreground))</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Colour of the line and its label.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">ReferenceLine.Dashed / Width</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool (default: true) / int (default: 1)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Whether the line is dashed, and its width in pixels.
                 </p>
             </div>
             <BbSeparator />

@@ -25,6 +25,18 @@ internal sealed class EChartsSeriesOption
     [JsonIgnore]
     public BarStyle? BarStyle { get; set; }
 
+    [JsonPropertyName("markLine")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public EChartsMarkLineOption? MarkLine { get; set; }
+
+    [JsonPropertyName("tooltip")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public object? Tooltip { get; set; }
+
+    [JsonPropertyName("silent")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Silent { get; set; }
+
     [JsonPropertyName("type")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Type { get; set; } = "line";
