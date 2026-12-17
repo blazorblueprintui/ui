@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Linq.Expressions;
 using Microsoft.AspNetCore.Components;
 
@@ -68,6 +69,16 @@ public partial class BbFormFieldCurrencyInput : FormFieldBase
     /// </summary>
     [Parameter]
     public bool UseThousandSeparator { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets the culture the amount is written, typed and pasted in.
+    /// </summary>
+    /// <remarks>
+    /// When null (the default), the amount is written as in the currency's home culture. See
+    /// <see cref="BbCurrencyInput.Culture"/>.
+    /// </remarks>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
 
     /// <summary>
     /// Gets or sets the placeholder text.
