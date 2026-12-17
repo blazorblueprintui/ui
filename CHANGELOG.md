@@ -14,6 +14,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **DataGrid `SelectedItems`.** `BbDataGrid` has a new `SelectedItems` parameter. A page that wrote `SelectedItems="..."` or `@bind-SelectedItems` before had its value ignored; the grid now selects those rows (#659).
 - **`SearchQuery` on MultiSelect, FormFieldMultiSelect and CommandDialog.** `BbMultiSelect`, `BbFormFieldMultiSelect` and `BbCommandDialog` have a new `SearchQuery` parameter. A page that wrote `SearchQuery="..."` or `@bind-SearchQuery` on one of them before had its value ignored; the component now shows that text in its search box. `BbCommandDialog` also invokes `SearchQueryChanged` with an empty string when it closes with a search typed in, as the multi select and combobox already did, and its `Shortcut` now invokes `OpenChanged`, so a bound `Open` follows the toggle. Without that, a parent binding both `Open` and the search re-opened the dialog the moment the shortcut closed it (#659).
 - **DataGrid primitive event order.** In `DataGridContext`, sorting and paging (`ToggleSort`, `SetSort`, `GoToPage`, `NextPage`, `PreviousPage`, `ChangePageSize`) now run the sort or page callback before raising the state-changed notification, so a subscriber sees the state after the callback has run (#655).
+- **ASP.NET Core floor is 10.0.16.** The libraries now reference `Microsoft.AspNetCore.Components.Web` 10.0.16, the first version without the denial-of-service vulnerability CVE-2026-136568 ([GHSA-rqwp-67g9-2w53](https://github.com/advisories/GHSA-rqwp-67g9-2w53)) in `Microsoft.Extensions.Validation`, which 10.0.14 pulled in.
+- **Charts use the page's font.** Chart text (axes, legend, title, tooltip) now uses the font of the element the chart sits in, as every other component does, instead of ECharts' default. A chart that should use another font gets it from CSS `font-family` on the chart or its parent, or from `textStyle.fontFamily` in the option (#668).
 
 ### Fixed
 
@@ -30,6 +32,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **DashboardGrid**: an idle grid in .NET MAUI Blazor Hybrid no longer asks its script to compact the layout about 250 times a second. A compact that moves no widget also no longer re-renders the grid or raises `OnLayoutChanged` (#658).
 - **Keyboard shortcuts**: a `keydown` with no `key`, which Chrome and Edge fire when a value is picked from the autofill list, no longer throws on every page that loads a Blueprint component (#661).
 - **Select**: Escape closes the list straight after it is opened with the mouse in Safari, where it was ignored until the list had taken focus (#649).
+- **TreeView**: dragging a node shows where it will land again. The drop line used `hsl(var(--primary))`, which is invalid with the oklch theme colours, and a drop inside a node had no style. The line, the target row and the dragged node are now styled in the stylesheet (`.bb-tree-drop-indicator`, `.bb-tree-drop-target`, `[data-dragging]`), so a theme can restyle them, and the line for a drop after an expanded node is drawn below its children (#671).
+- **Charts**: text is no longer drawn in ECharts' default font (Microsoft YaHei on Windows) beside a page in the app's own font (#668).
+- **Select**: the open list keeps its own compositing layer, for Safari on iPhone, which could leave it unpainted until something forced a repaint (#660).
+- **Text inputs**: typing into the middle of the text with `UpdateTiming.Immediate` on a slow connection no longer moves the caret to the end (#665, fixed with #663).
 
 ## 2026-11-07 (v4.2.0)
 

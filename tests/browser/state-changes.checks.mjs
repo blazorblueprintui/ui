@@ -326,6 +326,21 @@ test.describe('typing faster than the server answers', () => {
         });
     }
 
+    // #665: typing into the middle of the text used to throw the caret to the end.
+    for (const [label, output] of [['Immediate notes', '#immediate-notes'], ['Immediate text', '#immediate-text']]) {
+        test(`${label} keeps the caret when typing mid-text`, async ({ page }) => {
+            const input = page.getByRole('textbox', { name: label, exact: true });
+            await input.click();
+            await input.pressSequentially('Hello world', { delay: 60 });
+            await expect(page.locator(output)).toHaveText('Hello world');
+            await input.evaluate(el => el.setSelectionRange(5, 5));
+            await input.pressSequentially(' there, big', { delay: 60 });
+            await expect(page.locator(output)).toHaveText('Hello there, big world');
+            await expect(input).toHaveValue('Hello there, big world');
+            expect(await input.evaluate(el => [el.selectionStart, el.selectionEnd])).toEqual([16, 16]);
+        });
+    }
+
     test('a value set from code still replaces the text, including back to empty', async ({ page }) => {
         const input = page.getByRole('textbox', { name: 'Immediate text', exact: true });
         const output = page.locator('#immediate-text');

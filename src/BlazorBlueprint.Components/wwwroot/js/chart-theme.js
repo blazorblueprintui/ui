@@ -10,7 +10,27 @@
  */
 export function resolveThemeColors(option, contextElement) {
   if (!option || !contextElement) return option;
-  return deepResolve(structuredClone(option), contextElement);
+  return applyPageFont(deepResolve(structuredClone(option), contextElement), contextElement);
+}
+
+/**
+ * Gives the chart the font of the element it sits in, as every other component inherits it.
+ * ECharts otherwise draws its text in its own default font (Microsoft YaHei on Windows) and
+ * writes it inline on each <text>, where CSS can't reach it. A font the option already sets
+ * is kept. A different font for one chart is a CSS font-family on the chart or its parent.
+ * @param {object} option - Resolved ECharts option object
+ * @param {HTMLElement} el - The chart's element
+ * @returns {object}
+ */
+function applyPageFont(option, el) {
+  if (!option || typeof option !== 'object') return option;
+  const fontFamily = getComputedStyle(el).fontFamily;
+  if (!fontFamily) return option;
+  const textStyle = option.textStyle && typeof option.textStyle === 'object' ? option.textStyle : {};
+  if (!textStyle.fontFamily) {
+    option.textStyle = { ...textStyle, fontFamily };
+  }
+  return option;
 }
 
 /**
