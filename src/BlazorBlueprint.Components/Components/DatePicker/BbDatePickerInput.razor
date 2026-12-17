@@ -4,7 +4,7 @@
 @inject IBbLocalizer Localizer
 
 <div @ref="_rootRef" class="@WrapperCssClass" @attributes="AdditionalAttributes">
-    <input type="text" aria-label="@AriaLabel"
+    <input type="text" id="@InputId" aria-label="@AriaLabel" aria-describedby="@AriaDescribedBy"
            class="bb:flex-1 bb:min-w-0 bb:bg-transparent bb:px-3 bb:py-2 bb:outline-none bb:placeholder:text-muted-foreground bb:disabled:cursor-not-allowed"
            value="@Text"
            placeholder="@Placeholder"
@@ -13,7 +13,10 @@
            aria-invalid="@(IsInvalid ? "true" : null)"
            @onchange="HandleChange"
            @onkeydown="HandleKeyDown" />
+    @* The toggle carries the trigger id, so focus has somewhere to return to: the wrapper can't take it. *@
     <button type="button"
+            @ref="_toggleRef"
+            id="@TriggerContext?.TriggerId"
             class="@ToggleCssClass"
             aria-label="@Localizer["DatePicker.OpenCalendar"]"
             aria-haspopup="@TriggerContext?.AriaHasPopup"
@@ -22,7 +25,7 @@
             disabled="@Disabled"
             tabindex="@(Disabled ? -1 : 0)"
             @onclick="HandleToggleClick">
-        <LucideIcon Name="calendar" Class="bb:h-4 bb:w-4" />
+        <LucideIcon Name="calendar" Class="bb:h-4 bb:w-4" aria-hidden="true" />
     </button>
 </div>
 
@@ -30,7 +33,16 @@
     /// <summary>The accessible name of the control.</summary>
     [Parameter] public string? AriaLabel { get; set; }
 
+    /// <summary>The id of the text input, so a <c>&lt;label for&gt;</c> can point at it.</summary>
+    [Parameter] public string? InputId { get; set; }
+
+    /// <summary>The id of the element describing the text input, for <c>aria-describedby</c>.</summary>
+    [Parameter] public string? AriaDescribedBy { get; set; }
+
+    internal ElementReference ToggleElement => _toggleRef;
+
     private ElementReference _rootRef;
+    private ElementReference _toggleRef;
     private TriggerContext? _previousTriggerContext;
 
     [CascadingParameter(Name = "TriggerContext")]
