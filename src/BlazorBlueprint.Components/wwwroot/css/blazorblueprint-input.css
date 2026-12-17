@@ -796,6 +796,27 @@
   }
 }
 
+/* TreeView drag and drop. tree-view.js places the indicator and sets the classes and the
+   attribute; the look lives here so a theme or an app can restyle it without !important. */
+@layer components {
+  /* The line drawn before or after the node under the pointer. */
+  .bb-tree-drop-indicator {
+    background-color: var(--primary);
+    border-radius: 1px;
+  }
+
+  /* The node a drop would go inside. */
+  .bb-tree-drop-target > [data-tree-node] {
+    background-color: color-mix(in oklab, var(--primary) 15%, transparent);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+
+  /* The node being dragged, with its children. */
+  [role="treeitem"][data-dragging] {
+    opacity: 0.5;
+  }
+}
+
 /* Rich Text Editor - Block formats that must override Tailwind preflight */
 @layer utilities {
   /* Headings - !important required to override Tailwind preflight resets */

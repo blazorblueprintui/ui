@@ -75,7 +75,9 @@ export function initializeDragDrop(containerElement, dotNetRef, instanceId) {
   const createIndicator = () => {
     const indicator = document.createElement('div');
     indicator.className = 'bb-tree-drop-indicator';
-    indicator.style.cssText = 'position:absolute;left:0;right:0;height:2px;background:hsl(var(--primary));pointer-events:none;z-index:50;display:none;';
+    // Layout only. The colour comes from the .bb-tree-drop-indicator rule in the stylesheet,
+    // so themes and apps can restyle it.
+    indicator.style.cssText = 'position:absolute;left:0;right:0;height:2px;pointer-events:none;z-index:50;display:none;';
     // Only set position when computed position is static and no inline override exists
     const computedPosition = window.getComputedStyle(containerElement).position;
     if (computedPosition === 'static' && !containerElement.style.position) {
@@ -107,7 +109,9 @@ export function initializeDragDrop(containerElement, dotNetRef, instanceId) {
       state.indicator.style.top = `${targetRect.top - containerRect.top}px`;
       state.indicator.style.height = '2px';
     } else if (position === 'after') {
-      state.indicator.style.top = `${targetRect.bottom - containerRect.top}px`;
+      // Below the whole item, children included: under an expanded node's row the line would
+      // read as "first child", but the drop goes after the node.
+      state.indicator.style.top = `${targetEl.getBoundingClientRect().bottom - containerRect.top}px`;
       state.indicator.style.height = '2px';
     } else {
       state.indicator.style.display = 'none';
@@ -131,8 +135,8 @@ export function initializeDragDrop(containerElement, dotNetRef, instanceId) {
     // Set pointer capture on the container for smooth drag
     containerElement.setPointerCapture(state.pointerId);
 
-    // Visual feedback: reduce opacity of source
-    state.sourceElement.style.opacity = '0.5';
+    // Visual feedback: the stylesheet fades the item while it carries data-dragging
+    state.sourceElement.setAttribute('data-dragging', '');
 
     document.body.style.userSelect = 'none';
     document.body.style.cursor = 'grabbing';
@@ -186,7 +190,7 @@ export function initializeDragDrop(containerElement, dotNetRef, instanceId) {
 
   const resetState = () => {
     if (state.sourceElement) {
-      state.sourceElement.style.opacity = '';
+      state.sourceElement.removeAttribute('data-dragging');
     }
     clearIndicator();
     document.body.style.userSelect = '';
