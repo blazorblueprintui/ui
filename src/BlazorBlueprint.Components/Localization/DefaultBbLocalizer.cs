@@ -230,6 +230,21 @@ public class DefaultBbLocalizer : IBbLocalizer
         ["DataGrid.CancelRowEdit"] = "Cancel",
         ["DataGrid.ExportAriaLabel"] = "Export rows to CSV",
 
+        // DataMatrix
+        ["DataMatrix.AriaLabel"] = "Data Matrix code",
+        ["DataMatrix.AriaLabelWithValue"] = "Data Matrix code for {0}",
+        ["DataMatrix.Empty"] = "There is nothing to encode.",
+        ["DataMatrix.TooLong"] = "This value needs {0} data codewords, and the largest symbol of this shape holds {1}. Shorten the value.",
+        ["DataMatrix.DoesNotFitSize"] = "This value needs {0} data codewords, and a {1} symbol holds {2}. Choose a larger size, or leave the size on Auto.",
+        ["DataMatrix.CharacterNotInMode"] = "{0} encodation cannot hold '{1}'. Leave the encoding mode on Auto, or choose one that holds every character.",
+        ["DataMatrix.Gs1Syntax"] = "GS1 data is written as (AI) followed by its value, such as (01)09501101530003(10)ABC123. This value is \"{0}\".",
+        ["DataMatrix.Gs1MissingValue"] = "AI ({0}) has no value after it.",
+        ["DataMatrix.Gs1InvalidCharacter"] = "GS1 data allows letters, digits and ! \" % & ' ( ) * + , - . / : ; < = > ? _, and this value contains '{0}'.",
+        ["DataMatrix.Gs1NotDigits"] = "AI ({0}) holds digits only, and its value is \"{1}\".",
+        ["DataMatrix.Gs1WrongLength"] = "AI ({0}) needs {1} digits, and this value has {2}.",
+        ["DataMatrix.Gs1WrongCheckDigit"] = "The check digit of AI ({0}) is wrong: it ends in {1}, not {2}.",
+        ["DataMatrix.Gs1InvalidDate"] = "AI ({0}) holds a date as YYMMDD, and {1} is not a real date.",
+
         // DataTable
         ["DataTable.Loading"] = "Loading...",
         ["DataTable.NoResultsFound"] = "No results found",

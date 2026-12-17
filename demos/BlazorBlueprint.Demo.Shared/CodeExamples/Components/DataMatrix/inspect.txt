@@ -1,0 +1,14 @@
+@using BlazorBlueprint.Primitives.DataMatrix
+
+<BbInput @bind-Value="value" />
+<BbDataMatrix Value="@value" OnEncoded="@(s => symbol = s)" />
+
+@if (symbol is not null)
+{
+    <p>@symbol.Rows × @symbol.Columns, modes: @string.Join(", ", symbol.Modes)</p>
+}
+
+@code {
+    private string value = "https://blazorblueprintui.com";
+    private DataMatrixSymbol? symbol;
+}
