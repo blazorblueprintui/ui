@@ -1,6 +1,8 @@
 // Select primitive utilities for keyboard navigation, scroll and focus management
 // Uses JavaScript-based keyboard handling to avoid race conditions with Blazor rendering
 
+import * as escapeKeydown from './escape-keydown.js';
+
 /**
  * Storage for active keyboard handlers by content ID
  */
@@ -298,6 +300,18 @@ export function setupKeyboardNavigation(contentId, dotNetRef, autoFocus = true) 
         }
     };
 
+    // Escape before the listbox has focus. It takes focus a couple of frames after it is
+    // revealed, and WebKit does not focus a button when it is clicked, so after a mouse click
+    // on the trigger focus sits on <body> until then and a key pressed in that gap reaches
+    // neither the listbox nor the trigger. While open, the select is therefore on the shared
+    // escape stack as well. The stack listens at the document, so it never sees an Escape the
+    // listbox handled above (that one stops propagating), and as the topmost entry the select
+    // closes alone, leaving a dialog around it open.
+    const escapeId = `select:${contentId}`;
+    if (dotNetRef) {
+        escapeKeydown.initialize(dotNetRef, escapeId, 'JsOnEscapeKey');
+    }
+
     // Attach the handler to the container
     container.addEventListener('keydown', handleKeyDown);
     container.addEventListener('mouseover', handleMouseOver);
@@ -315,6 +329,7 @@ export function setupKeyboardNavigation(contentId, dotNetRef, autoFocus = true) 
         dispose: () => {
             container.removeEventListener('keydown', handleKeyDown);
             container.removeEventListener('mouseover', handleMouseOver);
+            escapeKeydown.dispose(escapeId);
             activeHandlers.delete(contentId);
         }
     };

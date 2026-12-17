@@ -66,7 +66,7 @@ public partial class BbMultiSelectItem<TValue> : ComponentBase, IDisposable
                 return true;
             }
 
-            var query = Parent.SearchQuery;
+            var query = Parent.CurrentSearchQuery;
             if (string.IsNullOrWhiteSpace(query))
             {
                 return true;

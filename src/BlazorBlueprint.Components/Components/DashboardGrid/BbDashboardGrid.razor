@@ -363,13 +363,18 @@ else
 
     private void HandleContextStateChanged()
     {
+        // Read the flag now. The work below can run after the caller has reset it: the dispatcher
+        // may post it (MAUI Blazor Hybrid), and a StateChanged handler may await. Reading it late
+        // answered every compact report with another compact request, for ever.
+        var insideCompact = _insideCompact;
+
         InvokeAsync(async () =>
         {
             if (StateChanged.HasDelegate && State != null)
             {
                 await StateChanged.InvokeAsync(State);
             }
-            if (!_insideCompact)
+            if (!insideCompact)
             {
                 _compactRequested = true;
             }
@@ -574,9 +579,23 @@ else
             return;
         }
 
+        var changed = !_positioned;
         foreach (var pos in positions)
         {
+            var current = _context.State.GetActiveLayout().GetPosition(pos.WidgetId);
+            if (current == null || current.Column != pos.Col || current.Row != pos.Row
+                || current.ColumnSpan != pos.ColSpan || current.RowSpan != pos.RowSpan)
+            {
+                changed = true;
+            }
+
             _context.UpdateWidgetPositionSilent(pos.WidgetId, pos.Col, pos.Row, pos.ColSpan, pos.RowSpan);
+        }
+
+        // A compact that moved nothing has nothing to report.
+        if (!changed)
+        {
+            return;
         }
 
         _positioned = true;

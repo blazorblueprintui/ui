@@ -10,11 +10,118 @@
  *
  * All modes hold interop back while an IME is composing, then flush once on
  * compositionend. See composition-guard.js for why.
+ *
+ * The element's text belongs to the user while they are ahead of the server. Every value
+ * reported to C# comes back as a render that assigns `element.value`. On Blazor Server that
+ * render arrives a round trip later, and assigning it then would replace whatever was typed in
+ * the meantime with the older text. So a value the server assigns is held while typed text is
+ * still unreported or a report is still unanswered, and only the last one held is applied once
+ * the server has caught up. See createServerWriteGate.
  */
 
 import { createCompositionGuard } from './composition-guard.js?assets=2';
 
 const instances = new Map();
+
+// Far longer than any round trip on a circuit that is still usable.
+const UNANSWERED_REPORT_TIMEOUT_MS = 10000;
+
+/**
+ * Holds values the server assigns to the element while the user is ahead of the server.
+ *
+ * Blazor's renderer applies a bound value with `element.value = ...`. An own `value` property
+ * on the element sees that assignment and nothing else: typing does not go through it, and
+ * reads fall through to the browser's own getter.
+ *
+ * The user is ahead while typed text has not been reported yet (a frame or debounce is
+ * pending, or an IME is composing) or while a report has not been answered. A render caused by
+ * a report reaches the browser before that report's answer does, so the echo of a report is
+ * always held. When the user is no longer ahead, the last held value is the server's current
+ * one: it is assigned if it differs from the text, which is how a value the server changed
+ * (cleared, replaced or reformatted) still arrives.
+ *
+ * @param {HTMLElement} element - The input or textarea.
+ * @param {() => boolean} isComposing - Whether an IME composition is in progress.
+ * @returns {{markTyped: Function, forgetTyped: Function, track: Function, release: Function, dispose: Function}}
+ */
+function createServerWriteGate(element, isComposing) {
+  const inert = { markTyped() {}, forgetTyped() {}, track() {}, release() {}, dispose() {} };
+
+  const prototype = Object.getPrototypeOf(element);
+  const native = prototype ? Object.getOwnPropertyDescriptor(prototype, 'value') : null;
+  if (!native || !native.get || !native.set || Object.getOwnPropertyDescriptor(element, 'value')) {
+    return inert;
+  }
+
+  let unanswered = 0;
+  let typedSinceReport = false;
+  let held = null;
+
+  const userIsAhead = () => unanswered > 0 || typedSinceReport || isComposing();
+
+  const release = () => {
+    if (held === null || userIsAhead()) {
+      return;
+    }
+    const value = held.value;
+    held = null;
+    if (native.get.call(element) !== (value == null ? '' : String(value))) {
+      native.set.call(element, value);
+    }
+  };
+
+  Object.defineProperty(element, 'value', {
+    configurable: true,
+    enumerable: native.enumerable,
+    get() {
+      return native.get.call(element);
+    },
+    set(value) {
+      if (userIsAhead()) {
+        held = { value };
+        return;
+      }
+      held = null;
+      native.set.call(element, value);
+    }
+  });
+
+  return {
+    /** The user changed the text and it has not been reported yet. */
+    markTyped() {
+      typedSinceReport = true;
+    },
+    /** A pending report was cancelled without being sent. */
+    forgetTyped() {
+      typedSinceReport = false;
+      release();
+    },
+    /** Counts a report to C# as unanswered until its promise settles. */
+    track(report) {
+      typedSinceReport = false;
+      unanswered++;
+      let counted = true;
+      const answered = () => {
+        if (!counted) {
+          return;
+        }
+        counted = false;
+        clearTimeout(giveUp);
+        unanswered--;
+        release();
+      };
+      // A report whose answer never comes (a circuit that died and was replaced) must not
+      // leave the element deaf to the server for good.
+      const giveUp = setTimeout(answered, UNANSWERED_REPORT_TIMEOUT_MS);
+      report.then(answered, answered);
+    },
+    release,
+    dispose() {
+      held = null;
+      delete element.value;
+    }
+  };
+}
 
 /**
  * Initializes JS event handling for a text input or textarea element.
@@ -43,13 +150,22 @@ export function initialize(element, dotNetRef, instanceId, config) {
     pendingValue: null
   };
 
-  const callOnInput = (value) => {
-    dotNetRef.invokeMethodAsync('JsOnInput', value).catch(() => {});
+  // `guard` is created below, after the handlers it flushes into.
+  const gate = createServerWriteGate(element, () => guard.isComposing);
+
+  const report = (method, value) => {
+    let answer;
+    try {
+      answer = dotNetRef.invokeMethodAsync(method, value);
+    } catch {
+      answer = Promise.resolve();
+    }
+    gate.track(answer);
   };
 
-  const callOnChange = (value) => {
-    dotNetRef.invokeMethodAsync('JsOnChange', value).catch(() => {});
-  };
+  const callOnInput = (value) => report('JsOnInput', value);
+
+  const callOnChange = (value) => report('JsOnChange', value);
 
   // Handlers read state.config, never the config passed in here, so updateConfig takes effect.
   const updateCharacterCount = () => {
@@ -93,6 +209,10 @@ export function initialize(element, dotNetRef, instanceId, config) {
       return;
     }
 
+    // A report is on its way, after the next frame or the debounce. Until it is answered the
+    // server's renders are behind this text.
+    gate.markTyped();
+
     // Interop here would write the bound value back mid-composition; guard.onFlush
     // re-runs this once the IME commits.
     if (guard.isComposing) {
@@ -127,7 +247,13 @@ export function initialize(element, dotNetRef, instanceId, config) {
     callOnChange(element.value);
   };
 
-  const guard = createCompositionGuard(element, { onFlush: handleInput });
+  const guard = createCompositionGuard(element, {
+    onFlush: () => {
+      handleInput();
+      // In onchange mode nothing is reported here, so let a value held during composition in.
+      gate.release();
+    }
+  });
 
   element.addEventListener('input', handleInput);
   element.addEventListener('change', handleChange);
@@ -138,6 +264,7 @@ export function initialize(element, dotNetRef, instanceId, config) {
     handleChange,
     cancelPending,
     guard,
+    gate,
     element
   };
 
@@ -186,6 +313,7 @@ export function updateConfig(instanceId, config) {
   // A timer or frame queued under the old mode would send a stale value after the switch.
   if (stored.state.config.mode !== config.mode) {
     stored.cancelPending();
+    stored.gate.forgetTyped();
   }
   stored.state.config = config;
 }
@@ -203,6 +331,7 @@ export function dispose(instanceId) {
   stored.element.removeEventListener('input', stored.handleInput);
   stored.element.removeEventListener('change', stored.handleChange);
   stored.guard.dispose();
+  stored.gate.dispose();
 
   if (stored.handleBlur) {
     stored.element.removeEventListener('blur', stored.handleBlur);

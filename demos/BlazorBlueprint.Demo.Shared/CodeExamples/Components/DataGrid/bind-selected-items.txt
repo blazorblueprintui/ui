@@ -1,0 +1,27 @@
+<div class="flex gap-2">
+    <BbButton Variant="ButtonVariant.Outline" OnClick="SelectFirstThree">Select the first three</BbButton>
+    <BbButton Variant="ButtonVariant.Outline" OnClick="ClearSelection">Clear</BbButton>
+</div>
+
+<BbDataGrid TData="Person" Items="@people" InitialPageSize="5"
+           ItemKey="@(p => p.Id)"
+           SelectionMode="DataTableSelectionMode.Multiple"
+           @bind-SelectedItems="selectedPeople">
+    <Columns>
+        <BbDataGridSelectColumn TData="Person" />
+        <BbDataGridPropertyColumn TData="Person" TProp="string" Property="@(p => p.Name)" Sortable />
+        <BbDataGridPropertyColumn TData="Person" TProp="string" Property="@(p => p.Email)" />
+        <BbDataGridPropertyColumn TData="Person" TProp="string" Property="@(p => p.Department)" Sortable />
+    </Columns>
+</BbDataGrid>
+
+<p>Selected: @selectedPeople.Count</p>
+
+@code {
+    private IReadOnlyCollection<Person> selectedPeople = Array.Empty<Person>();
+
+    // Assign a new collection: the grid replaces its selection with these rows.
+    private void SelectFirstThree() => selectedPeople = people.Take(3).ToList();
+
+    private void ClearSelection() => selectedPeople = Array.Empty<Person>();
+}
