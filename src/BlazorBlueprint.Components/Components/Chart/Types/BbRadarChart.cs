@@ -86,6 +86,8 @@ public class BbRadarChart : BbChartBase
 
     internal override string SeriesType => "radar";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Ring;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         // Radar charts don't use standard XAxis, YAxis, or Grid

@@ -34,6 +34,8 @@ public class BbRoseChart : BbChartBase
     /// </summary>
     internal override string SeriesType => "pie";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Ring;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         // Rose charts don't use XAxis, YAxis, or Grid

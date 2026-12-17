@@ -455,6 +455,35 @@
             </div>
             <CodeBlock Source="Charts/BarChart/culture.txt" />
         </div>
+
+        <!-- Loading -->
+        <div>
+            <div class="rounded-xl border bg-card text-card-foreground shadow-sm">
+                <div class="flex flex-col space-y-1.5 p-6">
+                    <h3 class="font-semibold leading-none tracking-tight">Chart - Loading</h3>
+                    <p class="text-sm text-muted-foreground">New in 4.3</p>
+                </div>
+                <div class="p-6 pt-0">
+                    <label class="flex items-center gap-2 mb-4 text-sm">
+                        <BbCheckbox @bind-Checked="_loading" Id="chart-loading" /> Loading
+                    </label>
+                    <div class="grid grid-cols-2 gap-4">
+                        <BbBarChart Data="@_monthlyData" Height="160px" IsLoading="@_loading" data-testid="loading-bar-chart">
+                            <BbXAxis DataKey="month" />
+                            <BbBar DataKey="desktop" Name="Desktop" Color="var(--chart-1)" />
+                        </BbBarChart>
+                        <BbAreaChart Data="@_monthlyData" Height="160px" IsLoading="@_loading">
+                            <BbXAxis DataKey="month" />
+                            <BbArea DataKey="desktop" Name="Desktop" Color="var(--chart-2)" />
+                        </BbAreaChart>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-2 p-6 pt-0">
+                    <div class="text-sm text-muted-foreground leading-none">IsLoading draws a skeleton shaped like the chart, at the chart's size.</div>
+                </div>
+            </div>
+            <CodeBlock Source="Charts/BarChart/loading.txt" />
+        </div>
     </div>
 
     <!-- Click events -->
@@ -490,6 +519,17 @@
         </div>
         <CodeBlock Source="Charts/BarChart/click-events.txt" />
     </div>
+
+    <LocalizationSection
+        Description="The name screen readers hear for a loading chart is configurable."
+        Labels="@(new LocalizationSection.LabelInfo[]
+        {
+            new("Chart.Loading", "Loading chart", "Announced while a chart's IsLoading is true"),
+        })"
+        CodeExample="@(@"builder.Services.AddBlazorBlueprintComponents(localizer =>
+{
+    localizer.Set(""Chart.Loading"", ""Diagramm wird geladen"");
+});")" />
 
     <!-- API Reference -->
     <div class="space-y-4">
@@ -778,6 +818,36 @@
             </div>
             <BbSeparator />
             <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.IsLoading</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool (default: false)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Covers the chart with a skeleton at its own size, sets aria-busy and data-state="loading", and announces "Loading chart" (Chart.Loading). On every chart type.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.LoadingVariant</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">ChartLoadingVariant (default: Shape)</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Shape draws a muted outline of the chart type (columns, bars, a line, an area or a ring); Block draws one block.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
+                <h3 class="font-mono text-sm font-semibold mb-2">Chart.LoadingTemplate</h3>
+                <p class="text-sm text-muted-foreground mb-2">
+                    Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">RenderFragment?</code>
+                </p>
+                <p class="text-sm text-muted-foreground">
+                    Content shown in place of the skeleton while loading. LoadingVariant is ignored when it is set.
+                </p>
+            </div>
+            <BbSeparator />
+            <div>
                 <h3 class="font-mono text-sm font-semibold mb-2">BbChartTooltip.AppendToBody</h3>
                 <p class="text-sm text-muted-foreground mb-2">
                     Type: <code class="text-xs bg-muted px-1 py-0.5 rounded">bool?</code> (default: null)
@@ -796,6 +866,7 @@
 @code {
     private string? _clickReadout;
     private bool _showDesktop = true;
+    private bool _loading = true;
     private static readonly string[] _cultures = ["en-US", "de-DE", "ja-JP"];
     private CultureInfo _culture = new("en-US");
 

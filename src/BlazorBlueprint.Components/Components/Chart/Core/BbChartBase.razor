@@ -1,6 +1,7 @@
 @namespace BlazorBlueprint.Components
 @using Microsoft.JSInterop
 @inject IJSRuntime JS
+@inject IBbLocalizer Localizer
 @implements IAsyncDisposable
 
 <CascadingValue Value="(BbChartBase)this" IsFixed="true">
@@ -9,7 +10,71 @@
          style="@MergedContainerStyle"
          data-slot="@DataSlot"
          data-orientation="@DataOrientation"
+         data-state="@(IsLoading ? "loading" : null)"
+         aria-busy="@(IsLoading ? "true" : null)"
          @attributes="@InlineStyleMerge.WithoutStyle(AdditionalAttributes)">
         <div style="display:none">@ChildContent</div>
+        @if (IsLoading)
+        {
+            @* Covers the chart, which keeps its place underneath and draws as soon as this goes. *@
+            <div class="bb:absolute bb:inset-0 bb:z-10 bb:bg-surface"
+                 data-slot="chart-skeleton"
+                 data-variant="@(LoadingTemplate is null ? SkeletonVariantName : "custom")"
+                 role="status">
+                <span class="bb:sr-only">@Localizer["Chart.Loading"]</span>
+                @if (LoadingTemplate is not null)
+                {
+                    @LoadingTemplate
+                }
+                else
+                {
+                    @RenderSkeleton()
+                }
+            </div>
+        }
     </div>
 </CascadingValue>
+
+@code {
+    private RenderFragment RenderSkeleton() => __builder =>
+    {
+        var shape = LoadingVariant == ChartLoadingVariant.Block ? ChartSkeletonShape.Block : SkeletonShape;
+        switch (shape)
+        {
+            case ChartSkeletonShape.Columns:
+                <svg class="bb:size-full bb:animate-pulse" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    @for (var i = 0; i < ColumnHeights.Length; i++)
+                    {
+                        <rect x="@(3 + (i * 16))" y="@(98 - ColumnHeights[i])" width="10" height="@ColumnHeights[i]" rx="1" fill="var(--muted)" />
+                    }
+                </svg>
+                break;
+            case ChartSkeletonShape.Bars:
+                <svg class="bb:size-full bb:animate-pulse" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    @for (var i = 0; i < BarLengths.Length; i++)
+                    {
+                        <rect x="2" y="@(4 + (i * 19))" width="@BarLengths[i]" height="12" rx="1" fill="var(--muted)" />
+                    }
+                </svg>
+                break;
+            case ChartSkeletonShape.Line:
+                <svg class="bb:size-full bb:animate-pulse" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="@LinePath" fill="none" stroke="var(--muted)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />
+                </svg>
+                break;
+            case ChartSkeletonShape.Area:
+                <svg class="bb:size-full bb:animate-pulse" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path d="@(LinePath + " L 100 100 L 0 100 Z")" fill="var(--muted)" />
+                </svg>
+                break;
+            case ChartSkeletonShape.Ring:
+                <svg class="bb:size-full bb:animate-pulse" viewBox="0 0 100 100" aria-hidden="true">
+                    <circle cx="50" cy="50" r="34" fill="none" stroke="var(--muted)" stroke-width="16" />
+                </svg>
+                break;
+            default:
+                <div class="bb:size-full bb:animate-pulse bb:rounded-md bb:bg-muted"></div>
+                break;
+        }
+    };
+}

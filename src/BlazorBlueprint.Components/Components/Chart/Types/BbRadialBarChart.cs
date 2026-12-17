@@ -57,6 +57,8 @@ public class BbRadialBarChart : BbChartBase
 
     internal override string SeriesType => "bar";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Ring;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         option.XAxis = null;

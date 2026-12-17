@@ -71,6 +71,38 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
     public bool EnableAnimations { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets whether the chart's data is still loading.
+    /// </summary>
+    /// <remarks>
+    /// While true, a skeleton covers the chart at its own size, the container carries
+    /// <c>aria-busy="true"</c> and <c>data-state="loading"</c>, and screen readers hear
+    /// "Loading chart" (the <c>Chart.Loading</c> localization key). The chart draws as soon as
+    /// it turns false.
+    /// </remarks>
+    [Parameter]
+    public bool IsLoading { get; set; }
+
+    /// <summary>
+    /// Gets or sets what the skeleton draws while <see cref="IsLoading"/> is true.
+    /// </summary>
+    /// <remarks>
+    /// <see cref="ChartLoadingVariant.Shape"/> (the default) draws a muted outline of the chart's
+    /// type: columns or bars for a bar chart, a line, an area, or a ring for a pie, radial, gauge,
+    /// rose or radar chart. Chart types with no outline of their own draw a block.
+    /// </remarks>
+    [Parameter]
+    public ChartLoadingVariant LoadingVariant { get; set; } = ChartLoadingVariant.Shape;
+
+    /// <summary>
+    /// Gets or sets content shown in place of the skeleton while <see cref="IsLoading"/> is true.
+    /// </summary>
+    /// <remarks>
+    /// It fills the chart's area. When set, <see cref="LoadingVariant"/> is ignored.
+    /// </remarks>
+    [Parameter]
+    public RenderFragment? LoadingTemplate { get; set; }
+
+    /// <summary>
     /// Gets or sets the culture the chart formats its numbers in.
     /// </summary>
     /// <remarks>
@@ -142,6 +174,17 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
 
         return option;
     }
+
+    /// <summary>The outline the loading skeleton draws for this chart type.</summary>
+    internal virtual ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Block;
+
+    private string SkeletonVariantName => LoadingVariant == ChartLoadingVariant.Block ? "block" : "shape";
+
+    private static readonly int[] ColumnHeights = [55, 80, 45, 70, 90, 60];
+
+    private static readonly int[] BarLengths = [90, 75, 60, 45, 30];
+
+    private const string LinePath = "M 0 70 C 15 55, 25 40, 38 48 S 60 75, 72 50 S 90 25, 100 30";
 
     /// <summary>
     /// Value of the container's <c>data-orientation</c>, for charts that have one.
@@ -598,7 +641,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
         }
     }
 
-    private string ContainerCssClass => ClassNames.cn("bb:w-full", Class);
+    private string ContainerCssClass => ClassNames.cn("bb:relative bb:w-full", Class);
 
     private string ContainerStyle => $"height: {Height}; width: {Width};";
 

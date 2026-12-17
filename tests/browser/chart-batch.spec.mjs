@@ -142,3 +142,18 @@ test('#666 numbers follow the chart\'s culture', async ({ page }) => {
     await page.mouse.move(box.x + box.width * 0.85, box.y + box.height / 2);
     await expect(host.locator('.bb-chart-tooltip')).toContainText(/187\.600,75\s€/);
 });
+
+test('#662 a loading chart shows a skeleton, then the chart', async ({ page }) => {
+    await page.goto('/charts/bar', { waitUntil: 'networkidle' });
+    const host = chart(page, 'loading-bar-chart');
+    await expect(host).toHaveAttribute('aria-busy', 'true');
+    const skeleton = host.locator('[data-slot="chart-skeleton"]');
+    await expect(skeleton).toBeVisible();
+    await expect(skeleton.locator('rect')).toHaveCount(6);
+    await expect(page.getByRole('status').filter({ hasText: 'Loading chart' }).first()).toBeAttached();
+
+    await page.locator('#chart-loading').click();
+    await expect(skeleton).toHaveCount(0);
+    await expect(host).not.toHaveAttribute('aria-busy', /.*/);
+    await ready(host);
+});

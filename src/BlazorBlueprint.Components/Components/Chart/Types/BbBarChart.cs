@@ -39,6 +39,8 @@ public class BbBarChart : BbChartBase
 
     internal override string SeriesType => "bar";
 
+    internal override ChartSkeletonShape SkeletonShape => Horizontal ? ChartSkeletonShape.Bars : ChartSkeletonShape.Columns;
+
     internal override bool SwapAxes => Horizontal;
 
     /// <summary>
