@@ -117,8 +117,13 @@ else
     /// <summary>
     /// Outer container: border, shadow, animation — no scrolling.
     /// </summary>
+    /// <remarks>
+    /// <c>transform-gpu</c> keeps the list on its own compositing layer. Safari on a real iPhone
+    /// left it unpainted after it was laid out hidden and then shown (#660); the Dropdown Menu,
+    /// whose content always has a layer through its backdrop filter, didn't have the problem.
+    /// </remarks>
     private string OuterCssClass => ClassNames.cn(
-        "bb:z-50 bb:w-full bb:overflow-hidden bb:rounded-md bb:border",
+        "bb:z-50 bb:w-full bb:overflow-hidden bb:rounded-md bb:border bb:transform-gpu",
         "bb:bg-popover bb:text-popover-foreground bb:shadow-md",
         "bb:data-[state=open]:animate-in bb:data-[state=closed]:animate-out",
         "bb:data-[state=closed]:fade-out-0 bb:data-[state=open]:fade-in-0",
