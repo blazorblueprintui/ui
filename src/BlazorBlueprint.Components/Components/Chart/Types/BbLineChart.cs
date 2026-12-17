@@ -28,6 +28,8 @@ public class BbLineChart : BbChartBase
 
     internal override string SeriesType => "line";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Line;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         option.Grid ??= new EChartsGridOption

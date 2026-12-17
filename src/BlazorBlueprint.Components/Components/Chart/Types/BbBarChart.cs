@@ -39,7 +39,14 @@ public class BbBarChart : BbChartBase
 
     internal override string SeriesType => "bar";
 
+    internal override ChartSkeletonShape SkeletonShape => Horizontal ? ChartSkeletonShape.Bars : ChartSkeletonShape.Columns;
+
     internal override bool SwapAxes => Horizontal;
+
+    /// <summary>
+    /// <c>horizontal</c> or <c>vertical</c> on the container, so CSS can tell the two apart.
+    /// </summary>
+    internal override string DataOrientation => Horizontal ? "horizontal" : "vertical";
 
     internal override void ApplyChartDefaults(EChartsOption option)
     {

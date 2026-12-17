@@ -126,6 +126,19 @@ public partial class BbPie : SeriesBase
         centerLabel = label;
 
     /// <inheritdoc />
+    /// <summary>
+    /// Gets or sets the names of the slices to hide.
+    /// </summary>
+    /// <remarks>
+    /// A hidden slice is hidden as the legend hides one when its entry is clicked: the other
+    /// slices fill the circle and keep their colours, and its legend entry stays (greyed).
+    /// </remarks>
+    [Parameter]
+    public IReadOnlyCollection<string>? HiddenNames { get; set; }
+
+    private protected override void ApplyVisibility(EChartsSeriesOption series) =>
+        series.HiddenNames = HiddenNames;
+
     internal override EChartsSeriesOption BuildSeriesCore()
     {
         var hasCenterLabel = centerLabel != null && InnerRadius > 0;

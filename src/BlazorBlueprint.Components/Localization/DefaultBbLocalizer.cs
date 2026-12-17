@@ -118,6 +118,9 @@ public class DefaultBbLocalizer : IBbLocalizer
         ["Cascader.Clear"] = "Clear selection",
         ["Cascader.Level"] = "Level {0}",
 
+        // Chart
+        ["Chart.Loading"] = "Loading chart",
+
         // CheckboxGroup
         ["CheckboxGroup.SelectAll"] = "Select all",
 
