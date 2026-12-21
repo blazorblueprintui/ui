@@ -364,3 +364,41 @@ test.describe('typing faster than the server answers', () => {
         await expect(page.locator('#upper-text')).toHaveText('KONTANTKUNDE');
     });
 });
+
+test('preselected MultiSelect remains interactive after a full page reload', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.reload();
+    await expect(page.locator('#chart-callback svg')).toBeVisible();
+
+    const trigger = page.getByRole('combobox', { name: 'Prerendered skills' });
+    const picker = trigger.locator('..');
+    const remove = picker.getByRole('button', { name: 'Remove Alpha', exact: true });
+    const clear = picker.getByRole('button', { name: 'Clear', exact: true });
+    await expect(remove).toBeVisible();
+    await expect(trigger.getByRole('button')).toHaveCount(0);
+
+    await trigger.press('Enter');
+    const list = page.locator(`[id="${await trigger.getAttribute('aria-controls')}"]`);
+    await expect(list.getByRole('option', { name: /Alpha/ })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('textbox', { name: 'Search', exact: false }).filter({ visible: true })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(list).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await trigger.press('Tab');
+    await expect(remove).toBeFocused();
+    await remove.press('Enter');
+    await expect(remove).toHaveCount(0);
+
+    await trigger.press('Enter');
+    await list.getByRole('option', { name: /Alpha/ }).click();
+    await list.getByRole('option', { name: /Beta/ }).click();
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await expect(picker.getByRole('button', { name: /^Remove / })).toHaveCount(2);
+    await clear.press('Enter');
+    await expect(picker.getByRole('button', { name: /^Remove / })).toHaveCount(0);
+    await expect(clear).toHaveCount(0);
+    expect(errors).toEqual([]);
+});

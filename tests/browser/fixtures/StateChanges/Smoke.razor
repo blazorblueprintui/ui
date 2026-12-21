@@ -147,3 +147,15 @@
     public record Job(string Id, DateTimeOffset Start, DateTimeOffset End);
     public record Sale(string City, decimal Amount);
 }
+
+<section>
+    <BbMultiSelect TValue="string" AriaLabel="Prerendered skills"
+                   Options="prerenderedSkillsOptions" @bind-Values="prerenderedSkills"
+                   ShowSelectAll="false" MatchTriggerWidth="true" />
+</section>
+
+@code {
+    private static readonly SelectOption<string>[] prerenderedSkillsOptions =
+        [new("alpha", "Alpha"), new("beta", "Beta")];
+    private IEnumerable<string>? prerenderedSkills = ["alpha"];
+}
