@@ -57,10 +57,11 @@ public partial class BbGrid : ComponentBase, IChartComponent, IDisposable
     /// Gets or sets the distance between the grid and the bottom of the container.
     /// </summary>
     /// <remarks>
-    /// Accepts percentage strings (e.g., "3%") or pixel values (e.g., "40").
+    /// Accepts percentage strings (e.g., "3%") or pixel values (e.g., "40"). The default of 4 leaves
+    /// room for the tails of the axis labels, which end slightly below the height ECharts reserves.
     /// </remarks>
     [Parameter]
-    public string Bottom { get; set; } = "0";
+    public string Bottom { get; set; } = "4";
 
     /// <summary>
     /// Gets or sets whether the grid area contains axis labels.
