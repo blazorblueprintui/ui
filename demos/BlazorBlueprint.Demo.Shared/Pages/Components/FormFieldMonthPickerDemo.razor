@@ -1,0 +1,193 @@
+@page "/components/form-field-month-picker"
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>FormFieldMonthPicker Component - Blazor Blueprint</PageTitle>
+
+<div class="space-y-8 max-w-4xl">
+    <div class="space-y-3">
+        <h1 class="text-4xl font-bold tracking-tight">FormFieldMonthPicker</h1>
+        <p class="text-xl text-muted-foreground">
+            A form field wrapper for <a href="/components/month-picker" class="underline underline-offset-4">MonthPicker</a> with built-in label, helper text, and error messages.
+        </p>
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Basic Usage</h2>
+            <p class="text-sm text-muted-foreground">
+                A month picker with a label and helper text tied to it.
+            </p>
+        </div>
+        <div class="max-w-md space-y-4">
+            <BbFormFieldMonthPicker @bind-Value="_period"
+                                    Label="Pay period"
+                                    HelperText="The month to run payroll for." />
+        </div>
+        <CodeBlock Source="Components/FormFieldMonthPicker/basic.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">From and To</h2>
+            <p class="text-sm text-muted-foreground">
+                The second field can't go before the first.
+            </p>
+        </div>
+        <div class="max-w-md space-y-4">
+            <BbFormFieldMonthPicker @bind-Value="_from" Label="From" />
+            <BbFormFieldMonthPicker @bind-Value="_to" Label="To" MinMonth="_from" />
+        </div>
+        <CodeBlock Source="Components/FormFieldMonthPicker/constraints.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Disabled</h2>
+            <p class="text-sm text-muted-foreground">
+                A month that can't be changed.
+            </p>
+        </div>
+        <div class="max-w-md space-y-4">
+            <BbFormFieldMonthPicker Value="new DateOnly(2026, 12, 1)"
+                                    Label="Locked period"
+                                    HelperText="This period can't be changed."
+                                    Disabled="true" />
+        </div>
+        <CodeBlock Source="Components/FormFieldMonthPicker/disabled.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">EditForm Integration</h2>
+            <p class="text-sm text-muted-foreground">
+                Submit without picking a month to see the error. Picking one clears it.
+            </p>
+        </div>
+        <div class="max-w-md space-y-4">
+            <EditForm Model="_model" OnValidSubmit="HandleSubmit">
+                <DataAnnotationsValidator />
+                <div class="space-y-4">
+                    <BbFormFieldMonthPicker @bind-Value="_model.Period"
+                                            Label="Report month"
+                                            Required="true" />
+                    <BbButton Type="ButtonType.Submit">Submit</BbButton>
+                </div>
+            </EditForm>
+            @if (_submitted)
+            {
+                <p class="text-sm" role="status">Submitted: @_model.Period?.ToString("yyyy-MM")</p>
+            }
+        </div>
+        <CodeBlock Source="Components/FormFieldMonthPicker/editform.txt" />
+    </div>
+
+    <AccessibilityList>
+        <AriaAttributes>
+            <AccessibilityItem>The label is tied to the trigger, or to the text input in Editable mode</AccessibilityItem>
+            <AccessibilityItem>Helper text and errors are linked via aria-describedby</AccessibilityItem>
+            <AccessibilityItem>aria-invalid follows validation</AccessibilityItem>
+        </AriaAttributes>
+        <KeyboardNavigation>
+            <KeyboardShortcutItem Description="Open the picker"><BbKbd>Enter</BbKbd> / <BbKbd>Space</BbKbd> / <BbKbd>ArrowDown</BbKbd></KeyboardShortcutItem>
+            <KeyboardShortcutItem Description="Close the picker"><BbKbd>Escape</BbKbd></KeyboardShortcutItem>
+        </KeyboardNavigation>
+    </AccessibilityList>
+
+    <!-- API Reference -->
+    <section class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">API Reference</h2>
+            <p class="text-muted-foreground">Component properties and parameters.</p>
+        </div>
+        <div class="space-y-4">
+            <ApiReference ComponentName="FormFieldMonthPicker">
+                <ApiParameter Name="Label" Type="string?" Default="null">
+                    The label, tied to the control.
+                </ApiParameter>
+                <ApiParameter Name="HelperText" Type="string?" Default="null">
+                    Helper text below the control. Replaced by the error when there is one.
+                </ApiParameter>
+                <ApiParameter Name="ErrorText" Type="string?" Default="null">
+                    Manual error text, which takes precedence over validation messages.
+                </ApiParameter>
+                <ApiParameter Name="Orientation" Type="FieldOrientation" Default="Vertical">
+                    Layout orientation of the field.
+                </ApiParameter>
+                <ApiParameter Name="Value" Type="DateOnly?" Default="null">
+                    The picked month, always as its first day. A value with another day is read as its month. Use @@bind-Value for two-way binding.
+                </ApiParameter>
+                <ApiParameter Name="ValueChanged" Type="EventCallback&lt;DateOnly?&gt;">
+                    Callback when the picked month changes.
+                </ApiParameter>
+                <ApiParameter Name="ValueExpression" Type="Expression&lt;Func&lt;DateOnly?&gt;&gt;?" Default="null">
+                    Identifies the bound value for EditForm validation. Provided by @@bind-Value.
+                </ApiParameter>
+                <ApiParameter Name="MinMonth" Type="DateOnly?" Default="null">
+                    The first month that can be picked. The day is ignored.
+                </ApiParameter>
+                <ApiParameter Name="MaxMonth" Type="DateOnly?" Default="null">
+                    The last month that can be picked. The day is ignored.
+                </ApiParameter>
+                <ApiParameter Name="DisabledMonths" Type="Func&lt;DateOnly, bool&gt;?" Default="null">
+                    Function to determine if a month is disabled. It is given the first day of the month.
+                </ApiParameter>
+                <ApiParameter Name="DisplayFormat" Type="string" Default="&quot;MMM yyyy&quot;">
+                    The format the month is shown in, in the current culture. The default follows the culture's own order ("Dec 2026", "2026年12月"); any other format is used as it is.
+                </ApiParameter>
+                <ApiParameter Name="Placeholder" Type="string?" Default="null">
+                    Placeholder text when no month is picked. Null uses the localized "Pick a month".
+                </ApiParameter>
+                <ApiParameter Name="Clearable" Type="bool" Default="true">
+                    Whether the value may be emptied. When false, Clear is hidden and emptied text goes back to the month.
+                </ApiParameter>
+                <ApiParameter Name="ShowThisMonth" Type="bool" Default="true">
+                    Whether to show the button that picks the current month.
+                </ApiParameter>
+                <ApiParameter Name="Today" Type="DateOnly?" Default="null">
+                    The current date, to respect a time zone or a test clock. Null uses the system date.
+                </ApiParameter>
+                <ApiParameter Name="Editable" Type="bool" Default="false">
+                    Lets the month be typed, with a calendar button alongside. Text that can't be read, or a month that can't be picked, goes back to the current value.
+                </ApiParameter>
+                <ApiParameter Name="InputFormats" Type="string[]?" Default="null">
+                    Formats accepted when typing. Falls back to DisplayFormat when null. yyyy-MM is always accepted.
+                </ApiParameter>
+                <ApiParameter Name="Disabled" Type="bool" Default="false">
+                    Whether the month picker is disabled.
+                </ApiParameter>
+                <ApiParameter Name="Required" Type="bool" Default="false">
+                    Whether the month picker is required (sets aria-required).
+                </ApiParameter>
+                <ApiParameter Name="InputClass" Type="string?" Default="null">
+                    Additional CSS classes for the month picker trigger.
+                </ApiParameter>
+                <ApiParameter Name="Class" Type="string?" Default="null">
+                    Additional CSS classes for the outer field.
+                </ApiParameter>
+                <ApiParameter Name="AriaLabel" Type="string?" Default="null">
+                    Accessible name, when there is no Label.
+                </ApiParameter>
+                <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?" Default="null">
+                    Additional HTML attributes, passed to the month picker trigger.
+                </ApiParameter>
+            </ApiReference>
+        </div>
+    </section>
+</div>
+
+@code {
+    private DateOnly? _period;
+    private DateOnly? _from = new(2026, 3, 1);
+    private DateOnly? _to;
+
+    private ReportModel _model = new();
+    private bool _submitted;
+
+    private void HandleSubmit() => _submitted = true;
+
+    private class ReportModel
+    {
+        [Required(ErrorMessage = "Pick the month to report on.")]
+        public DateOnly? Period { get; set; }
+    }
+}

@@ -172,6 +172,31 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
     public string? Format { get; set; }
 
     /// <summary>
+    /// Gets or sets the culture the value is shown, typed and pasted in.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// When set, the value is written with the culture's separators (with <see cref="Format"/>
+    /// too), edited with its decimal separator, and a pasted number is read in it: in
+    /// <c>nl-NL</c> or <c>de-DE</c>, "1.234,5" is 1234.5. Either "." or "," typed on its own
+    /// still gives the decimal separator, as a keypad's decimal key may send either.
+    /// </para>
+    /// <para>
+    /// When null (the default), the input works in invariant notation, as before 4.3: a full
+    /// stop for decimals, whatever the app's culture. Pass <see cref="CultureInfo.CurrentCulture"/>
+    /// to follow the app's culture. <c>aria-valuenow</c> and the other ARIA values stay invariant.
+    /// </para>
+    /// </remarks>
+    [Parameter]
+    public CultureInfo? Culture { get; set; }
+
+    /// <summary>The culture the value is written and read in: <see cref="Culture"/>, or invariant.</summary>
+    private CultureInfo EffectiveCulture => Culture ?? CultureInfo.InvariantCulture;
+
+    /// <summary>The value as edited: no grouping, the culture's decimal separator.</summary>
+    private string EditText(TValue value) => value.ToString(null, EffectiveCulture);
+
+    /// <summary>
     /// Gets or sets whether debounce is disabled. When false (default), <see cref="ValueChanged"/> is debounced during typing.
     /// </summary>
     [Parameter]
@@ -289,7 +314,9 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
         stepKeys = new[] { "ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End" },
         allowDecimal = IsFloatingPoint,
         allowNegative = AllowNegative,
-        decimalSeparator = CultureInfo.InvariantCulture.NumberFormat.NumberDecimalSeparator,
+        decimalSeparator = EffectiveCulture.NumberFormat.NumberDecimalSeparator,
+        // Only sent when a culture is set: a pasted number is then read in it (#666).
+        groupSeparator = Culture?.NumberFormat.NumberGroupSeparator,
         enableWheelStep = EnableWheelStep
     };
 
@@ -311,15 +338,15 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
 
             if (Format != null)
             {
-                return string.Format(CultureInfo.InvariantCulture, $"{{0:{Format}}}", Value);
+                return string.Format(EffectiveCulture, $"{{0:{Format}}}", Value);
             }
 
             if (DecimalPlaces.HasValue && IsFloatingPoint)
             {
-                return string.Format(CultureInfo.InvariantCulture, $"{{0:F{DecimalPlaces.Value}}}", Value);
+                return string.Format(EffectiveCulture, $"{{0:F{DecimalPlaces.Value}}}", Value);
             }
 
-            return Value.ToString(null, CultureInfo.InvariantCulture);
+            return EditText(Value);
         }
     }
 
@@ -434,7 +461,7 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
     {
         if (disposed) { return; }
 
-        editingValue = Value.ToString(null, CultureInfo.InvariantCulture);
+        editingValue = EditText(Value);
         isEditing = true;
         StateHasChanged();
     }
@@ -554,7 +581,7 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
         if (!clampedValue.Equals(Value))
         {
             Value = clampedValue;
-            editingValue = clampedValue.ToString(null, CultureInfo.InvariantCulture);
+            editingValue = EditText(clampedValue);
             await ValueChanged.InvokeAsync(clampedValue);
             NotifyFieldChanged();
         }
@@ -590,8 +617,14 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
             return true;
         }
 
-        // Remove any thousand separators and normalize decimal separator
-        input = input.Replace(",", "").Trim();
+        input = input.Trim();
+        var format = EffectiveCulture.NumberFormat;
+
+        // Remove any thousand separators. Without a culture a comma is one; with a culture, its
+        // own group separator is (the script has already read a pasted number in the culture).
+        input = Culture is null
+            ? input.Replace(",", "", StringComparison.Ordinal)
+            : RemoveGroupSeparators(input, format);
 
         // Handle negative sign
         if (!AllowNegative && input.StartsWith('-'))
@@ -599,7 +632,22 @@ public partial class BbNumericInput<TValue> : ComponentBase where TValue : struc
             return false;
         }
 
-        return TValue.TryParse(input, CultureInfo.InvariantCulture, out result);
+        return TValue.TryParse(input, EffectiveCulture, out result);
+    }
+
+    private static string RemoveGroupSeparators(string input, NumberFormatInfo format)
+    {
+        var group = format.NumberGroupSeparator;
+        if (string.IsNullOrEmpty(group) || group == format.NumberDecimalSeparator)
+        {
+            return input;
+        }
+
+        // A culture that groups with a space may write it as a no-break or narrow no-break
+        // space, and a user may type a plain one: drop them all.
+        return string.IsNullOrWhiteSpace(group)
+            ? string.Concat(input.Where(c => !char.IsWhiteSpace(c)))
+            : input.Replace(group, "", StringComparison.Ordinal);
     }
 
     /// <summary>

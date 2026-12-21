@@ -205,6 +205,11 @@ public partial class BbButton : ComponentBase
     private ElementReference _buttonRef;
 
     /// <summary>
+    /// The rendered button, for a component that builds its trigger from one.
+    /// </summary>
+    internal ElementReference Element => _buttonRef;
+
+    /// <summary>
     /// Gets whether the button is effectively disabled (explicitly disabled or loading).
     /// </summary>
     private bool IsDisabled => Disabled || Loading;

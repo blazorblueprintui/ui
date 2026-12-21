@@ -1,0 +1,289 @@
+@page "/components/month-picker"
+
+<PageTitle>Month Picker Component - Blazor Blueprint</PageTitle>
+
+<div class="space-y-8 max-w-4xl">
+    <div class="space-y-3">
+        <h1 class="text-4xl font-bold tracking-tight">Month Picker Component</h1>
+        <p class="text-xl text-muted-foreground">
+            Picks a month and year, with no day. The month version of the date picker.
+        </p>
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Basic Example</h2>
+            <p class="text-sm text-muted-foreground">
+                Pick a month, or choose the year to move further away. The value is the first of the month.
+            </p>
+        </div>
+        <BbMonthPicker AriaLabel="Pay period" @bind-Value="_basic" />
+        <p class="text-sm text-muted-foreground">
+            Selected: @(_basic?.ToString("yyyy-MM-dd") ?? "None")
+        </p>
+        <CodeBlock Source="Components/MonthPicker/basic.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">From and To</h2>
+            <p class="text-sm text-muted-foreground">
+                Two pickers make a range: the first one's value is the second one's <code class="text-xs bg-muted px-1 py-0.5 rounded">MinMonth</code>.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+            <BbMonthPicker AriaLabel="From" @bind-Value="_from" />
+            <BbMonthPicker AriaLabel="To" @bind-Value="_to" MinMonth="_from" />
+        </div>
+        <CodeBlock Source="Components/MonthPicker/range.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Minimum and Maximum</h2>
+            <p class="text-sm text-muted-foreground">
+                Months and years outside March 2026 to February 2027 are shown but can't be picked.
+            </p>
+        </div>
+        <BbMonthPicker AriaLabel="Financial year month" @bind-Value="_limited"
+                       MinMonth="new DateOnly(2026, 3, 1)"
+                       MaxMonth="new DateOnly(2027, 2, 1)" />
+        <CodeBlock Source="Components/MonthPicker/constraints.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Disabled Months</h2>
+            <p class="text-sm text-muted-foreground">
+                Use <code class="text-xs bg-muted px-1 py-0.5 rounded">DisabledMonths</code> for closed periods, and <code class="text-xs bg-muted px-1 py-0.5 rounded">Today</code> when the page knows better than the server what today is.
+            </p>
+        </div>
+        <BbMonthPicker AriaLabel="Open period" @bind-Value="_open"
+                       Today="_today"
+                       DisabledMonths="IsClosed" />
+        <CodeBlock Source="Components/MonthPicker/disabled-months.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Manual Entry</h2>
+            <p class="text-sm text-muted-foreground">
+                Set <code class="text-xs bg-muted px-1 py-0.5 rounded">Editable</code> to let people type the month. <code class="text-xs bg-muted px-1 py-0.5 rounded">yyyy-MM</code> is always accepted.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+            <BbMonthPicker AriaLabel="Month" @bind-Value="_typed" Editable />
+            <BbMonthPicker AriaLabel="Card expiry" @bind-Value="_expiry" Editable
+                           DisplayFormat="MM/yyyy"
+                           InputFormats="@(new[] { "MM/yyyy", "M/yy" })"
+                           Placeholder="mm/yyyy" />
+        </div>
+        <CodeBlock Source="Components/MonthPicker/manual-entry.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Display Format</h2>
+            <p class="text-sm text-muted-foreground">
+                Any .NET date format with a month and a year.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+            <BbMonthPicker AriaLabel="Full month name" @bind-Value="_formatted" DisplayFormat="MMMM yyyy" />
+            <BbMonthPicker AriaLabel="Numeric month" @bind-Value="_formatted" DisplayFormat="MM/yyyy" />
+        </div>
+        <CodeBlock Source="Components/MonthPicker/format.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Beside a Date Picker</h2>
+            <p class="text-sm text-muted-foreground">
+                The two share their trigger, so they line up at any size.
+            </p>
+        </div>
+        <div class="flex flex-wrap gap-4">
+            <BbDatePicker AriaLabel="Date" @bind-Value="_date" Class="w-[200px]" />
+            <BbMonthPicker AriaLabel="Month" @bind-Value="_formatted" Class="w-[200px]" />
+        </div>
+        <div class="flex flex-wrap gap-4">
+            <BbDatePicker AriaLabel="Small date" @bind-Value="_date" Class="h-8 w-[200px] text-xs" />
+            <BbMonthPicker AriaLabel="Small month" @bind-Value="_formatted" Class="h-8 w-[200px] text-xs" />
+        </div>
+        <CodeBlock Source="Components/MonthPicker/sizes.txt" />
+    </div>
+
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">In a Dialog</h2>
+            <p class="text-sm text-muted-foreground">
+                Escape closes the picker first, then the dialog.
+            </p>
+        </div>
+        <BbDialog>
+            <BbDialogTrigger AsChild><BbButton>Open dialog</BbButton></BbDialogTrigger>
+            <BbDialogContent>
+                <BbDialogHeader>
+                    <BbDialogTitle>Run payroll</BbDialogTitle>
+                    <BbDialogDescription>Pick the month to pay.</BbDialogDescription>
+                </BbDialogHeader>
+                <BbMonthPicker AriaLabel="Payroll month" @bind-Value="_dialog" Class="w-full" />
+                <BbDialogFooter>
+                    <BbDialogClose AsChild><BbButton>Done</BbButton></BbDialogClose>
+                </BbDialogFooter>
+            </BbDialogContent>
+        </BbDialog>
+        <CodeBlock Source="Components/MonthPicker/dialog.txt" />
+    </div>
+
+    <AccessibilityList>
+        <AriaAttributes>
+            <AccessibilityItem>
+                The trigger has <code class="text-xs bg-muted px-1 py-0.5 rounded">role="combobox"</code>, so a label names it and the month is read as its value
+            </AccessibilityItem>
+            <AccessibilityItem>
+                The months are a <code class="text-xs bg-muted px-1 py-0.5 rounded">role="grid"</code> with rows; each is announced in full ("December 2026") with its selected and disabled state
+            </AccessibilityItem>
+            <AccessibilityItem>
+                Year changes are announced through a polite live region
+            </AccessibilityItem>
+            <AccessibilityItem>
+                The current month has <code class="text-xs bg-muted px-1 py-0.5 rounded">aria-current="date"</code>
+            </AccessibilityItem>
+        </AriaAttributes>
+        <KeyboardNavigation>
+            <KeyboardShortcutItem Description="Open the picker, on the picked or current month">
+                <BbKbd>Enter</BbKbd> / <BbKbd>Space</BbKbd> / <BbKbd>ArrowDown</BbKbd>
+            </KeyboardShortcutItem>
+            <KeyboardShortcutItem Description="Move between months, carrying on into the next or previous year">
+                <BbKbd>ArrowLeft</BbKbd> / <BbKbd>ArrowRight</BbKbd> / <BbKbd>ArrowUp</BbKbd> / <BbKbd>ArrowDown</BbKbd>
+            </KeyboardShortcutItem>
+            <KeyboardShortcutItem Description="Go to the previous or next year">
+                <BbKbd>PageUp</BbKbd> / <BbKbd>PageDown</BbKbd>
+            </KeyboardShortcutItem>
+            <KeyboardShortcutItem Description="Go to January or December">
+                <BbKbd>Home</BbKbd> / <BbKbd>End</BbKbd>
+            </KeyboardShortcutItem>
+            <KeyboardShortcutItem Description="Pick the focused month">
+                <BbKbd>Enter</BbKbd> / <BbKbd>Space</BbKbd>
+            </KeyboardShortcutItem>
+            <KeyboardShortcutItem Description="Close without changing anything">
+                <BbKbd>Escape</BbKbd>
+            </KeyboardShortcutItem>
+        </KeyboardNavigation>
+    </AccessibilityList>
+
+    <!-- API Reference -->
+    <section class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">API Reference</h2>
+            <p class="text-muted-foreground">Component properties and parameters.</p>
+        </div>
+        <div class="space-y-4">
+            <ApiReference ComponentName="MonthPicker">
+                <ApiParameter Name="Value" Type="DateOnly?" Default="null">
+                    The picked month, always as its first day. A value with another day is read as its month. Use @@bind-Value for two-way binding.
+                </ApiParameter>
+                <ApiParameter Name="ValueChanged" Type="EventCallback&lt;DateOnly?&gt;">
+                    Callback when the picked month changes.
+                </ApiParameter>
+                <ApiParameter Name="ValueExpression" Type="Expression&lt;Func&lt;DateOnly?&gt;&gt;?" Default="null">
+                    Identifies the bound value for EditForm validation. Provided by @@bind-Value.
+                </ApiParameter>
+                <ApiParameter Name="MinMonth" Type="DateOnly?" Default="null">
+                    The first month that can be picked. The day is ignored.
+                </ApiParameter>
+                <ApiParameter Name="MaxMonth" Type="DateOnly?" Default="null">
+                    The last month that can be picked. The day is ignored.
+                </ApiParameter>
+                <ApiParameter Name="DisabledMonths" Type="Func&lt;DateOnly, bool&gt;?" Default="null">
+                    Function to determine if a month is disabled. It is given the first day of the month.
+                </ApiParameter>
+                <ApiParameter Name="DisplayFormat" Type="string" Default="&quot;MMM yyyy&quot;">
+                    The format the month is shown in, in the current culture. The default follows the culture's own order ("Dec 2026", "2026年12月"); any other format is used as it is.
+                </ApiParameter>
+                <ApiParameter Name="Placeholder" Type="string?" Default="null">
+                    Placeholder text when no month is picked. Null uses the localized "Pick a month".
+                </ApiParameter>
+                <ApiParameter Name="Clearable" Type="bool" Default="true">
+                    Whether the value may be emptied. When false, Clear is hidden and emptied text goes back to the month.
+                </ApiParameter>
+                <ApiParameter Name="ShowThisMonth" Type="bool" Default="true">
+                    Whether to show the button that picks the current month.
+                </ApiParameter>
+                <ApiParameter Name="Today" Type="DateOnly?" Default="null">
+                    The current date, to respect a time zone or a test clock. Null uses the system date.
+                </ApiParameter>
+                <ApiParameter Name="Editable" Type="bool" Default="false">
+                    Lets the month be typed, with a calendar button alongside. Text that can't be read, or a month that can't be picked, goes back to the current value.
+                </ApiParameter>
+                <ApiParameter Name="InputFormats" Type="string[]?" Default="null">
+                    Formats accepted when typing. Falls back to DisplayFormat when null. yyyy-MM is always accepted.
+                </ApiParameter>
+                <ApiParameter Name="Disabled" Type="bool" Default="false">
+                    Whether the month picker is disabled.
+                </ApiParameter>
+                <ApiParameter Name="Required" Type="bool" Default="false">
+                    Whether the month picker is required (sets aria-required).
+                </ApiParameter>
+                <ApiParameter Name="IsInvalid" Type="bool" Default="false">
+                    Marks the control invalid, in addition to EditForm validation.
+                </ApiParameter>
+                <ApiParameter Name="AriaLabel" Type="string?" Default="null">
+                    The accessible name. Leave it null when a label points at Id.
+                </ApiParameter>
+                <ApiParameter Name="AriaDescribedBy" Type="string?" Default="null">
+                    The id of the element describing the control.
+                </ApiParameter>
+                <ApiParameter Name="Id" Type="string?" Default="null">
+                    The id of the trigger button, or of the text input in Editable mode, so a &lt;label for&gt; can point at it.
+                </ApiParameter>
+                <ApiParameter Name="Class" Type="string?" Default="null">
+                    Additional CSS classes for the trigger.
+                </ApiParameter>
+                <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?" Default="null">
+                    Additional HTML attributes for the trigger, such as <code>data-testid</code>: the button, or the element around the text input in Editable mode.
+                </ApiParameter>
+            </ApiReference>
+        </div>
+    </section>
+
+    <LocalizationSection
+        Description="The month picker's words are configurable."
+        Labels="@(new LocalizationSection.LabelInfo[]
+        {
+            new("Placeholder", "Pick a month", "Placeholder text, and the name of the popover when there is no AriaLabel"),
+            new("ThisMonth", "This month", "Button that picks the current month"),
+            new("Clear", "Clear", "Button that empties the value"),
+            new("PreviousYear", "Go to previous year", "Aria-label of the previous arrow"),
+            new("NextYear", "Go to next year", "Aria-label of the next arrow"),
+            new("PreviousYears", "Go to previous years", "Aria-label of the previous arrow while choosing a year"),
+            new("NextYears", "Go to next years", "Aria-label of the next arrow while choosing a year"),
+            new("ChooseYear", "{0}, choose a year", "Aria-label of the year button. {0} is the year"),
+            new("ChooseMonth", "{0}, choose a month", "Aria-label of the same button while choosing a year. {0} is the range of years"),
+        })"
+        CultureAware="true"
+        CultureDescription="Month names, their order and the year follow CultureInfo.CurrentCulture, including Buddhist years in Thai. In cultures whose calendar divides the year differently (Hijri, Persian), the months are the Gregorian ones."
+        CodeExample="@(@"builder.Services.AddBlazorBlueprintComponents(localizer =>
+{
+    localizer.Set(""MonthPicker.Placeholder"", ""Monat auswählen"");
+    localizer.Set(""MonthPicker.ThisMonth"", ""Dieser Monat"");
+});")" />
+</div>
+
+@code {
+    private static readonly DateOnly _today = new(2026, 12, 17);
+
+    private DateOnly? _basic;
+    private DateOnly? _from = new(2026, 3, 1);
+    private DateOnly? _to;
+    private DateOnly? _limited = new(2026, 6, 1);
+    private DateOnly? _open;
+    private DateOnly? _typed;
+    private DateOnly? _expiry;
+    private DateOnly? _formatted = new(2026, 12, 1);
+    private DateTime? _date = new(2026, 12, 17);
+    private DateOnly? _dialog;
+
+    private static bool IsClosed(DateOnly month) => month < new DateOnly(2026, 10, 1);
+}

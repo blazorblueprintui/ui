@@ -3,6 +3,7 @@
 
 import { resolveThemeColors, watchThemeChanges } from './chart-theme.js';
 import { ensureWorldMap, prepareWorldMap, resizeWorldMap } from './world-map.js';
+import { applyNumberFormats } from './chart-number-format.js';
 
 /** @type {Map<string, ChartState>} */
 const instances = new Map();
@@ -104,6 +105,7 @@ export async function initialize(chartId, option, dotNetRef) {
   // Resolve CSS variables and set options
   const resolvedOption = resolveThemeColors(prepareWorldMap(option, element), element);
   applyRadarTooltipFormatter(resolvedOption);
+  applyNumberFormats(resolvedOption);
   chart.setOption(resolvedOption);
 
   // ResizeObserver for responsive charts
@@ -122,6 +124,7 @@ export async function initialize(chartId, option, dotNetRef) {
     if (state && state.lastOption && !state.chart.isDisposed()) {
       const reresolved = resolveThemeColors(prepareWorldMap(state.lastOption, state.element), state.element);
       applyRadarTooltipFormatter(reresolved);
+      applyNumberFormats(reresolved);
       state.chart.setOption(reresolved, { notMerge: true });
     }
   });
@@ -171,6 +174,7 @@ export async function update(chartId, option, notMerge) {
   if (state.chart.isDisposed() || state.lastOption !== option) return;
   const resolved = resolveThemeColors(prepareWorldMap(option, state.element), state.element);
   applyRadarTooltipFormatter(resolved);
+  applyNumberFormats(resolved);
   state.chart.setOption(resolved, { notMerge: notMerge !== false });
 }
 

@@ -30,6 +30,8 @@ public class BbChart : BbChartBase
 
     internal override string SeriesType => "composite";
 
+    internal override ChartSkeletonShape SkeletonShape => ChartSkeletonShape.Columns;
+
     internal override void ApplyChartDefaults(EChartsOption option)
     {
         option.Grid ??= new EChartsGridOption

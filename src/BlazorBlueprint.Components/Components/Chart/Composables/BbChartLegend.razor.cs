@@ -1,3 +1,4 @@
+using BlazorBlueprint.Primitives;
 using Microsoft.AspNetCore.Components;
 
 namespace BlazorBlueprint.Components;
@@ -27,6 +28,29 @@ public partial class BbChartLegend : ComponentBase, IChartComponent, IDisposable
 {
     [CascadingParameter]
     private BbChartBase? ParentChart { get; set; }
+
+    [CascadingParameter]
+    private DirectionContext? Direction { get; set; }
+
+    /// <summary>
+    /// Gets or sets where a legend at the top or bottom sits along that edge.
+    /// </summary>
+    /// <remarks>
+    /// Start and End follow the text direction. Ignored for a legend on the left or right.
+    /// </remarks>
+    [Parameter]
+    public LegendAlign Align { get; set; } = LegendAlign.Center;
+
+    /// <summary>
+    /// Gets or sets the room, in pixels, kept free beside the plot for a legend on the left or
+    /// right.
+    /// </summary>
+    /// <remarks>
+    /// When null, the chart estimates it from the longest series name. The room is only kept when
+    /// no <see cref="BbGrid"/> sets that side of the plot.
+    /// </remarks>
+    [Parameter]
+    public int? Width { get; set; }
 
     /// <summary>
     /// Gets or sets the legend position relative to the chart.
@@ -83,13 +107,13 @@ public partial class BbChartLegend : ComponentBase, IChartComponent, IDisposable
         {
             case LegendPosition.Top:
                 legend.Orient = "horizontal";
-                legend.Left = "center";
+                PlaceAlongEdge(legend);
                 legend.Top = "0";
                 break;
 
             case LegendPosition.Bottom:
                 legend.Orient = "horizontal";
-                legend.Left = "center";
+                PlaceAlongEdge(legend);
                 legend.Bottom = "0";
                 break;
 
@@ -97,16 +121,38 @@ public partial class BbChartLegend : ComponentBase, IChartComponent, IDisposable
                 legend.Orient = "vertical";
                 legend.Left = "0";
                 legend.Top = "center";
+                legend.ReservedWidth = Width;
                 break;
 
             case LegendPosition.Right:
                 legend.Orient = "vertical";
                 legend.Right = "0";
                 legend.Top = "center";
+                legend.ReservedWidth = Width;
                 break;
         }
 
         option.Legend = legend;
+    }
+
+    private void PlaceAlongEdge(EChartsLegendOption legend)
+    {
+        // Start is the left edge, unless the text runs right to left.
+        var rtl = DirectionContext.Resolve(Direction);
+        switch (Align)
+        {
+            case LegendAlign.Start when rtl:
+            case LegendAlign.End when !rtl:
+                legend.Right = "0";
+                break;
+            case LegendAlign.Start:
+            case LegendAlign.End:
+                legend.Left = "0";
+                break;
+            default:
+                legend.Left = "center";
+                break;
+        }
     }
 
     public void Dispose()
