@@ -1,5 +1,6 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { compare, loadBaseline, saveBaseline } from "./a11y-baseline.mjs";
 
 const order = ["critical", "serious", "moderate", "minor"];
 const rank = (severity) => (order.includes(severity) ? order.indexOf(severity) : order.length);
@@ -38,7 +39,7 @@ function merged(results) {
 export default class A11yReporter {
     constructor(options = {}) {
         this.outputDir = options.outputDir ?? "test-results/a11y";
-        this.results = [];
+        this.byTest = new Map();
     }
 
     onBegin(config) {
@@ -48,12 +49,14 @@ export default class A11yReporter {
     onTestEnd(test, result) {
         for (const attachment of result.attachments) {
             if (attachment.name === "a11y" && attachment.body) {
-                this.results.push(JSON.parse(attachment.body.toString()));
+                // By test, so a retry replaces the attempt before it.
+                this.byTest.set(test.id, JSON.parse(attachment.body.toString()));
             }
         }
     }
 
     onEnd() {
+        this.results = [...this.byTest.values()];
         if (this.results.length === 0) {
             return;
         }
@@ -68,6 +71,33 @@ export default class A11yReporter {
         console.log(
             `\nAccessibility: ${axe} axe and ${findings.length - axe} keyboard finding(s). Report: ${join(this.outputDir, "report.md")}`,
         );
+        this.againstBaseline();
+    }
+
+    // Fixed findings do not fail the run, since a page can also have fewer elements by chance, but
+    // they are listed so the baseline gets smaller.
+    againstBaseline() {
+        if (process.env.BB_A11Y_MODE === "update") {
+            saveBaseline(this.results);
+            console.log("Accessibility baseline updated: a11y-baseline.json");
+            return;
+        }
+        if (process.env.BB_A11Y_MODE !== "baseline") {
+            return;
+        }
+        const baseline = loadBaseline();
+        const compared = this.results.map((r) => compare(r, baseline));
+        const added = compared.flatMap((c) => c.added);
+        const fixed = compared.flatMap((c) => c.fixed);
+        const list = (title, lines) => (lines.length ? `### ${title}\n\n${lines.map((l) => `- ${l}`).join("\n")}\n\n` : "");
+        const summary =
+            `## Accessibility: ${added.length} new, ${fixed.length} fixed\n\n` +
+            list("New: fix these", added) +
+            list("Fixed: remove them with `BB_A11Y_MODE=update npm run test:a11y`", fixed);
+        console.log(`\n${summary}`);
+        if (process.env.GITHUB_STEP_SUMMARY) {
+            appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+        }
     }
 
     markdown(findings) {

@@ -431,7 +431,7 @@ const scenarios = {
             return;
         }
         const searching = await check("Focus moves to the search box when the list opens", "serious", `${at}, press Enter.`, () =>
-            until(page, () => inPage(content, (el) => el.contains(document.activeElement) && document.activeElement.tagName === "INPUT"), "The search box is not focused, so typing and arrow keys do nothing"),
+            until(page, () => inPage(content, (el) => document.activeElement.tagName === "INPUT" && el.closest("[data-portal-id]").contains(document.activeElement)), "The search box is not focused, so typing and arrow keys do nothing"),
         );
         if (searching) {
             const all = await options.count();

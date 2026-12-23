@@ -26,3 +26,49 @@ jobs:
         working-directory: tools
       - name: Run .NET tests
         run: dotnet test tests/BlazorBlueprint.Tests/BlazorBlueprint.Tests.csproj --verbosity normal
+
+  # Fails on an accessibility finding that is not in tests/browser/a11y-baseline.json.
+  accessibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.400
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: tests/browser/package-lock.json
+      - name: Install Tailwind CLI
+        run: ./install.sh
+        working-directory: tools
+      - name: Install browser test packages
+        run: |
+          npm ci
+          npx playwright install --with-deps --only-shell chromium
+        working-directory: tests/browser
+      - name: Build the Server demo
+        run: dotnet build demos/BlazorBlueprint.Demo.Server -c Release
+      - name: Start the Server demo
+        run: |
+          nohup dotnet run --no-build -c Release --launch-profile http --project demos/BlazorBlueprint.Demo.Server > demo-server.log 2>&1 &
+          curl --silent --fail --output /dev/null --retry 60 --retry-delay 1 --retry-all-errors http://localhost:7172/
+      - name: Run the accessibility audit
+        run: npm run test:a11y
+        working-directory: tests/browser
+        env:
+          BB_A11Y_MODE: baseline
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: accessibility-report
+          path: |
+            tests/browser/test-results/a11y
+            demo-server.log
+          if-no-files-found: ignore
