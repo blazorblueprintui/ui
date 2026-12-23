@@ -51,12 +51,12 @@
                 <div class="p-4 border rounded-lg space-y-2">
                     <h3 class="font-semibold">Culture-Aware Formatting (automatic)</h3>
                     <p class="text-sm text-muted-foreground">
-                        Calendar month/day names, date formats, numeric decimal/thousand separators,
-                        and week start day all follow
+                        Calendar month/day names, date formats and week start day follow
                         <code class="text-xs bg-muted px-1 py-0.5 rounded">CultureInfo.CurrentCulture</code>.
+                        Numeric input formatting follows a culture only when <code class="text-xs bg-muted px-1 py-0.5 rounded">Culture</code> is set.
                     </p>
                     <div class="text-sm text-muted-foreground">
-                        <span class="font-medium">Examples:</span> "March" vs "Mars", "1,234.56" vs "1.234,56"
+                        <span class="font-medium">Examples:</span> "March" vs "Mars"
                     </div>
                 </div>
             </div>
@@ -154,8 +154,8 @@ builder.Services.AddScoped&lt;IBbLocalizer, AppBbLocalizer&gt;();</code></pre>
         <section class="space-y-4">
             <h2 class="text-2xl font-semibold">Culture-Aware Formatting</h2>
             <p class="text-muted-foreground leading-relaxed">
-                Several components automatically adapt to <code class="text-xs bg-muted px-1 py-0.5 rounded">CultureInfo.CurrentCulture</code>
-                without any configuration:
+                Date and calendar components adapt to <code class="text-xs bg-muted px-1 py-0.5 rounded">CultureInfo.CurrentCulture</code>
+                without any configuration. Numeric input formatting is opt-in:
             </p>
 
             <div class="overflow-x-auto">
@@ -190,8 +190,8 @@ builder.Services.AddScoped&lt;IBbLocalizer, AppBbLocalizer&gt;();</code></pre>
                         </tr>
                         <tr class="border-b">
                             <td class="py-2 px-3">BbNumericInput</td>
-                            <td class="py-2 px-3">Decimal separator, thousand separator</td>
-                            <td class="py-2 px-3"><code class="text-xs bg-muted px-1 py-0.5 rounded">InputConverter.Culture</code></td>
+                            <td class="py-2 px-3">Decimal separator and grouping, only when <code class="text-xs bg-muted px-1 py-0.5 rounded">Culture</code> is set. Without it the input uses invariant notation.</td>
+                            <td class="py-2 px-3"><code class="text-xs bg-muted px-1 py-0.5 rounded">Culture</code></td>
                         </tr>
                     </tbody>
                 </table>
@@ -199,9 +199,9 @@ builder.Services.AddScoped&lt;IBbLocalizer, AppBbLocalizer&gt;();</code></pre>
 
             <div class="p-4 border-l-4 border-primary bg-primary/5 rounded-r-lg">
                 <p class="text-sm text-muted-foreground">
-                    <strong>Tip:</strong> To revert to invariant formatting globally (e.g., for internal tools),
-                    set <code class="text-xs bg-muted px-1 py-0.5 rounded">InputConverter.GlobalCulture = CultureInfo.InvariantCulture</code>
-                    at startup.
+                    <strong>Tip:</strong> <code class="text-xs bg-muted px-1 py-0.5 rounded">BbNumericInput.Culture</code> is opt-in since 4.3.
+                    Pass <code class="text-xs bg-muted px-1 py-0.5 rounded">Culture="CultureInfo.CurrentCulture"</code> to follow the app's culture.
+                    <code class="text-xs bg-muted px-1 py-0.5 rounded">BbCurrencyInput.Culture</code> is also opt-in. Without it, an amount is written as in the currency's home culture.
                 </p>
             </div>
         </section>
