@@ -16,7 +16,10 @@ Beautiful UI components for Blazor, built with accessibility in mind. Inspired b
 <p align="center">
   <a href="https://blazorblueprintui.com"><strong>Documentation</strong></a> ·
   <a href="https://blazorblueprintui.com/components"><strong>Components</strong></a> ·
-  <a href="https://blazorblueprintui.com/primitives"><strong>Primitives</strong></a>
+  <a href="https://blazorblueprintui.com/primitives"><strong>Primitives</strong></a> ·
+  <a href="https://blazorblueprintui.com/charts"><strong>Charts</strong></a> ·
+  <a href="https://blazorblueprintui.com/blueprints"><strong>Blueprints</strong></a> ·
+  <a href="https://blazorblueprintui.com/compare"><strong>Compare</strong></a>
 </p>
 
 <p align="center">
@@ -26,7 +29,7 @@ Beautiful UI components for Blazor, built with accessibility in mind. Inspired b
 ## Table of Contents
 
 - [Why Blazor Blueprint?](#why-blazor-blueprint)
-- [What's New in v4](#whats-new-in-v4)
+- [What's New](#whats-new)
 - [AI Integration](#ai-integration)
 - [Getting Started](#getting-started)
 - [Components](#components)
@@ -51,7 +54,37 @@ Blazor developers lack a modern, design-system-first UI library equivalent to wh
 - **Dark Mode Built-in** — Light and dark themes with CSS variables, ready out of the box.
 - **Two-Layer Architecture** — Use pre-styled components for speed, or headless primitives for full control.
 
-## What's New in v4
+Weighing it up against another library? The docs site has honest, component-by-component comparisons with [MudBlazor](https://blazorblueprintui.com/compare/mudblazor), [Radzen](https://blazorblueprintui.com/compare/radzen) and [Telerik UI for Blazor](https://blazorblueprintui.com/compare/telerik), each saying plainly where the other library wins.
+
+## What's New
+
+See the [changelog](CHANGELOG.md) for every release, including the fixes left out here.
+
+### v4.3
+
+Released 2026-12-17. See the [v4.3.0 changelog](CHANGELOG.md#2026-12-17-v430), which opens with upgrade notes.
+
+- **Data Matrix** — `BbDataMatrix` draws a Data Matrix (ECC 200) code as SVG, on a dependency-free encoder in Primitives (`DataMatrixEncoder`). All six encodation modes with `Auto` picking the cheapest mix, all 24 square, 6 rectangular and 18 DMRE sizes, UTF-8 behind ECI 26, and GS1 DataMatrix with check-digit and date validation. A value that cannot be encoded renders a localized alert instead of throwing.
+- **Month Picker** — `BbMonthPicker` and `BbFormFieldMonthPicker` pick a month and year with no day, on the same trigger as `BbDatePicker`. `MinMonth`, `MaxMonth` and `DisabledMonths` hold through every way in, including typing, and month names, order and era come from the current culture.
+- **Charts** — `IsLoading` covers a chart with a skeleton of its own shape; `BbReferenceLine` draws a target or marker line; legends align to the start, centre or end and reserve room at the side; bars gain fill, border and hover options; and series can be hidden from code as the legend does.
+- **Numbers in the app's culture** — Charts format axis, tooltip and label values with a new `Culture`, which defaults to `CultureInfo.CurrentCulture`, and take .NET-style `N`, `P` and `C` formats. `BbNumericInput` and `BbCurrencyInput` gain an opt-in `Culture` too; without one they behave as before.
+
+### v4.2
+
+Released 2026-11-07, with the 4.2.1 patch on 2026-12-17. See the [v4.2.0](CHANGELOG.md#2026-11-07-v420) and [v4.2.1](CHANGELOG.md#2026-12-17-v421) changelogs, both of which open with upgrade notes.
+
+- **PDF viewer** — `BbPdfViewer`, in the new opt-in `BlazorBlueprint.PdfViewer` package, built on PDF.js: paging, zoom, fit-to-width and download, from a URL or from bytes and streams.
+- **Dialog and Sheet** — Nine dialog positions with enter and exit animations, and a non-modal sheet that leaves the page usable behind it.
+- **DataGrid** — A stacked mobile layout that turns rows into cards, `@bind-SelectedItems` that works in both directions, and a page change or sort that renders each row once.
+- **Toast** — `ToastService.Show<TComponent>()` puts a component in a toast, with icon, content and action slots.
+- **Localization** — Text parameters that defaulted to English now fall back to `IBbLocalizer`, and about 90 new keys cover text that was hard-coded.
+- **ASP.NET Core floor** — The libraries reference `Microsoft.AspNetCore.Components.Web` 10.0.16, the first version without CVE-2026-136568.
+
+### v4.1
+
+Eight components, none of which takes a runtime dependency of its own: `BbQrCode`, `BbBarcode`, `BbListBox`, `BbPickList`, `BbSignature`, `BbPivotDataGrid`, `BbGantt` and `BbMapChart`. Each is described, with a link to its docs page, under [New in v4.1](#new-in-v41).
+
+### v4.0
 
 See the [changelog](CHANGELOG.md#2026-09-19) for the full list and the [migration guide](V4-MIGRATION-GUIDE.md) for breaking changes.
 
@@ -71,7 +104,7 @@ See the [changelog](CHANGELOG.md#2026-09-19) for the full list and the [migratio
 - **Localizable throughout** — Every piece of component chrome reads from `IBbLocalizer`; the built-in English defaults cover every string, and `DefaultBbLocalizer.EnglishDefaults` lists them all.
 - **Browser regression coverage** — A Playwright suite runs against Server, WebAssembly and Interactive Auto in Chromium and WebKit, covering keyboard navigation, mobile overlays, scoped themes, scheduler editing and Auto's hand-off to WebAssembly.
 
-Try these features in the [source demos](#demo-applications).
+Try these features on the [docs site](https://blazorblueprintui.com/components) or in the [source demos](#demo-applications).
 
 ## AI Integration
 
@@ -89,7 +122,7 @@ claude mcp add blazorblueprint --transport stdio -- npx -y @blazorblueprint/mcp
 npx -y @blazorblueprint/mcp
 ```
 
-Learn more at [blazorblueprintui.com](https://blazorblueprintui.com).
+Learn more in the [MCP Server docs](https://blazorblueprintui.com/docs/mcp) and at [llms.txt](https://blazorblueprintui.com/llms.txt).
 
 ## Getting Started
 
@@ -223,48 +256,59 @@ If you also run your own Tailwind build, load its output before or after `blazor
 
 ## Components
 
-Blazor Blueprint includes the styled component families below, with composable subcomponents and headless primitives. See the [changelog](CHANGELOG.md) for the additions and changes in each release.
+Blazor Blueprint includes the styled component families below, with composable subcomponents and headless primitives. Every component has a docs page with live examples and an API reference at [blazorblueprintui.com/components](https://blazorblueprintui.com/components). See the [changelog](CHANGELOG.md) for the additions and changes in each release.
+
+### New in v4.3
+
+Two components, neither of which takes a runtime dependency of its own.
+
+| Component | What it is | Docs |
+|-----------|------------|------|
+| `BbDataMatrix` | A Data Matrix (ECC 200) code drawn as SVG, on a dependency-free encoder in Primitives: all six encodation modes, all 24 square, 6 rectangular and 18 DMRE sizes, UTF-8 behind ECI 26, and GS1 DataMatrix from printed `(AI)` notation or an element string, checked for fixed lengths, real dates and check digits. No JavaScript and no image request. | [Data Matrix](https://blazorblueprintui.com/docs/components/data-matrix) |
+| `BbMonthPicker` | A month and year picker with no day, matching `BbDatePicker`'s trigger. `Value` is `DateOnly?` (the first of the month); `MinMonth`, `MaxMonth` and `DisabledMonths` limit it through every way in, including typing with `Editable`. A year view, This month and Clear, full keyboard support, and month names, order and era from the current culture. `BbFormFieldMonthPicker` wraps it as a form field. | [Month Picker](https://blazorblueprintui.com/docs/components/month-picker), [Form Field Month Picker](https://blazorblueprintui.com/docs/components/form-field-month-picker) |
+
+The Data Matrix symbol, like the QR and barcode symbols below, stays dark on a light field in both themes.
 
 ### New in v4.1
 
 Eight components, none of which takes a runtime dependency of its own.
 
-| Component | What it is | Demo |
+| Component | What it is | Docs |
 |-----------|------------|------|
-| `BbQrCode` | A scannable code drawn as SVG, on a from-scratch ISO/IEC 18004 encoder: all 40 versions, four error-correction levels, numeric, alphanumeric and UTF-8 byte modes, module shapes and a centre logo. No JavaScript and no image request. | `/components/qr-code` |
-| `BbBarcode` | Fourteen linear symbologies drawn as SVG, on encoders written in C#: Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF, Codabar, ISBN, ISSN, MSI, Telepen, Pharmacode, POSTNET and the Royal Mail 4-state code. Every symbol was checked bar for bar against zint and decoded back with zxing-cpp. | `/components/barcode` |
-| `BbListBox` | An always-visible list of options: no trigger and no popover, with the full listbox keyboard pattern, search and range selection. | `/components/list-box` |
-| `BbPickList` | Two lists and the buttons that move options between them, with reordering, search and keyboard support. Each pane is a `BbListBox`. | `/components/pick-list` |
-| `BbSignature` | A signing field on the `BbSignaturePad` primitive: sign by drawing or by typing a name, with SVG, PNG and raw stroke output. | `/components/signature` |
-| `BbPivotDataGrid` | A cross-tabulation whose columns come from the data: nested fields on both axes, subtotals and grand totals worked out from the items rather than the cells, custom aggregates, drill-down, a field picker and group-aware paging. | `/components/pivot-data-grid` |
-| `BbGantt` | A plan against a timeline, with the task list and the bars in one table so a row cannot drift. Six zoom levels, summary roll-up, milestones, all four dependency types with routed arrows, drag to move, resize, set progress and draw a dependency, drag a row to reorder or re-parent, a hover card and a legend, non-working days, a today marker and right-to-left support. | `/components/gantt` |
-| `BbMapChart` | A world choropleth for country-level data such as visitors or sales. Bind ISO country codes or English names to values, colour them on an automatic or custom scale with `BbVisualMap`, and turn on pan and zoom with `Roam`. A click reports the index in the collection you bound. The Natural Earth boundaries load only when a page draws a map. | `/charts/map` |
+| `BbQrCode` | A scannable code drawn as SVG, on a from-scratch ISO/IEC 18004 encoder: all 40 versions, four error-correction levels, numeric, alphanumeric and UTF-8 byte modes, module shapes and a centre logo. No JavaScript and no image request. | [QR Code](https://blazorblueprintui.com/docs/components/qr-code) |
+| `BbBarcode` | Fourteen linear symbologies drawn as SVG, on encoders written in C#: Code 128, Code 39, EAN-13, EAN-8, UPC-A, ITF, Codabar, ISBN, ISSN, MSI, Telepen, Pharmacode, POSTNET and the Royal Mail 4-state code. Every symbol was checked bar for bar against zint and decoded back with zxing-cpp. | [Barcode](https://blazorblueprintui.com/docs/components/barcode) |
+| `BbListBox` | An always-visible list of options: no trigger and no popover, with the full listbox keyboard pattern, search and range selection. | [List Box](https://blazorblueprintui.com/docs/components/list-box) |
+| `BbPickList` | Two lists and the buttons that move options between them, with reordering, search and keyboard support. Each pane is a `BbListBox`. | [Pick List](https://blazorblueprintui.com/docs/components/pick-list) |
+| `BbSignature` | A signing field on the `BbSignaturePad` primitive: sign by drawing or by typing a name, with SVG, PNG and raw stroke output. | [Signature](https://blazorblueprintui.com/docs/components/signature) |
+| `BbPivotDataGrid` | A cross-tabulation whose columns come from the data: nested fields on both axes, subtotals and grand totals worked out from the items rather than the cells, custom aggregates, drill-down, a field picker and group-aware paging. | [Pivot Data Grid](https://blazorblueprintui.com/docs/components/pivot-data-grid) |
+| `BbGantt` | A plan against a timeline, with the task list and the bars in one table so a row cannot drift. Six zoom levels, summary roll-up, milestones, all four dependency types with routed arrows, drag to move, resize, set progress and draw a dependency, drag a row to reorder or re-parent, a hover card and a legend, non-working days, a today marker and right-to-left support. | [Gantt](https://blazorblueprintui.com/docs/components/gantt) |
+| `BbMapChart` | A world choropleth for country-level data such as visitors or sales. Bind ISO country codes or English names to values, colour them on an automatic or custom scale with `BbVisualMap`, and turn on pan and zoom with `Roam`. A click reports the index in the collection you bound. The Natural Earth boundaries load only when a page draws a map. | [Map Chart](https://blazorblueprintui.com/docs/components/map-chart) |
 
 The QR and barcode symbols stay dark on a light field in both themes. A reader expects that, and enough of them refuse an inverted symbol that tracking a dark theme would trade a working code for a tidier page.
 
 ### New in v4
 
-v4 adds **52 styled Razor components**: 26 primary controls and 26 composition helpers. The primary controls have **26 focused demo pages**, each with live examples, snippets, accessibility guidance and API references. Composition helpers are documented within their owning component's page. The component homepage, sidebar and command search share the same demo-page catalog; related pages are grouped consistently, and every menu link opens a distinct demo. The combined shopping example is a **[Mobile Shop recipe](demos/BlazorBlueprint.Demo.Shared/Pages/Recipes/MobileShopRecipe.razor)** at `/recipes/mobile-shop`.
+v4 adds **52 styled Razor components**: 26 primary controls and 26 composition helpers. The primary controls have **26 focused demo pages**, each with live examples, snippets, accessibility guidance and API references. Composition helpers are documented within their owning component's page. The component homepage, sidebar and command search share the same demo-page catalog; related pages are grouped consistently, and every menu link opens a distinct demo. The combined shopping example is the **[Mobile Storefront blueprint](https://blazorblueprintui.com/blueprints/apps/app-storefront)**; in the source demos it is the [Mobile Shop recipe](demos/BlazorBlueprint.Demo.Shared/Pages/Recipes/MobileShopRecipe.razor) at `/recipes/mobile-shop`.
 
 Sidebar and homepage `v4` badges identify new components only; existing components keep their original status. API-reference badges identify individual properties, methods, enum values and supporting components added in v4. Both are measured against v3.17.
 
 All names below include the `Bb` prefix in code. Generic type parameters are omitted from the inventory.
 
-| Family | New components | Demo |
+| Family | New components | Docs |
 |--------|----------------|------|
-| Segmented inputs (2) | `BbDateInput`, `BbTimeInput` | `/components/date-input`, `/components/time-input` |
-| Form fields (5) | `BbFormFieldDateInput`, `BbFormFieldTimeInput`, `BbFormFieldTreeSelect`, `BbFormFieldCascader`, `BbFormFieldQuantityStepper` | `/components/form-field-date-input`, `/components/form-field-time-input`, `/components/form-field-tree-select`, `/components/form-field-cascader`, `/components/form-field-quantity-stepper` |
-| Mobile (6) | `BbAppBar`, `BbBottomNav`, `BbBottomNavItem`, `BbNotificationBadge`, `BbQuantityStepper`, `BbSectionHeader` | `/components/app-bar`, `/components/bottom-nav`, `/components/notification-badge`, `/components/quantity-stepper`, `/components/section-header` |
-| Motion (6) | `BbMotion`, `BbHeightAnimation`, `BbSelectionIndicator`, `BbPageTransition`, `BbScreenTransition`, `BbRenderStateProvider` | `/components/motion`, `/components/height-animation`, `/components/selection-indicator`, `/components/page-transition`, `/components/screen-transition`, `/components/render-state-provider` |
-| Dropdown menu (5) | `BbDropdownMenuRadioGroup`, `BbDropdownMenuRadioItem`, `BbDropdownMenuSub`, `BbDropdownMenuSubTrigger`, `BbDropdownMenuSubContent` | `/components/dropdown-menu` |
-| Context menu (6) | `BbContextMenuCheckboxItem`, `BbContextMenuRadioGroup`, `BbContextMenuRadioItem`, `BbContextMenuSub`, `BbContextMenuSubTrigger`, `BbContextMenuSubContent` | `/components/context-menu` |
-| Menubar (5) | `BbMenubarRadioGroup`, `BbMenubarRadioItem`, `BbMenubarSub`, `BbMenubarSubTrigger`, `BbMenubarSubContent` | `/components/menubar` |
-| Sidebar (4) | `BbSidebarPillNav`, `BbSidebarPillNavItem`, `BbSidebarPillInset`, `BbSidebarSelectionIndicator` | `/components/sidebar` |
-| Chips (2) | `BbChip`, `BbChipSet` | `/components/chip` |
-| Stepper (2) | `BbStepper`, `BbStep` | `/components/stepper` |
-| Action (1) | `BbFab` | `/components/fab` |
-| Text and page helpers (5) | `BbLink`, `BbHighlighter`, `BbImage`, `BbScrollToTop`, `BbExitPrompt` | `/components/link`, `/components/highlighter`, `/components/image`, `/components/scroll-to-top`, `/components/exit-prompt` |
-| Other helpers (3) | `BbBadgeIcon`, `BbSortableHandle`, `BbThemeScope` | `/components/badge`, `/components/sortable`, `/components/theme` |
+| Segmented inputs (2) | `BbDateInput`, `BbTimeInput` | [Date Input](https://blazorblueprintui.com/docs/components/date-input), [Time Input](https://blazorblueprintui.com/docs/components/time-input) |
+| Form fields (5) | `BbFormFieldDateInput`, `BbFormFieldTimeInput`, `BbFormFieldTreeSelect`, `BbFormFieldCascader`, `BbFormFieldQuantityStepper` | [Date Input](https://blazorblueprintui.com/docs/components/form-field-date-input), [Time Input](https://blazorblueprintui.com/docs/components/form-field-time-input), [Tree Select](https://blazorblueprintui.com/docs/components/form-field-tree-select), [Cascader](https://blazorblueprintui.com/docs/components/form-field-cascader), [Quantity Stepper](https://blazorblueprintui.com/docs/components/form-field-quantity-stepper) |
+| Mobile (6) | `BbAppBar`, `BbBottomNav`, `BbBottomNavItem`, `BbNotificationBadge`, `BbQuantityStepper`, `BbSectionHeader` | [App Bar](https://blazorblueprintui.com/docs/components/app-bar), [Bottom Nav](https://blazorblueprintui.com/docs/components/bottom-nav), [Notification Badge](https://blazorblueprintui.com/docs/components/notification-badge), [Quantity Stepper](https://blazorblueprintui.com/docs/components/quantity-stepper), [Section Header](https://blazorblueprintui.com/docs/components/section-header) |
+| Motion (6) | `BbMotion`, `BbHeightAnimation`, `BbSelectionIndicator`, `BbPageTransition`, `BbScreenTransition`, `BbRenderStateProvider` | [Motion](https://blazorblueprintui.com/docs/components/motion), [Height Animation](https://blazorblueprintui.com/docs/components/height-animation), [Selection Indicator](https://blazorblueprintui.com/docs/components/selection-indicator), [Page Transition](https://blazorblueprintui.com/docs/components/page-transition), [Screen Transition](https://blazorblueprintui.com/docs/components/screen-transition), [Render State Provider](https://blazorblueprintui.com/docs/components/render-state-provider) |
+| Dropdown menu (5) | `BbDropdownMenuRadioGroup`, `BbDropdownMenuRadioItem`, `BbDropdownMenuSub`, `BbDropdownMenuSubTrigger`, `BbDropdownMenuSubContent` | [Dropdown Menu](https://blazorblueprintui.com/docs/components/dropdown-menu) |
+| Context menu (6) | `BbContextMenuCheckboxItem`, `BbContextMenuRadioGroup`, `BbContextMenuRadioItem`, `BbContextMenuSub`, `BbContextMenuSubTrigger`, `BbContextMenuSubContent` | [Context Menu](https://blazorblueprintui.com/docs/components/context-menu) |
+| Menubar (5) | `BbMenubarRadioGroup`, `BbMenubarRadioItem`, `BbMenubarSub`, `BbMenubarSubTrigger`, `BbMenubarSubContent` | [Menubar](https://blazorblueprintui.com/docs/components/menubar) |
+| Sidebar (4) | `BbSidebarPillNav`, `BbSidebarPillNavItem`, `BbSidebarPillInset`, `BbSidebarSelectionIndicator` | [Sidebar](https://blazorblueprintui.com/docs/components/sidebar) |
+| Chips (2) | `BbChip`, `BbChipSet` | [Chip](https://blazorblueprintui.com/docs/components/chip) |
+| Stepper (2) | `BbStepper`, `BbStep` | [Stepper](https://blazorblueprintui.com/docs/components/stepper) |
+| Action (1) | `BbFab` | [FAB](https://blazorblueprintui.com/docs/components/fab) |
+| Text and page helpers (5) | `BbLink`, `BbHighlighter`, `BbImage`, `BbScrollToTop`, `BbExitPrompt` | [Link](https://blazorblueprintui.com/docs/components/link), [Highlighter](https://blazorblueprintui.com/docs/components/highlighter), [Image](https://blazorblueprintui.com/docs/components/image), [Scroll To Top](https://blazorblueprintui.com/docs/components/scroll-to-top), [Exit Prompt](https://blazorblueprintui.com/docs/components/exit-prompt) |
+| Other helpers (3) | `BbBadgeIcon`, `BbSortableHandle`, `BbThemeScope` | [Badge](https://blazorblueprintui.com/docs/components/badge), [Sortable](https://blazorblueprintui.com/docs/components/sortable), [Theme](https://blazorblueprintui.com/docs/components/theme) |
 
 The Primitives package also gains six shared headless components used by the styled menu families: `BbMenuRadioGroup`, `BbMenuRadioItem`, `BbMenuSub`, `BbMenuSubTrigger`, `BbMenuSubContent`, and `BlazorBlueprint.Primitives.ContextMenu.BbContextMenuCheckboxItem`. They are supporting implementations, counted separately from the 52 styled components.
 
@@ -304,7 +348,7 @@ Production-ready components for complex data-driven applications:
 | **Dynamic Form** | Schema-driven form rendering — define fields, validation rules, and layout in a schema object, and the component generates the complete form with appropriate inputs, conditional visibility, and error display. |
 | **Filter Builder** | Visual query builder for constructing complex filter expressions with AND/OR logic, nested condition groups, and type-aware operators. Pairs with DataGrid for interactive data exploration. |
 | **Form Wizard** | Multi-step form wizard with progress indicators, per-step validation, optional/skippable steps, and navigation controls. |
-| **Chart** | 14 chart types (Area, Bar, Candlestick, Funnel, Gauge, Heatmap, Line, Map, Pie, Radar, Radial Bar, Rose, Sankey, Scatter) built on Apache ECharts with a declarative composition API and automatic theme integration. |
+| **Chart** | 14 chart types (Area, Bar, Candlestick, Funnel, Gauge, Heatmap, Line, Map, Pie, Radar, Radial Bar, Rose, Sankey, Scatter) built on Apache ECharts with a declarative composition API and automatic theme integration, plus `BbChart` for composite charts that mix series types. Loading skeletons, reference lines, and numbers formatted in the app's culture. See the [chart gallery](https://blazorblueprintui.com/charts). |
 | **Dock** | IDE-style docking layout — drag-and-drop panels between regions, pinning, maximize, close/reopen, pop-out floating panels, and tab-strip overflow. |
 | **Event Calendar** | Agenda/event calendar with Month, Week, and Agenda views, generic over your own event model, with per-event templates and styling. |
 | **Rich Text Editor** | WYSIWYG editor on Quill 2 — headings, lists and checklists, links, images with an upload hook, tables, text colour and highlight, alignment, inline and block code, undo/redo — with sanitised HTML and Delta output. |
@@ -322,7 +366,7 @@ Production-ready components for complex data-driven applications:
 | **Pick List** | Two lists and the buttons that move options between them, with reordering, search and keyboard support |
 | **Color Picker** | Color selection with swatches and custom input |
 | **Combobox** | Searchable autocomplete dropdown |
-| **Currency Input** | Currency-formatted numeric input with locale support |
+| **Currency Input** | Currency-formatted numeric input; an optional `Culture` writes and reads amounts with that culture's separators and symbol position |
 | **Date Input** | Culture-ordered date segments with keyboard editing, calendar access and EditForm draft validation |
 | **Date Picker** | Date picker with popover calendar, optional manual text entry with configurable input formats, and formatting options |
 | **Date Range Picker** | Dual-calendar range selection with quick-select presets and optional auto-apply |
@@ -357,6 +401,7 @@ Production-ready components for complex data-driven applications:
 | **Form Field Time Input** | Pre-configured segmented time input field with built-in label, description, and validation |
 | **Form Field Time Picker** | Pre-configured time picker field with built-in label, description, and validation |
 | **Form Field Tree Select** | Pre-configured tree select field with built-in label, description, and validation |
+| **Form Section** | Groups related form fields under an optional title, description and separator, with collapsible sections |
 | **Form Wizard** | Multi-step form wizard with step navigation, progress indication, per-step validation, and optional/skippable steps |
 | **Input** | Text input with multiple types and validation |
 | **Input Field** | Typed input with automatic conversion, formatting, and validation for a dozen built-in types (numbers, dates, times, `Guid`, `bool`, `string`) and their nullable forms |
@@ -368,7 +413,7 @@ Production-ready components for complex data-driven applications:
 | **Month Picker** | Month and year picker with no day — year navigation, limits, disabled months, optional typing, and culture-aware names and years |
 | **MultiSelect** | Searchable multi-selection with tags, checkboxes, custom footer and programmatic close |
 | **Native Select** | Browser-native select with consistent styling |
-| **Numeric Input** | Numeric input with increment/decrement controls |
+| **Numeric Input** | Numeric input with increment/decrement controls; invariant notation unless you set `Culture` |
 | **Radio Group** | Radio buttons with keyboard navigation |
 | **Range Slider** | Dual-handle slider for selecting value ranges, horizontal or vertical |
 | **Rating** | Star/icon rating input |
@@ -451,6 +496,7 @@ Production-ready components for complex data-driven applications:
 | **Barcode** | Fourteen linear symbologies drawn as SVG on encoders written in C# — Code 128/39, EAN-13/8, UPC-A, ITF, Codabar, ISBN, ISSN, MSI, Telepen, Pharmacode, POSTNET and Royal Mail 4-state |
 | **Badge** | Semantic/soft status variants and composable decorative icons |
 | **Copy Text** | Click-to-copy text with tooltip feedback and copied-state indicator |
+| **Data Matrix** | Data Matrix (ECC 200) code drawn as SVG on a dependency-free encoder — all six encodation modes, square, rectangular and DMRE sizes, UTF-8 via ECI and validated GS1 DataMatrix |
 | **Dark Mode Toggle** | Button that toggles light/dark mode with customizable icons and optional label |
 | **Empty** | Empty state placeholder with icon, title, and description |
 | **Kbd** | Keyboard shortcut display |
@@ -474,7 +520,7 @@ Building blocks for chat and AI-agent interfaces:
 
 ## Primitives
 
-Blazor Blueprint's **35 headless primitives** provide behavior, ARIA attributes, and keyboard support without any styling. They handle all the complex interaction logic — focus trapping, ARIA attributes, keyboard shortcuts, portal rendering — while giving you complete control over appearance.
+Blazor Blueprint's **39 headless primitives** provide behavior, ARIA attributes, and keyboard support without any styling. They handle all the complex interaction logic — focus trapping, ARIA attributes, keyboard shortcuts, portal rendering — while giving you complete control over appearance.
 
 Use primitives when you need full design freedom or are building a custom design system.
 
@@ -488,12 +534,16 @@ Use primitives when you need full design freedom or are building a custom design
 | **Context Menu** | Right-click menu with keyboard navigation and positioning |
 | **Dashboard Grid** | Widget layout state, drag-and-drop coordination, resize handling, responsive breakpoints |
 | **DataGrid** | Headless data grid with sorting, filtering, pagination, selection, expansion, row grouping, and state management |
+| **Data Matrix** | The Data Matrix ECC 200 encoder on its own: all six encodation modes, every square, rectangular and DMRE size, Reed-Solomon error correction and GS1 element strings, producing a module grid |
 | **Dialog** | Focus trapping, escape to close, scroll locking, portal rendering |
 | **Direction** | Writing direction for everything inside it, cascaded as a context and written as a `dir` attribute |
 | **Dropdown Menu** | Open/close, keyboard navigation, click-outside dismissal |
+| **Filtering** | Data-only filter conditions: operator mapping, evaluation, LINQ expression building and JSON serialization |
+| **Floating Portal** | Portal registration, positioning and lifecycle for floating content; the base layer under Select, Popover, Dropdown Menu, Tooltip and Hover Card |
 | **Gantt** | Task tree, summary roll-up, the timeline's two tiers and dependencies resolved against the rows on screen, with no markup |
 | **Hover Card** | Hover intent, delay timing, portal positioning |
 | **Label** | Label-control association |
+| **Menu** | Submenu and radio-group components shared by the Dropdown Menu, Context Menu and Menubar primitives |
 | **Menubar** | Application-style menu bar with roving focus, submenus and typeahead |
 | **Navigation Menu** | Site navigation with hoverable panels, pointer intent and keyboard access |
 | **Pivot** | Cross-tabulation: nested headings on both axes, and totals worked out from the items rather than from the cells |
@@ -601,7 +651,16 @@ public class AppLocalizer : DefaultBbLocalizer
 builder.Services.AddSingleton<IBbLocalizer, AppLocalizer>();
 ```
 
-Components use string-key lookup (e.g., `Localizer["DataGrid.Loading"]`) with `string.Format` for parameterized strings. Calendar, DatePicker, DateRangePicker, and NumericInput automatically adapt to `CultureInfo.CurrentCulture` for date/number formatting.
+Components use string-key lookup (e.g., `Localizer["DataGrid.Loading"]`) with `string.Format` for parameterized strings.
+
+### Culture-aware formatting
+
+- **Dates** — Calendar, DatePicker and DateRangePicker take month and day names, date formats and the first day of the week from `CultureInfo.CurrentCulture`; MonthPicker takes month names, their order and the year from it.
+- **Charts** — Axis labels, tooltip values and bar and line labels use the chart's `Culture`, which defaults to `CultureInfo.CurrentCulture`. Set `Culture="CultureInfo.InvariantCulture"` for the output before 4.3.
+- **NumericInput** — `Culture` is opt-in. Without it the input shows and reads numbers in invariant notation; set it (for example to `CultureInfo.CurrentCulture`) to show, edit and read pasted numbers in that culture.
+- **CurrencyInput** — `Culture` is opt-in. Without it an amount is written as in the currency's home culture (every euro amount as in `de-DE`); set it to use that culture's separators and symbol position, while the currency still decides the symbol and the number of decimals.
+
+See the [Localization guide](https://blazorblueprintui.com/docs/localization) for the full key list.
 
 ## Architecture
 
@@ -640,15 +699,15 @@ dotnet run --project demos/BlazorBlueprint.Demo.Auto    # http://localhost:7174
 
 The demos share a common Razor Class Library (`BlazorBlueprint.Demo.Shared`) with thin hosting projects per render mode, demonstrating that components work identically across Server, WebAssembly, and Auto.
 
-Browse `/components` for the full catalog. The v4 examples include:
+Browse `/components` in a running demo app for the full catalog. The routes below are the local demo apps' own; the same pages are live on the docs site under `/docs/components/`. The v4 examples include:
 
-| Demo | Route | Examples |
-|------|-------|----------|
-| [DataGrid editing](demos/BlazorBlueprint.Demo.Shared/Pages/Components/DataGridEditingDemo.razor) | `/components/datagrid-editing` | Cell/batch editing, text/number/date/select/checkbox editors, validation and sorting after saves |
-| [Scheduler](demos/BlazorBlueprint.Demo.Shared/Pages/Components/SchedulerDemo.razor) | `/components/scheduler` | Full-day scrolling with an initial visible hour, week starts, work weeks, dragging/resizing, slot sizes, recurrence, resources and time zones |
-| [TreeSelect](demos/BlazorBlueprint.Demo.Shared/Pages/Components/TreeSelectDemo.razor) | `/components/tree-select` | Single/multiple selection, cascading checkboxes, leaf-only values, Space expansion and Enter selection |
-| [Cascader](demos/BlazorBlueprint.Demo.Shared/Pages/Components/CascaderDemo.razor) | `/components/cascader` | Path search, branch selection, keyboard navigation and scrolling between levels |
-| [FileUpload](demos/BlazorBlueprint.Demo.Shared/Pages/Components/FileUploadDemo.razor) | `/components/file-upload` | Upload progress, cancellation, retry and failure recovery |
+| Demo | Local route | Live docs | Examples |
+|------|-------------|-----------|----------|
+| [DataGrid editing](demos/BlazorBlueprint.Demo.Shared/Pages/Components/DataGridEditingDemo.razor) | `/components/datagrid-editing` | [Data Grid Editing](https://blazorblueprintui.com/docs/components/data-grid-editing) | Cell/batch editing, text/number/date/select/checkbox editors, validation and sorting after saves |
+| [Scheduler](demos/BlazorBlueprint.Demo.Shared/Pages/Components/SchedulerDemo.razor) | `/components/scheduler` | [Scheduler](https://blazorblueprintui.com/docs/components/scheduler) | Full-day scrolling with an initial visible hour, week starts, work weeks, dragging/resizing, slot sizes, recurrence, resources and time zones |
+| [TreeSelect](demos/BlazorBlueprint.Demo.Shared/Pages/Components/TreeSelectDemo.razor) | `/components/tree-select` | [Tree Select](https://blazorblueprintui.com/docs/components/tree-select) | Single/multiple selection, cascading checkboxes, leaf-only values, Space expansion and Enter selection |
+| [Cascader](demos/BlazorBlueprint.Demo.Shared/Pages/Components/CascaderDemo.razor) | `/components/cascader` | [Cascader](https://blazorblueprintui.com/docs/components/cascader) | Path search, branch selection, keyboard navigation and scrolling between levels |
+| [FileUpload](demos/BlazorBlueprint.Demo.Shared/Pages/Components/FileUploadDemo.razor) | `/components/file-upload` | [File Upload](https://blazorblueprintui.com/docs/components/file-upload) | Upload progress, cancellation, retry and failure recovery |
 
 The demos include code examples and API references. Rebuild after changing source files; these hosts do not support hot reload.
 
