@@ -1,6 +1,8 @@
 // Focus trap implementation for modal dialogs and overlays
 // Based on accessibility best practices for focus management
 
+import { hideBackground } from './modal-background.js';
+
 const focusableSelectors = [
     'a[href]',
     'button:not([disabled])',
@@ -11,6 +13,68 @@ const focusableSelectors = [
     'audio[controls]',
     'video[controls]'
 ].join(', ');
+
+// The elements the user last focused or pressed, newest first. document.activeElement cannot say
+// where the user was when Safari did not focus the button they clicked, when the menu item they
+// chose has gone, or when something inside a modal took focus before its trap was made.
+const recent = [];
+const recentLimit = 5;
+// Open traps, oldest first.
+const openTraps = [];
+
+function remember(element) {
+    if (recent[0] === element) {
+        return;
+    }
+    recent.unshift(element);
+    recent.length = Math.min(recent.length, recentLimit);
+}
+
+if (typeof document !== 'undefined') {
+    document.addEventListener('focusin', e => remember(e.target), true);
+    document.addEventListener('pointerdown', e => {
+        const pressed = e.target instanceof Element ? e.target.closest(`${focusableSelectors}, [tabindex]`) : null;
+        if (pressed) {
+            remember(pressed);
+        } else {
+            // Pressing the page itself leaves the last control behind, as it does for focus.
+            recent.length = 0;
+        }
+    }, true);
+}
+
+// Where focus can go when the trap on `container` closes, best first.
+function findReturnTargets(container) {
+    const outside = [document.activeElement, ...recent]
+        .filter(el => el && el !== document.body && !container.contains(el));
+    const trigger = container.id
+        ? document.querySelector(`[aria-controls~="${CSS.escape(container.id)}"]`)
+        : null;
+    const [latest, ...older] = outside;
+
+    // Opened from another modal, which may close first or together with this one: go where that
+    // one would have gone.
+    const parent = latest && openTraps.findLast(trap => trap.container.contains(latest));
+
+    return [...new Set([latest, trigger, ...(parent?.returnTargets ?? []), ...older])].filter(Boolean);
+}
+
+function returnFocusTo(targets, container) {
+    const active = document.activeElement;
+    if (active && active !== document.body && !container.contains(active)) {
+        // Focus has already been moved somewhere on purpose.
+        return;
+    }
+    for (const target of targets) {
+        if (!target.isConnected || container.contains(target) || target.closest('[aria-hidden="true"]')) {
+            continue;
+        }
+        target.focus({ preventScroll: true });
+        if (document.activeElement === target) {
+            return;
+        }
+    }
+}
 
 /**
  * Creates a focus trap within the specified container element.
@@ -27,13 +91,21 @@ const focusableSelectors = [
  *   or [data-autofocus] element is present
  * @param {HTMLElement} [initialFocusElement=null] - Explicit element to focus, beating every
  *   other rule
- * @returns {Object} Object with an `apply` cleanup function, for IJSObjectReference
+ * While the trap is open and the container has aria-modal="true", the rest of the page is hidden
+ * from screen readers.
+ *
+ * @returns {Object} For IJSObjectReference: `release(returnFocus, fallback)` ends the trap and can
+ *   put focus back where it was; `apply` ends it and leaves focus alone
  */
 export function createFocusTrap(container, mode = 'first', initialFocusElement = null) {
     if (!container) {
         console.warn('Focus trap: container is null or undefined');
-        return () => {};
+        return { apply: () => {}, release: () => {} };
     }
+
+    // Read before anything below moves focus.
+    const trap = { container, returnTargets: findReturnTargets(container) };
+    openTraps.push(trap);
 
     const getFocusableElements = () => {
         return Array.from(container.querySelectorAll(focusableSelectors))
@@ -104,13 +176,27 @@ export function createFocusTrap(container, mode = 'first', initialFocusElement =
         initialTarget.focus();
     }
 
-    // Return cleanup function wrapped in object for C# IJSObjectReference
-    const cleanup = () => {
-        container.removeEventListener('keydown', handleKeyDown);
+    // After focus has moved: browsers refuse to hide an element that contains focus.
+    const showBackground = container.getAttribute('aria-modal') === 'true' ? hideBackground(container) : null;
+
+    // Ending the trap and returning focus can be two calls: a non-modal sheet lets go of Tab at
+    // once, and returns focus when it closes.
+    const release = (returnFocus = false, fallback = null) => {
+        const index = openTraps.indexOf(trap);
+        if (index >= 0) {
+            openTraps.splice(index, 1);
+            container.removeEventListener('keydown', handleKeyDown);
+            showBackground?.();
+        }
+        if (returnFocus) {
+            returnFocusTo([...trap.returnTargets, fallback].filter(Boolean), container);
+            trap.returnTargets = [];
+        }
     };
 
     return {
-        apply: cleanup
+        apply: () => release(),
+        release
     };
 }
 

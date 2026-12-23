@@ -14,6 +14,7 @@ function fixture(count = 2) {
         querySelectorAll: () => buttons,
         querySelector: () => listbox,
         matches: () => false,
+        getAttribute: () => null,
         contains: target => target === listbox || buttons.includes(target),
         addEventListener: (name, handler) => listeners.set(name, handler),
         removeEventListener: name => listeners.delete(name),

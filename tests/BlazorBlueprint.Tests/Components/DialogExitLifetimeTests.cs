@@ -140,13 +140,14 @@ public class DialogExitLifetimeTests
 
         // Focus stays in the exiting dialog, which is still on top, not the one underneath.
         Assert.Equal(2, focus.Traps);
-        Assert.Equal(1, focus.Releases);
+        Assert.Equal(0, focus.Releases);
 
         _ = provider.InvokeAsync(() => transitions.SetVoidResult());
 
         provider.WaitForAssertion(() => Assert.Single(provider.FindAll("[role='dialog']")));
-        provider.WaitForAssertion(() => Assert.Equal(3, focus.Traps));
-        Assert.Equal(2, focus.Releases);
+        // Only the top trap ends. The one underneath was never released, so it is not made again.
+        provider.WaitForAssertion(() => Assert.Equal(1, focus.Releases));
+        Assert.Equal(2, focus.Traps);
     }
 
     private static RenderFragment PrimitiveContent() => builder =>

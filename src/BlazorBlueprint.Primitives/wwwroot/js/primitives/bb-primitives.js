@@ -27,11 +27,12 @@
 import * as clickOutside from './click-outside.js';
 import * as elementUtils from './element-utils.js';
 import * as escapeKeydown from './escape-keydown.js';
-import * as focusTrap from './focus-trap.js?rev=1';
+import * as focusTrap from './focus-trap.js?rev=2';
 import * as keyboardNav from './keyboard-nav.js';
 import * as keyboardShortcuts from './keyboard-shortcuts.js';
 import * as matchTriggerWidth from './match-trigger-width.js';
 import * as menuKeyboard from './menu-keyboard.js';
+import * as modalBackground from './modal-background.js';
 import * as nativeDialog from './native-dialog.js';
 import * as overlay from './overlay.js';
 import * as portal from './portal.js';
@@ -79,6 +80,7 @@ assertFresh('keyboard-nav.js', keyboardNav, 'setupKeyboardNav');
 assertFresh('keyboard-shortcuts.js', keyboardShortcuts, 'registerShortcut');
 assertFresh('match-trigger-width.js', matchTriggerWidth, 'matchTriggerWidth');
 assertFresh('menu-keyboard.js', menuKeyboard, 'initialize');
+assertFresh('modal-background.js', modalBackground, 'hideBackground');
 assertFresh('native-dialog.js', nativeDialog, 'setupDialog');
 assertFresh('overlay.js', overlay, 'open');
 assertFresh('portal.js', portal, 'setupPortal');
@@ -101,6 +103,7 @@ export {
     keyboardShortcuts,
     matchTriggerWidth,
     menuKeyboard,
+    modalBackground,
     nativeDialog,
     overlay,
     portal,

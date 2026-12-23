@@ -45,6 +45,40 @@ public interface IFocusManager
         => TrapFocus(container);
 
     /// <summary>
+    /// Ends a focus trap and, when asked, puts focus back where it was before the trap was
+    /// established.
+    /// </summary>
+    /// <param name="trap">The trap returned by <c>TrapFocus</c>.</param>
+    /// <param name="returnFocus">
+    /// Whether to put focus back. Pass <c>false</c> when the content is going away for another
+    /// reason, such as navigation, so that focus is not moved into a page being removed.
+    /// </param>
+    /// <param name="fallbackElement">
+    /// The element to focus when the one that had focus before cannot take it, usually the trigger.
+    /// </param>
+    /// <returns>A task that completes when the trap has ended.</returns>
+    /// <remarks>
+    /// Focus stays where it is if it has already moved outside the container.
+    ///
+    /// This is a default interface implementation so that adding it did not break existing
+    /// implementers of <see cref="IFocusManager"/>. The default disposes the trap and can only
+    /// return focus to <paramref name="fallbackElement"/>.
+    /// </remarks>
+    public async Task ReleaseTrap(
+        IAsyncDisposable trap,
+        bool returnFocus,
+        ElementReference? fallbackElement = null)
+    {
+        ArgumentNullException.ThrowIfNull(trap);
+
+        await trap.DisposeAsync();
+        if (returnFocus)
+        {
+            await RestoreFocus(fallbackElement);
+        }
+    }
+
+    /// <summary>
     /// Restores focus to the previously focused element.
     /// Typically used when closing a dialog to return focus to the trigger.
     /// </summary>

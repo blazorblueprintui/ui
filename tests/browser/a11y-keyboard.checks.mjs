@@ -121,7 +121,7 @@ async function closesWith(page, { check }, { dialog, trigger, name, how, steps }
     }
 }
 
-// Dialog, AlertDialog and Sheet. `escape: false` is for AlertDialog, which documents that Escape does not close it.
+// Dialog, AlertDialog, Sheet and Drawer. `escape: false` is for AlertDialog, which documents that Escape does not close it.
 async function modal(page, audit, { trigger, name, at, close, escape = true }) {
     const { check } = audit;
     const dialog = page.getByRole(name === "alert dialog" ? "alertdialog" : "dialog");
@@ -136,6 +136,9 @@ async function modal(page, audit, { trigger, name, at, close, escape = true }) {
     }
     await check(`Focus moves into the ${name} when it opens`, "serious", `${at}, press Enter.`, () =>
         until(page, () => holdsFocus(dialog), `Focus stayed outside the ${name}`),
+    );
+    await check(`The page behind the ${name} is hidden from screen readers`, "serious", `${at}, press Enter, then read on with a screen reader.`, () =>
+        until(page, async () => (await page.getByRole("heading", { level: 1 }).count()) === 0, "The page heading can still be reached"),
     );
     await check(`Tab keeps focus inside the ${name}`, "serious", `${at}, press Enter, then Tab repeatedly.`, () =>
         trapped(page, dialog, "Tab", `the ${name}`),
@@ -223,6 +226,11 @@ const scenarios = {
     async sheet(page, audit) {
         const trigger = example(page, "Side: Right (Default)", page.getByRole("button", { name: "Open Sheet", exact: true }));
         await modal(page, audit, { trigger, name: "sheet", at: "Tab to “Open Sheet” (Side: Right)", close: "Close" });
+    },
+
+    async drawer(page, audit) {
+        const trigger = example(page, "Basic Example", page.getByRole("button", { name: "Open Drawer", exact: true }));
+        await modal(page, audit, { trigger, name: "drawer", at: "Tab to “Open Drawer” (Basic Example)", close: "Cancel" });
     },
 
     async popover(page, audit) {

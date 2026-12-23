@@ -68,8 +68,8 @@
     private readonly HashSet<string> leaving = new();
     private readonly HashSet<string> entered = new();
     private MotionInterop? motion;
-    private IAsyncDisposable? focusTrap;
-    private string? focusTrapDialogId;
+    // Dialog id to its focus trap, or null while the trap is being set up.
+    private readonly Dictionary<string, IAsyncDisposable?> focusTraps = new();
     private IJSObjectReference? portalModule;
     private IJSObjectReference? scrollLockCleanup;
     private IJSObjectReference? escapeModule;
@@ -94,8 +94,7 @@
         {
             isInitialized = true;
 
-            // Focus trap on the topmost dialog
-            await TrapFocusOnTopmostAsync();
+            await SyncFocusTrapsAsync();
 
             // Scroll lock
             try
@@ -120,12 +119,7 @@
         }
         else if (rendered.Count > 0 && isInitialized)
         {
-            // Re-trap focus on the topmost dialog when the stack changes
-            var topmostId = rendered[^1].Id;
-            if (focusTrapDialogId != topmostId)
-            {
-                await TrapFocusOnTopmostAsync();
-            }
+            await SyncFocusTrapsAsync();
         }
         else if (rendered.Count == 0 && isInitialized)
         {
@@ -133,33 +127,60 @@
         }
     }
 
-    private async Task TrapFocusOnTopmostAsync()
+    /// <summary>
+    /// Gives each new dialog its own focus trap and ends the traps of dialogs that have gone. The
+    /// dialogs underneath keep theirs, so closing the top one returns focus to where it was in the
+    /// one below.
+    /// </summary>
+    private async Task SyncFocusTrapsAsync()
     {
-        // Release previous focus trap
-        if (focusTrap != null)
+        foreach (var id in focusTraps.Keys.Where(id => rendered.TrueForAll(dialog => dialog.Id != id)).ToList())
         {
-            try
-            {
-                await focusTrap.DisposeAsync();
-            }
-            catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
-            {
-            }
-            focusTrap = null;
-            focusTrapDialogId = null;
+            await ReleaseFocusTrapAsync(id, returnFocus: true);
         }
 
-        var topmostDialog = rendered[^1];
-        if (contentRefs.TryGetValue(topmostDialog.Id, out var elementRef))
+        foreach (var dialog in rendered.ToList())
         {
+            if (focusTraps.ContainsKey(dialog.Id) || !contentRefs.TryGetValue(dialog.Id, out var elementRef))
+            {
+                continue;
+            }
+
+            // Taken before the call, so a render that arrives meanwhile does not trap it twice.
+            focusTraps[dialog.Id] = null;
             try
             {
-                focusTrap = await FocusManager.TrapFocus(elementRef);
-                focusTrapDialogId = topmostDialog.Id;
+                var trap = await FocusManager.TrapFocus(elementRef);
+                if (focusTraps.ContainsKey(dialog.Id))
+                {
+                    focusTraps[dialog.Id] = trap;
+                }
+                else
+                {
+                    // Closed while the trap was being set up. It hides the page behind it, so it
+                    // must not be left open.
+                    await FocusManager.ReleaseTrap(trap, returnFocus: !disposed);
+                }
             }
             catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException or ObjectDisposedException or InvalidOperationException)
             {
             }
+        }
+    }
+
+    private async Task ReleaseFocusTrapAsync(string dialogId, bool returnFocus)
+    {
+        if (!focusTraps.Remove(dialogId, out var trap) || trap is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await FocusManager.ReleaseTrap(trap, returnFocus);
+        }
+        catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
+        {
         }
     }
 
@@ -308,17 +329,10 @@
 
     private async Task CleanupJsAsync()
     {
-        if (focusTrap != null)
+        // Not when the provider itself is going away: focus must not move into a page being removed.
+        foreach (var id in focusTraps.Keys.ToList())
         {
-            try
-            {
-                await focusTrap.DisposeAsync();
-            }
-            catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
-            {
-            }
-            focusTrap = null;
-            focusTrapDialogId = null;
+            await ReleaseFocusTrapAsync(id, returnFocus: !disposed);
         }
 
         if (scrollLockCleanup != null)

@@ -155,11 +155,44 @@
     </section>
 
     <section class="space-y-4">
+        <h2 class="text-2xl font-semibold">Dialog opened from a Dropdown Menu</h2>
+        <p class="text-muted-foreground leading-relaxed">
+            The menu item that opens the dialog has gone by the time the dialog closes. Focus goes back to the
+            button that opened the menu instead.
+        </p>
+
+        <div class="p-4 border rounded-lg">
+            <BbDropdownMenu>
+                <BbDropdownMenuTrigger>
+                    <BbButton Variant="ButtonVariant.Outline">Open actions</BbButton>
+                </BbDropdownMenuTrigger>
+                <BbDropdownMenuContent>
+                    <BbDropdownMenuItem OnClick="@(() => OnOpenChanged("Dialog from menu", true, x => menuDialogOpen = x))">Rename</BbDropdownMenuItem>
+                </BbDropdownMenuContent>
+            </BbDropdownMenu>
+
+            <BbDialog Open="@menuDialogOpen" OpenChanged="@(v => OnOpenChanged("Dialog from menu", v, x => menuDialogOpen = x))">
+                <BbDialogContent>
+                    <BbDialogHeader>
+                        <BbDialogTitle>Rename</BbDialogTitle>
+                        <BbDialogDescription>
+                            Close this and press Enter: the menu opens again.
+                        </BbDialogDescription>
+                    </BbDialogHeader>
+                </BbDialogContent>
+            </BbDialog>
+        </div>
+
+        <CodeBlock Source="Guides/nested-dialog-from-menu.txt" />
+    </section>
+
+    <section class="space-y-4">
         <h2 class="text-2xl font-semibold">What to check</h2>
         <ul class="space-y-2 text-muted-foreground leading-relaxed list-disc pl-5">
             <li>Opening the inner overlay leaves the outer one open.</li>
             <li>Choosing a value in the inner overlay leaves the outer one open.</li>
             <li>Escape closes the inner overlay only. A second Escape closes the outer one.</li>
+            <li>Closing a dialog puts focus back where it was, or on the menu button if a menu item opened it.</li>
             <li>Clicking the page behind everything still closes the outer overlay.</li>
         </ul>
     </section>
@@ -172,6 +205,7 @@
     private bool menuOpen;
     private bool dialogOpen;
     private bool innerPopoverOpen;
+    private bool menuDialogOpen;
 
     private string? fruitInPopover;
     private string? fruitInMenu;
