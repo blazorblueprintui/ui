@@ -20,7 +20,7 @@
             </p>
         </div>
         <div class="w-[60%]">
-            <BbSlider @bind-Value="_basicValue" />
+            <BbSlider @bind-Value="_basicValue" AriaLabel="Volume" />
         </div>
         <p class="text-sm text-muted-foreground">Value: @_basicValue</p>
         <CodeBlock Source="Components/Slider/basic.txt" />
@@ -35,7 +35,7 @@
             </p>
         </div>
         <div class="w-[60%]">
-            <BbSlider @bind-Value="_presetValue" DefaultValue="50" />
+            <BbSlider @bind-Value="_presetValue" DefaultValue="50" AriaLabel="Brightness" />
         </div>
         <p class="text-sm text-muted-foreground">Value: @_presetValue</p>
         <CodeBlock Source="Components/Slider/default-value.txt" />
@@ -50,7 +50,7 @@
             </p>
         </div>
         <div class="w-[60%]">
-            <BbSlider @bind-Value="_rangeValue" Min="0" Max="10" Step="1" />
+            <BbSlider @bind-Value="_rangeValue" Min="0" Max="10" Step="1" AriaLabel="Rating" />
         </div>
         <p class="text-sm text-muted-foreground">Value: @_rangeValue (0-10)</p>
         <CodeBlock Source="Components/Slider/custom-range.txt" />
@@ -65,7 +65,7 @@
             </p>
         </div>
         <div class="w-[60%]">
-            <BbSlider @bind-Value="_stepValue" Step="10" />
+            <BbSlider @bind-Value="_stepValue" Step="10" AriaLabel="Zoom" />
         </div>
         <p class="text-sm text-muted-foreground">Value: @_stepValue (step: 10)</p>
         <CodeBlock Source="Components/Slider/step-size.txt" />
@@ -80,7 +80,7 @@
             </p>
         </div>
         <div class="h-48">
-            <BbSlider @bind-Value="_verticalValue" Orientation="SliderOrientation.Vertical" />
+            <BbSlider @bind-Value="_verticalValue" Orientation="SliderOrientation.Vertical" AriaLabel="Bass" />
         </div>
         <p class="text-sm text-muted-foreground">Value: @_verticalValue</p>
         <CodeBlock Source="Components/Slider/vertical.txt" />
@@ -95,7 +95,7 @@
             </p>
         </div>
         <div class="w-[60%]">
-            <BbSlider Value="50" Disabled="true" />
+            <BbSlider Value="50" Disabled="true" AriaLabel="Locked volume" />
         </div>
         <CodeBlock Source="Components/Slider/disabled.txt" />
     </div>
@@ -114,19 +114,40 @@
         <div class="space-y-6 w-[60%]">
             <div class="space-y-2">
                 <p class="text-sm text-muted-foreground">Green track and thumb</p>
-                <BbSlider @bind-Value="_customTrackValue" TrackClass="bg-green-200 dark:bg-green-900" ThumbClass="border-green-500" />
+                <BbSlider @bind-Value="_customTrackValue" TrackClass="bg-green-200 dark:bg-green-900" ThumbClass="border-green-500" AriaLabel="Green" />
             </div>
             <div class="space-y-2">
                 <p class="text-sm text-muted-foreground">Blue track, larger thumb</p>
-                <BbSlider @bind-Value="_customThumbValue" TrackClass="bg-blue-200 dark:bg-blue-900" ThumbClass="border-blue-500 h-6 w-6" />
+                <BbSlider @bind-Value="_customThumbValue" TrackClass="bg-blue-200 dark:bg-blue-900" ThumbClass="border-blue-500 h-6 w-6" AriaLabel="Blue" />
             </div>
         </div>
         <CodeBlock Source="Components/Slider/custom-track-thumb.txt" />
     </div>
 
+    <!-- Accessible Name -->
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Accessible Name</h2>
+            <p class="text-sm text-muted-foreground">
+                Tell screen readers what the slider is for. Use <code class="text-xs bg-muted px-1 py-0.5 rounded">AriaLabelledBy</code> to point at text already on the page, or <code class="text-xs bg-muted px-1 py-0.5 rounded">AriaLabel</code> when there is none.
+            </p>
+        </div>
+        <div class="space-y-6 w-[60%]">
+            <div class="space-y-2">
+                <p id="playback-speed" class="text-sm font-medium">Playback speed</p>
+                <BbSlider @bind-Value="_speedValue" Min="0.5" Max="2" Step="0.25" AriaLabelledBy="playback-speed" />
+            </div>
+            <BbSlider @bind-Value="_balanceValue" Min="-50" Max="50" AriaLabel="Balance" />
+        </div>
+        <CodeBlock Source="Components/Slider/accessible-name.txt" />
+    </div>
+
     <!-- Accessibility Notes -->
     <AccessibilityList>
         <AriaAttributes>
+            <AccessibilityItem>
+                <code class="text-xs bg-muted px-1 py-0.5 rounded">AriaLabel</code> or <code class="text-xs bg-muted px-1 py-0.5 rounded">AriaLabelledBy</code> names the thumb. Without one, a screen reader reads out a number and nothing else
+            </AccessibilityItem>
             <AccessibilityItem>
                 <code class="text-xs bg-muted px-1 py-0.5 rounded">role="slider"</code> with <code class="text-xs bg-muted px-1 py-0.5 rounded">aria-valuemin</code>, <code class="text-xs bg-muted px-1 py-0.5 rounded">aria-valuemax</code>, and <code class="text-xs bg-muted px-1 py-0.5 rounded">aria-valuenow</code> on the thumb
             </AccessibilityItem>
@@ -183,8 +204,14 @@
                 <ApiParameter Name="ThumbClass" Type="string?">
                     Additional CSS classes for the thumb
                 </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabel" Type="string?">
+                    The accessible name of the slider, applied to the thumb.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabelledBy" Type="string?">
+                    The <code>id</code> of the element that names the slider, such as a visible heading. Wins over <code>AriaLabel</code>.
+                </ApiParameter>
                 <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?">
-                    Additional HTML attributes applied to the component's root element (e.g. <code>data-testid</code>, <code>aria-label</code>).
+                    Additional HTML attributes applied to the component's root element (e.g. <code>data-testid</code>). Use <code>AriaLabel</code> to name the slider.
                 </ApiParameter>
             </ApiReference>
         </div>
@@ -193,6 +220,8 @@
 
 @code {
     private double _basicValue = 0;
+    private double _speedValue = 1;
+    private double _balanceValue = 0;
     private double _presetValue = 50;
     private double _rangeValue = 5;
     private double _stepValue = 50;

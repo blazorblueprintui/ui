@@ -3,6 +3,8 @@
 
 <CascadingValue Value="this" IsFixed="false">
     <div role="progressbar"
+         aria-label="@AriaLabel"
+         aria-labelledby="@AriaLabelledBy"
          aria-valuenow="@ValueAttribute"
          aria-valuemin="0"
          aria-valuemax="@MaxAttribute"
@@ -34,6 +36,19 @@
     /// </summary>
     [Parameter]
     public Func<double, double, string>? GetValueLabel { get; set; }
+
+    /// <summary>
+    /// The accessible name of the progress bar, applied to the element with the progressbar role.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The <c>id</c> of the element that names the progress bar, such as a visible heading or label.
+    /// It wins over <see cref="AriaLabel"/>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabelledBy { get; set; }
 
     /// <summary>
     /// Gets or sets the child content (typically the indicator).

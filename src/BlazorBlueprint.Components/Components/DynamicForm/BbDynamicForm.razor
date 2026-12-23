@@ -32,33 +32,36 @@
         </BbAlert>
     }
 
-    @if (Schema is not null)
-    {
-        @if (Schema.Sections.Count > 0)
+    @* The summary is an alert that lists every error, so the fields stay quiet while it is on. *@
+    <CascadingValue Name="@BbFieldError.AnnouncedElsewhereName" Value="@ShowValidationSummary">
+        @if (Schema is not null)
         {
-            @foreach (var sectionDef in Schema.Sections)
+            @if (Schema.Sections.Count > 0)
             {
-                if (!IsSectionVisible(sectionDef))
+                @foreach (var sectionDef in Schema.Sections)
                 {
-                    continue;
+                    if (!IsSectionVisible(sectionDef))
+                    {
+                        continue;
+                    }
+
+                    var columns = GetEffectiveColumns(sectionDef.Columns);
+
+                    <BbFormSection Title="@sectionDef.Title"
+                                   Description="@sectionDef.Description"
+                                   Collapsible="@sectionDef.Collapsible"
+                                   DefaultExpanded="@sectionDef.DefaultExpanded">
+                        @((RenderFragment)(builder => RenderFieldsGrid(builder, sectionDef.Fields, columns)))
+                    </BbFormSection>
                 }
-
-                var columns = GetEffectiveColumns(sectionDef.Columns);
-
-                <BbFormSection Title="@sectionDef.Title"
-                               Description="@sectionDef.Description"
-                               Collapsible="@sectionDef.Collapsible"
-                               DefaultExpanded="@sectionDef.DefaultExpanded">
-                    @((RenderFragment)(builder => RenderFieldsGrid(builder, sectionDef.Fields, columns)))
-                </BbFormSection>
+            }
+            else if (Schema.Fields.Count > 0)
+            {
+                var columns = GetEffectiveColumns(null);
+                @((RenderFragment)(builder => RenderFieldsGrid(builder, Schema.Fields, columns)))
             }
         }
-        else if (Schema.Fields.Count > 0)
-        {
-            var columns = GetEffectiveColumns(null);
-            @((RenderFragment)(builder => RenderFieldsGrid(builder, Schema.Fields, columns)))
-        }
-    }
+    </CascadingValue>
 
     @ChildContent
 

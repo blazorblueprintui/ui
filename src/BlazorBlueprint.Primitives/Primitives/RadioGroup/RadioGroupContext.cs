@@ -35,4 +35,14 @@ public class RadioGroupContext<TValue>
     /// Cascaded from the parent RadioGroup's ItemClass parameter.
     /// </summary>
     public string? ItemClass { get; set; }
+
+    /// <summary>
+    /// The item Tab lands on while no enabled item is checked, or null when one is.
+    /// </summary>
+    internal BbRadioGroupItem<TValue>? FallbackTabStop { get; set; }
+
+    /// <summary>
+    /// Asks the group to choose the tab stop again, after an item was added, removed or disabled.
+    /// </summary>
+    internal Action? UpdateTabStop { get; set; }
 }

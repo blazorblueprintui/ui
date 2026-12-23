@@ -40,8 +40,6 @@ namespace BlazorBlueprint.Primitives.RadioGroup;
 public partial class BbRadioGroup<TValue> : ComponentBase
 {
     private RadioGroupContext<TValue> context = new();
-    private List<BbRadioGroupItem<TValue>>? _cachedEnabledItems;
-    private int _lastItemsVersion;
 
     /// <summary>
     /// Gets or sets the currently selected value.
@@ -228,20 +226,39 @@ public partial class BbRadioGroup<TValue> : ComponentBase
     private void HandleKeyUp() => shouldPreventDefault = false;
 
     /// <summary>
-    /// Gets the list of enabled items, using a cached version when possible
-    /// to avoid allocations on every keyboard navigation.
+    /// Gets the list of enabled items.
     /// </summary>
-    private List<BbRadioGroupItem<TValue>> GetEnabledItems()
+    private List<BbRadioGroupItem<TValue>> GetEnabledItems() =>
+        context.Items.Where(i => !i.Disabled).ToList();
+
+    /// <summary>
+    /// The item the arrow keys move from: the checked one, or the tab stop, which holds focus
+    /// while nothing is checked.
+    /// </summary>
+    private int GetCurrentIndex(List<BbRadioGroupItem<TValue>> enabledItems)
     {
-        // Use items count as a simple version check - if count changed, items changed
-        var currentVersion = context.Items.Count;
-        if (_cachedEnabledItems == null || _lastItemsVersion != currentVersion)
-        {
-            _cachedEnabledItems = context.Items.Where(i => !i.Disabled).ToList();
-            _lastItemsVersion = currentVersion;
-        }
-        return _cachedEnabledItems;
+        var index = enabledItems.FindIndex(i => IsSelected(i.Value));
+        return index >= 0 || context.FallbackTabStop is null
+            ? index
+            : enabledItems.IndexOf(context.FallbackTabStop);
     }
+
+    /// <summary>
+    /// Keeps the group reachable with Tab when no enabled item is checked.
+    /// </summary>
+    private void UpdateTabStop()
+    {
+        var enabledItems = GetEnabledItems();
+        var fallback = enabledItems.Exists(i => IsSelected(i.Value)) ? null : enabledItems.FirstOrDefault();
+        if (!ReferenceEquals(fallback, context.FallbackTabStop))
+        {
+            context.FallbackTabStop = fallback;
+            StateHasChanged();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender) => UpdateTabStop();
 
     /// <summary>
     /// Navigates to the next radio item.
@@ -253,7 +270,7 @@ public partial class BbRadioGroup<TValue> : ComponentBase
             return;
         }
 
-        var currentIndex = enabledItems.FindIndex(i => IsSelected(i.Value));
+        var currentIndex = GetCurrentIndex(enabledItems);
         var nextIndex = (currentIndex + 1) % enabledItems.Count;
 
         var nextItem = enabledItems[nextIndex];
@@ -274,7 +291,7 @@ public partial class BbRadioGroup<TValue> : ComponentBase
             return;
         }
 
-        var currentIndex = enabledItems.FindIndex(i => IsSelected(i.Value));
+        var currentIndex = GetCurrentIndex(enabledItems);
         var prevIndex = currentIndex <= 0 ? enabledItems.Count - 1 : currentIndex - 1;
 
         var prevItem = enabledItems[prevIndex];
@@ -295,5 +312,6 @@ public partial class BbRadioGroup<TValue> : ComponentBase
         context.Disabled = Disabled;
         context.SelectValue = SelectValueAsync;
         context.ItemClass = ItemClass;
+        context.UpdateTabStop = UpdateTabStop;
     }
 }

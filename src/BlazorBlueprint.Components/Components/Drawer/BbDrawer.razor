@@ -53,6 +53,42 @@
     internal bool IsControlled => Open.HasValue;
     internal bool IsOpen => Open ?? _internalOpen;
     internal ElementReference? TriggerElement { get; set; }
+
+    private readonly string labelIdPrefix = BlazorBlueprint.Primitives.Utilities.IdGenerator.GenerateId("drawer");
+
+    internal string DefaultTitleId => $"{labelIdPrefix}-title";
+    internal string DefaultDescriptionId => $"{labelIdPrefix}-description";
+
+    /// <summary>The id of the title on screen, or null while the drawer has none.</summary>
+    internal string? TitleId { get; private set; }
+
+    /// <summary>The id of the description on screen, or null while the drawer has none.</summary>
+    internal string? DescriptionId { get; private set; }
+
+    /// <summary>
+    /// Raised when a title or description appears or goes away. They render after the drawer's
+    /// element does, so the element has to be told when there is something to point at.
+    /// </summary>
+    internal event Action? LabelsChanged;
+
+    internal void SetTitleId(string? id)
+    {
+        if (TitleId != id)
+        {
+            TitleId = id;
+            LabelsChanged?.Invoke();
+        }
+    }
+
+    internal void SetDescriptionId(string? id)
+    {
+        if (DescriptionId != id)
+        {
+            DescriptionId = id;
+            LabelsChanged?.Invoke();
+        }
+    }
+
     private bool _internalOpen;
 
     internal async Task SetOpen(bool open)

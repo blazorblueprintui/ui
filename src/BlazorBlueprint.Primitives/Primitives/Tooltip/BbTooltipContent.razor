@@ -16,7 +16,9 @@
                 Align="@EffectiveAlign"
                 Offset="@Offset"
                 Strategy="PositioningStrategy.Absolute"
-                ZIndex="50">
+                ZIndex="50"
+                Dismiss="@DismissOptions"
+                OnDismiss="HandleDismissAsync">
     @RenderTooltipContent()
 </BbFloatingPortal>
 
@@ -60,6 +62,12 @@
     public int Offset { get; set; } = 8;
 
     private string _portalId = "";
+
+    /// <summary>
+    /// Escape goes through the stack every overlay shares, so the tooltip takes it before a dialog
+    /// it sits in does.
+    /// </summary>
+    private static readonly FloatingDismissOptions DismissOptions = new() { OnEscapeKey = true };
 
     /// <summary>
     /// Gets the effective side for positioning.
@@ -141,11 +149,27 @@
     {
         <div id="@Context.TooltipId"
              role="tooltip"
+             @onmouseenter="HandleMouseEnter"
+             @onmouseleave="HandleMouseLeave"
              @attributes="AdditionalAttributes"
              data-state="@(Context.IsOpen ? "open" : "closed")">
             @ChildContent
         </div>
     };
+
+    private void HandleMouseEnter()
+    {
+        Context.IsPointerOverContent = true;
+        Context.CancelPendingClose();
+    }
+
+    private void HandleMouseLeave()
+    {
+        Context.IsPointerOverContent = false;
+        Context.CloseFromPointer();
+    }
+
+    private Task HandleDismissAsync() => Context.DismissAsync?.Invoke() ?? Task.CompletedTask;
 
     private void HandleContextStateChanged()
     {

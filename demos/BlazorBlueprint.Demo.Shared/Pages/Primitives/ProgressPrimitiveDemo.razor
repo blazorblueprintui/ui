@@ -30,6 +30,7 @@
 
                 <BlazorBlueprint.Primitives.Progress.BbProgress
                     Value="progressValue"
+                    AriaLabel="Upload"
                     GetValueLabel="@((v, m) => $"{v}% complete")"
                     style="position: relative; height: 16px; width: 100%; overflow: hidden; border-radius: 9999px; background-color: var(--secondary);">
                     <BlazorBlueprint.Primitives.Progress.BbProgressIndicator
@@ -53,6 +54,7 @@
             <div class="rounded-lg border bg-card p-6">
                 <BlazorBlueprint.Primitives.Progress.BbProgress
                     Value="null"
+                    AriaLabel="Loading"
                     style="position: relative; height: 16px; width: 100%; overflow: hidden; border-radius: 9999px; background-color: var(--secondary);">
                     <BlazorBlueprint.Primitives.Progress.BbProgressIndicator
                         style="height: 100%; width: 50%; background-color: var(--primary); animation: indeterminate 1.5s infinite ease-in-out;" />
@@ -83,6 +85,7 @@
 
                 <BlazorBlueprint.Primitives.Progress.BbProgress
                     Value="stepValue"
+                    AriaLabel="Setup"
                     Max="5"
                     GetValueLabel="@((v, m) => $"Step {v} of {m}")"
                     style="position: relative; height: 16px; width: 100%; overflow: hidden; border-radius: 9999px; background-color: var(--secondary);">
@@ -133,6 +136,12 @@
                 </ApiParameter>
                 <ApiParameter Name="GetValueLabel" Type="Func&lt;double, double, string&gt;?" Default="null">
                     Callback to generate a human-readable label. Receives <code class="text-xs bg-muted px-1 py-0.5 rounded">(value, max)</code> and returns a string for <code class="text-xs bg-muted px-1 py-0.5 rounded">aria-valuetext</code>.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabel" Type="string?">
+                    The accessible name of the progress bar, applied to the progressbar element.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabelledBy" Type="string?">
+                    The <code>id</code> of the element that names the progress bar, such as a visible heading. Wins over <code>AriaLabel</code>.
                 </ApiParameter>
                 <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?">
                     Additional HTML attributes applied to the root <code>&lt;div&gt;</code> element (e.g. <code>data-testid</code>, <code>aria-label</code>).

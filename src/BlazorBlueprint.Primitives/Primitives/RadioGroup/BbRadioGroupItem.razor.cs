@@ -47,6 +47,10 @@ public partial class BbRadioGroupItem<TValue> : ComponentBase, IDisposable
 {
     private ElementReference buttonElement;
     private bool shouldPreventDefault;
+    private bool hasRendered;
+    private bool tabStopStale;
+    private bool lastDisabled;
+    private TValue? lastValue;
 
     /// <summary>
     /// Gets or sets the parent RadioGroup context.
@@ -124,6 +128,12 @@ public partial class BbRadioGroupItem<TValue> : ComponentBase, IDisposable
     /// Gets whether this radio item is disabled (individual or group disabled).
     /// </summary>
     private bool IsDisabled => Disabled || (Context?.Disabled ?? false);
+
+    /// <summary>
+    /// Whether Tab lands on this item. A group has one tab stop: the checked item, or the first
+    /// enabled one while nothing is checked.
+    /// </summary>
+    private bool IsTabStop => !IsDisabled && (IsChecked || ReferenceEquals(Context?.FallbackTabStop, this));
 
     /// <summary>
     /// Gets the data-state attribute value for CSS hooks.
@@ -225,10 +235,40 @@ public partial class BbRadioGroupItem<TValue> : ComponentBase, IDisposable
     }
 
     /// <inheritdoc />
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        if (!hasRendered || lastDisabled != Disabled || !EqualityComparer<TValue?>.Default.Equals(lastValue, Value))
+        {
+            lastDisabled = Disabled;
+            lastValue = Value;
+            tabStopStale = true;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnAfterRender(bool firstRender)
+    {
+        hasRendered = true;
+
+        // Left until now because the items after this one have only just registered.
+        if (tabStopStale)
+        {
+            tabStopStale = false;
+            Context?.UpdateTabStop?.Invoke();
+        }
+    }
+
+    /// <inheritdoc />
     public void Dispose()
     {
         GC.SuppressFinalize(this);
         // Unregister from parent RadioGroup
         Context?.Items.Remove(this);
+        if (IsTabStop)
+        {
+            Context?.UpdateTabStop?.Invoke();
+        }
     }
 }

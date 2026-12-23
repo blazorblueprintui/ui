@@ -20,6 +20,8 @@
          data-state="open"
          role="dialog"
          aria-modal="true"
+         aria-labelledby="@LabelledBy"
+         aria-describedby="@Context.DescriptionId"
          tabindex="-1"
          @attributes="AdditionalAttributes" style="@MergedSnapStyle">
         @if (ShowHandle)
@@ -107,6 +109,7 @@
     private string _instanceId = Guid.NewGuid().ToString("N");
     private bool _isInitialized;
     private bool _disposed;
+    private BbDrawer? labelSource;
     private IJSObjectReference? snapModule;
     private string? lastSnapConfiguration;
     private bool HasSnapPoints => Context?.SnapPoints.Count > 0;
@@ -128,6 +131,23 @@
         {
             await Context.SetSnapIndexAsync(index);
         }
+    }
+
+    // aria-labelledby beats aria-label, so a name given on the drawer itself has to switch it off.
+    private string? LabelledBy =>
+        AdditionalAttributes?.ContainsKey("aria-label") == true ? null : Context?.TitleId;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(labelSource, Context)) { return; }
+        labelSource?.LabelsChanged -= HandleLabelsChanged;
+        labelSource = Context;
+        labelSource?.LabelsChanged += HandleLabelsChanged;
+    }
+
+    private void HandleLabelsChanged()
+    {
+        if (!_disposed) { _ = InvokeAsync(StateHasChanged); }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -316,6 +336,7 @@
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        labelSource?.LabelsChanged -= HandleLabelsChanged;
         GC.SuppressFinalize(this);
 
         await CleanupAsync();

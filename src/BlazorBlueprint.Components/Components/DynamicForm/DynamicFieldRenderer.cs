@@ -649,6 +649,7 @@ internal static class DynamicFieldRenderer
             AddMetadataDouble(controlBuilder, 4, field, "min", "Min");
             AddMetadataDouble(controlBuilder, 5, field, "max", "Max");
             AddMetadataDouble(controlBuilder, 6, field, "step", "Step");
+            controlBuilder.AddAttribute(7, "AriaLabel", field.Label ?? field.Name);
             controlBuilder.CloseComponent();
         });
     }

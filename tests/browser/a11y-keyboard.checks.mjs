@@ -629,6 +629,33 @@ const scenarios = {
         );
     },
 
+    async "radio-group"(page, audit) {
+        const { check } = audit;
+        const at = "Count the Tab stops in each radio group.";
+        const stops = () => page.locator('#main-content [role="radiogroup"]').evaluateAll((groups) =>
+            groups.map((group) => {
+                const radios = [...group.querySelectorAll('[role="radio"]')].filter((radio) => !radio.disabled);
+                return { name: group.getAttribute("aria-label"), enabled: radios.length, stops: radios.filter((radio) => radio.tabIndex >= 0).length };
+            }),
+        );
+        await check("Each radio group has one Tab stop", "critical", at, async () => {
+            const wrong = (await stops()).filter((group) => group.stops !== (group.enabled ? 1 : 0));
+            if (wrong.length) {
+                throw new Error(wrong.map((group) => `"${group.name}" has ${group.stops}`).join(", "));
+            }
+        });
+
+        const group = page.getByRole("radiogroup", { name: "Choose notification preference" });
+        const radio = (name) => group.getByRole("radio", { name, exact: true });
+        const empty = "Tab to the group with nothing selected (Form Integration)";
+        await tabTo(page, radio("Email"));
+        await page.keyboard.press("ArrowDown");
+        await check("Arrow Down moves on from the first item when nothing is selected", "moderate", `${empty}, press Arrow Down.`, () =>
+            until(page, async () => (await isFocused(radio("SMS"))) && (await radio("SMS").getAttribute("aria-checked")) === "true", "SMS is not selected and focused"),
+        );
+        await page.keyboard.press("Tab");
+        await check("Tab leaves the group", "critical", `${empty}, press Arrow Down, then Tab.`, () => until(page, async () => !(await holdsFocus(group)), "Focus is still in the group"));
+    },
     async tooltip(page, audit) {
         const { check } = audit;
         const trigger = example(page, "Basic Usage", page.locator('[id$="-trigger"]'));

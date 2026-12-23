@@ -19,7 +19,7 @@
                 A simple progress bar showing a static value.
             </p>
         </div>
-        <BbProgress Value="33" />
+        <BbProgress Value="33" AriaLabel="Upload" />
         <CodeBlock Source="Components/Progress/basic.txt" />
     </div>
 
@@ -37,35 +37,35 @@
                     <span>Empty</span>
                     <span>0%</span>
                 </div>
-                <BbProgress Value="0" />
+                <BbProgress Value="0" AriaLabel="Empty" />
             </div>
             <div class="space-y-2">
                 <div class="flex justify-between text-sm">
                     <span>Quarter</span>
                     <span>25%</span>
                 </div>
-                <BbProgress Value="25" />
+                <BbProgress Value="25" AriaLabel="Quarter" />
             </div>
             <div class="space-y-2">
                 <div class="flex justify-between text-sm">
                     <span>Half</span>
                     <span>50%</span>
                 </div>
-                <BbProgress Value="50" />
+                <BbProgress Value="50" AriaLabel="Half" />
             </div>
             <div class="space-y-2">
                 <div class="flex justify-between text-sm">
                     <span>Three Quarters</span>
                     <span>75%</span>
                 </div>
-                <BbProgress Value="75" />
+                <BbProgress Value="75" AriaLabel="Three quarters" />
             </div>
             <div class="space-y-2">
                 <div class="flex justify-between text-sm">
                     <span>Complete</span>
                     <span>100%</span>
                 </div>
-                <BbProgress Value="100" />
+                <BbProgress Value="100" AriaLabel="Complete" />
             </div>
         </div>
         <CodeBlock Source="Components/Progress/states.txt" />
@@ -80,7 +80,7 @@
             </p>
         </div>
         <div class="space-y-4">
-            <BbProgress Value="@_progressValue" />
+            <BbProgress Value="@_progressValue" AriaLabel="Interactive progress" />
             <div class="flex items-center gap-4">
                 <BbButton Variant="ButtonVariant.Outline" Size="ButtonSize.Small" OnClick="@(() => _progressValue = Math.Max(0, _progressValue - 10))">
                     -10
@@ -111,14 +111,14 @@
                     <span>Downloaded 3 of 10 files</span>
                     <span>30%</span>
                 </div>
-                <BbProgress Value="3" Max="10" />
+                <BbProgress Value="3" Max="10" AriaLabel="Files downloaded" />
             </div>
             <div class="space-y-2">
                 <div class="flex justify-between text-sm">
                     <span>Uploaded 750MB of 1000MB</span>
                     <span>75%</span>
                 </div>
-                <BbProgress Value="750" Max="1000" />
+                <BbProgress Value="750" Max="1000" AriaLabel="Megabytes uploaded" />
             </div>
         </div>
         <CodeBlock Source="Components/Progress/custom-max.txt" />
@@ -136,9 +136,9 @@
             </p>
         </div>
         <div class="space-y-4">
-            <BbProgress Value="60" ShowLabel="true" />
-            <BbProgress Value="3" Max="5" ShowLabel="true" LabelFormat="{0}% done" />
-            <BbProgress Value="@_progressValue" ShowLabel="true" />
+            <BbProgress Value="60" ShowLabel="true" AriaLabel="Import" />
+            <BbProgress Value="3" Max="5" ShowLabel="true" LabelFormat="{0}% done" AriaLabel="Checklist" />
+            <BbProgress Value="@_progressValue" ShowLabel="true" AriaLabel="Interactive progress with label" />
         </div>
         <CodeBlock Source="Components/Progress/label.txt" />
     </div>
@@ -154,23 +154,44 @@
         <div class="space-y-4">
             <div class="space-y-2">
                 <span class="text-sm">Taller progress bar</span>
-                <BbProgress Value="60" Class="h-6" />
+                <BbProgress Value="60" Class="h-6" AriaLabel="Taller progress bar" />
             </div>
             <div class="space-y-2">
                 <span class="text-sm">Custom colors</span>
-                <BbProgress Value="80" Class="bg-blue-100 dark:bg-blue-900" IndicatorClass="bg-blue-500" />
+                <BbProgress Value="80" Class="bg-blue-100 dark:bg-blue-900" IndicatorClass="bg-blue-500" AriaLabel="Custom colors" />
             </div>
             <div class="space-y-2">
                 <span class="text-sm">Rounded full</span>
-                <BbProgress Value="45" Class="h-3 rounded-full" />
+                <BbProgress Value="45" Class="h-3 rounded-full" AriaLabel="Rounded full" />
             </div>
         </div>
         <CodeBlock Source="Components/Progress/custom-styling.txt" />
     </div>
 
+    <!-- Accessible Name -->
+    <div class="space-y-4">
+        <div class="space-y-2">
+            <h2 class="text-2xl font-semibold">Accessible Name</h2>
+            <p class="text-sm text-muted-foreground">
+                Tell screen readers what the progress bar is for. Use <code class="text-xs bg-muted px-1 py-0.5 rounded">AriaLabelledBy</code> to point at text already on the page, or <code class="text-xs bg-muted px-1 py-0.5 rounded">AriaLabel</code> when there is none.
+            </p>
+        </div>
+        <div class="space-y-4">
+            <div class="space-y-2">
+                <p id="backup-progress" class="text-sm font-medium">Backing up photos</p>
+                <BbProgress Value="40" AriaLabelledBy="backup-progress" />
+            </div>
+            <BbProgress Value="65" AriaLabel="Storage used" />
+        </div>
+        <CodeBlock Source="Components/Progress/accessible-name.txt" />
+    </div>
+
     <!-- Accessibility -->
     <AccessibilityList>
         <AriaAttributes>
+            <AccessibilityItem>
+                <code>AriaLabel</code> or <code>AriaLabelledBy</code> says what is progressing. Without one, a screen reader reads out a percentage and nothing else.
+            </AccessibilityItem>
             <AccessibilityItem>
                 Uses <code>role="progressbar"</code> to identify the element as a progress indicator to assistive technologies.
             </AccessibilityItem>
@@ -211,6 +232,12 @@
                 </ApiParameter>
                 <ApiParameter Name="IndicatorClass" Type="string?">
                     Additional CSS classes to apply to the progress indicator.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabel" Type="string?">
+                    The accessible name of the progress bar, applied to the progressbar element.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabelledBy" Type="string?">
+                    The <code>id</code> of the element that names the progress bar, such as a visible heading. Wins over <code>AriaLabel</code>.
                 </ApiParameter>
                 <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?">
                     Additional HTML attributes applied to the component's root element (e.g. <code>data-testid</code>, <code>aria-label</code>).

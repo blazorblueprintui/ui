@@ -187,6 +187,37 @@
     </section>
 
     <section class="space-y-4">
+        <h2 class="text-2xl font-semibold">Tooltip inside a Dialog</h2>
+        <p class="text-muted-foreground leading-relaxed">
+            A tooltip counts as a layer too. Escape hides it first, and the dialog stays open until the next Escape.
+        </p>
+
+        <div class="p-4 border rounded-lg">
+            <BbDialog Open="@tooltipDialogOpen" OpenChanged="@(v => OnOpenChanged("Dialog with tooltip", v, x => tooltipDialogOpen = x))">
+                <BbDialogTrigger AsChild="true">
+                    <BbButton Variant="ButtonVariant.Outline">Open dialog with tooltip</BbButton>
+                </BbDialogTrigger>
+                <BbDialogContent InitialFocus="FocusTrapInitialFocus.Container">
+                    <BbDialogHeader>
+                        <BbDialogTitle>Invite a teammate</BbDialogTitle>
+                        <BbDialogDescription>
+                            Hover or focus the button, move the pointer onto the tooltip, then press Escape.
+                        </BbDialogDescription>
+                    </BbDialogHeader>
+                    <BbTooltip>
+                        <BbTooltipTrigger AsChild="true">
+                            <BbButton Variant="ButtonVariant.Outline">Send invite</BbButton>
+                        </BbTooltipTrigger>
+                        <BbTooltipContent>The invite expires after 7 days</BbTooltipContent>
+                    </BbTooltip>
+                </BbDialogContent>
+            </BbDialog>
+        </div>
+
+        <CodeBlock Source="Guides/nested-tooltip-in-dialog.txt" />
+    </section>
+
+    <section class="space-y-4">
         <h2 class="text-2xl font-semibold">What to check</h2>
         <ul class="space-y-2 text-muted-foreground leading-relaxed list-disc pl-5">
             <li>Opening the inner overlay leaves the outer one open.</li>
@@ -206,6 +237,7 @@
     private bool dialogOpen;
     private bool innerPopoverOpen;
     private bool menuDialogOpen;
+    private bool tooltipDialogOpen;
 
     private string? fruitInPopover;
     private string? fruitInMenu;

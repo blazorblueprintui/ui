@@ -1,8 +1,30 @@
 @namespace BlazorBlueprint.Components
+@implements IDisposable
 
 @HeadingFragment
 
 @code {
+    [CascadingParameter]
+    private BbDrawer? Context { get; set; }
+
+    // An id set by the caller wins, so the drawer points at that one instead.
+    private string? Id => AdditionalAttributes?.TryGetValue("id", out var id) == true
+        ? id?.ToString()
+        : Context?.DefaultTitleId;
+
+    /// <inheritdoc />
+    protected override void OnParametersSet() => Context?.SetTitleId(Id);
+
+    /// <inheritdoc />
+    public void Dispose()
+    {
+        GC.SuppressFinalize(this);
+        if (Context is not null && Context.TitleId == Id)
+        {
+            Context.SetTitleId(null);
+        }
+    }
+
     [Parameter]
     public string? Class { get; set; }
 
@@ -30,9 +52,10 @@
     private RenderFragment HeadingFragment => builder =>
     {
         builder.OpenElement(0, As);
-        builder.AddAttribute(1, "class", CssClass);
-        builder.AddMultipleAttributes(2, AdditionalAttributes);
-        builder.AddContent(3, ChildContent);
+        builder.AddAttribute(1, "id", Id);
+        builder.AddAttribute(2, "class", CssClass);
+        builder.AddMultipleAttributes(3, AdditionalAttributes);
+        builder.AddContent(4, ChildContent);
         builder.CloseElement();
     };
 }
