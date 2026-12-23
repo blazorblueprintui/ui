@@ -126,14 +126,14 @@
                                     <BbButton Variant="ButtonVariant.Ghost"
                                               Size="ButtonSize.Icon"
                                               OnClick="@(() => SetLayout(DataViewLayout.List))"
-                                              Class="@ClassNames.cn("bb:h-7 bb:w-7", _effectiveLayout == DataViewLayout.List ? "bb:bg-accent bb:text-accent-foreground" : "")"
+                                              Class="@ClassNames.cn("bb:h-7 bb:w-7", _effectiveLayout == DataViewLayout.List ? "bb-selected bb:bg-accent bb:text-accent-foreground" : "")"
                                               title="@Localizer["DataView.ListView"]">
                                         <LucideIcon Name="list" Class="bb:w-4 bb:h-4" />
                                     </BbButton>
                                     <BbButton Variant="ButtonVariant.Ghost"
                                               Size="ButtonSize.Icon"
                                               OnClick="@(() => SetLayout(DataViewLayout.Grid))"
-                                              Class="@ClassNames.cn("bb:h-7 bb:w-7", _effectiveLayout == DataViewLayout.Grid ? "bb:bg-accent bb:text-accent-foreground" : "")"
+                                              Class="@ClassNames.cn("bb:h-7 bb:w-7", _effectiveLayout == DataViewLayout.Grid ? "bb-selected bb:bg-accent bb:text-accent-foreground" : "")"
                                               title="@Localizer["DataView.GridView"]">
                                         <LucideIcon Name="layout-grid" Class="bb:w-4 bb:h-4" />
                                     </BbButton>
@@ -187,7 +187,8 @@
                      style="@(VirtualizeList ? ScrollContainerStyle : ScrollHeight != null ? $"height: {ScrollHeight}" : null)"
                      @ref="_scrollContainerRef"
                      role="region"
-                     aria-live="polite">
+                     aria-live="polite"
+                     data-bb-live-content>
                     @RenderItems()
                     @* Sentinel is outside the grid so it spans the full scroll-container
                        width regardless of the column count. *@
@@ -202,7 +203,7 @@
             else
             {
                 @* Regular pagination or ShowLoadMoreButton mode. *@
-                <div role="region" aria-live="polite">
+                <div role="region" aria-live="polite" data-bb-live-content>
                     @RenderItems()
                 </div>
 

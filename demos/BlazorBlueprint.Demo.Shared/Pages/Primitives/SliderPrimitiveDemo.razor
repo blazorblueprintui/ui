@@ -24,6 +24,7 @@
                 <BlazorBlueprint.Primitives.Slider.BbSlider
                     @bind-Value="sliderValue"
                     Min="0" Max="100" Step="1"
+                    AriaLabel="Volume"
                     style="position: relative; display: flex; width: 100%; touch-action: none; user-select: none; align-items: center; height: 20px; cursor: pointer;">
                     <BlazorBlueprint.Primitives.Slider.BbSliderTrack
                         style="position: relative; height: 8px; width: 100%; overflow: hidden; border-radius: 9999px; background-color: var(--secondary);">
@@ -51,6 +52,7 @@
                 <BlazorBlueprint.Primitives.Slider.BbSlider
                     @bind-Value="temperatureValue"
                     Min="0" Max="40" Step="0.5"
+                    AriaLabel="Temperature"
                     style="position: relative; display: flex; width: 100%; touch-action: none; user-select: none; align-items: center; height: 20px; cursor: pointer;">
                     <BlazorBlueprint.Primitives.Slider.BbSliderTrack
                         style="position: relative; height: 8px; width: 100%; overflow: hidden; border-radius: 9999px; background-color: var(--secondary);">
@@ -77,6 +79,7 @@
             <div class="rounded-lg border bg-card p-6">
                 <BlazorBlueprint.Primitives.Slider.BbSlider
                     Value="30" Disabled="true"
+                    AriaLabel="Locked volume"
                     style="position: relative; display: flex; width: 100%; touch-action: none; user-select: none; align-items: center; height: 20px; opacity: 0.5; cursor: not-allowed;">
                     <BlazorBlueprint.Primitives.Slider.BbSliderTrack
                         style="position: relative; height: 8px; width: 100%; overflow: hidden; border-radius: 9999px; background-color: var(--secondary);">
@@ -151,6 +154,12 @@
                 </ApiParameter>
                 <ApiParameter Name="Orientation" Type="SliderOrientation" Default="SliderOrientation.Horizontal">
                     Orientation of the slider. Affects keyboard navigation and layout.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabel" Type="string?">
+                    The accessible name of the slider, applied to the thumb.
+                </ApiParameter>
+                <ApiParameter Since="v4.4" Name="AriaLabelledBy" Type="string?">
+                    The <code>id</code> of the element that names the slider, such as a visible heading. Wins over <code>AriaLabel</code>.
                 </ApiParameter>
                 <ApiParameter Name="AdditionalAttributes" Type="Dictionary&lt;string, object&gt;?">
                     Additional HTML attributes applied to the root <code>&lt;div&gt;</code> element (e.g. <code>data-testid</code>, <code>aria-label</code>).

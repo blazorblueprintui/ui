@@ -51,16 +51,29 @@ To test an already running fixture, set `BB_STATE_CHANGES_URL`. The fixture proj
 
 ## Accessibility audit
 
-`npm run test:a11y` checks the Server demo in Chromium, so only that host needs to be running. It has two parts:
+`npm run test:a11y` checks the Server demo in Chromium, so only that host needs to be running. It has three parts:
 
 - `a11y-axe.checks.mjs` runs axe-core with the WCAG 2.0, 2.1 and 2.2 A and AA tags on every component, primitive and chart demo. The routes are read from the demo pages' `@page` directives, so new demos are included automatically. Each page is scanned inside `#main-content`; the header and sidebar are scanned once on their own.
 - `a11y-keyboard.checks.mjs` drives Dialog, AlertDialog, Sheet, Popover, DropdownMenu, ContextMenu, Menubar, NavigationMenu, Select, Combobox, Tabs, Accordion, DatePicker, DataGrid and Tooltip with Tab, Shift+Tab, Enter, Space, Escape and the arrow keys. It checks that focus is visible, moves into overlays, stays inside modals and returns to the trigger on close. Each scenario runs with and without `prefers-reduced-motion: reduce`.
+- `a11y-forced-colors.checks.mjs` emulates Windows High Contrast (`forced-colors: active`). It tabs through a sample of demos and moves the highlight in Select, Combobox, MultiSelect and DropdownMenu, and changes the state of controls such as Switch, Tabs and Slider. It compares screenshots, so an outline that is clipped or sits on an invisible element counts as missing. Controls that share a tag, role and class list are compared once per page. Its findings are listed with the keyboard ones.
 
-By default the audit runs in report mode: findings are written to `test-results/a11y/report.md` and `report.json`, and the tests pass. Set `BB_A11Y_MODE=enforce` to fail any test with a finding. A test still fails in report mode if a demo element it drives is missing.
+Findings are always written to `test-results/a11y/report.md` and `report.json`. `BB_A11Y_MODE` decides what else happens:
+
+| Mode | Result |
+|------|--------|
+| `report` (default) | Findings do not fail a test. |
+| `baseline` | Fails on a finding that is not in `a11y-baseline.json`. This is what CI runs. |
+| `update` | Rewrites the baseline entries of the pages that ran. |
+| `enforce` | Fails on any finding. |
+
+A test fails in every mode if a demo element it drives is missing.
 
 ```sh
 npm run test:a11y
-BB_A11Y_MODE=enforce npm run test:a11y
+BB_A11Y_MODE=baseline npm run test:a11y
+BB_A11Y_MODE=update npm run test:a11y -- --grep "/components/dialog"
 ```
+
+`a11y-baseline.json` lists the findings that were already there when the audit joined CI. For axe it holds a count of elements per page and rule, so replacing one broken element with another is not caught; for the keyboard pass it holds each failed check. When CI reports a new finding, fix it rather than adding it. When it reports a fixed one, run `update` for that page and commit the smaller baseline. Adding another example with an already listed problem to a demo page also raises its count: fix the example if you can, otherwise update the baseline and say why in the pull request.
 
 `BB_SERVER_URL` and `BB_CHROMIUM_CHANNEL` apply as above.

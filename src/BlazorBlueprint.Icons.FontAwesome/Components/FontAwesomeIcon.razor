@@ -8,7 +8,8 @@
         viewBox="@ViewBox"
         fill="@Color"
         class="@CssClass"
-        role="img"
+        role="@Role"
+        aria-hidden="@AriaHidden"
         aria-label="@AriaLabel"
         @attributes="AdditionalAttributes">
         @((MarkupString)SvgBody)
@@ -16,6 +17,11 @@
 }
 else
 {
-    @* Fallback for missing icons *@
-    <span class="bb:text-destructive" role="alert" aria-label="Icon not found: @Name (@Variant)">⚠️</span>
+    @* Fallback for missing icons. The title is for the developer: a missing icon is not news to a screen reader. *@
+    <span class="bb:text-destructive"
+          role="@Role"
+          aria-hidden="@AriaHidden"
+          aria-label="@AriaLabel"
+          title="Icon not found: @Name (@Variant)"
+          @attributes="AdditionalAttributes">⚠️</span>
 }

@@ -13,6 +13,8 @@
     Step="@Step"
     Disabled="@Disabled"
     Orientation="@MappedOrientation"
+    AriaLabel="@AriaLabel"
+    AriaLabelledBy="@AriaLabelledBy"
     class="@CssClass"
     @attributes="AdditionalAttributes">
     <BlazorBlueprint.Primitives.Slider.BbSliderTrack class="@ComputedTrackClass">
@@ -45,6 +47,19 @@
 
     [Parameter]
     public SliderOrientation Orientation { get; set; } = SliderOrientation.Horizontal;
+
+    /// <summary>
+    /// The accessible name of the slider, applied to the thumb, which carries the slider role.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabel { get; set; }
+
+    /// <summary>
+    /// The <c>id</c> of the element that names the slider, such as a visible heading or label.
+    /// It wins over <see cref="AriaLabel"/>.
+    /// </summary>
+    [Parameter]
+    public string? AriaLabelledBy { get; set; }
 
     [Parameter]
     public string? Class { get; set; }
@@ -89,16 +104,16 @@
 
     private string ComputedTrackClass => ClassNames.cn(
         IsVertical
-            ? "bb:relative bb:w-2 bb:h-full bb:grow bb:overflow-hidden bb:rounded-full bb:bg-secondary"
-            : "bb:relative bb:h-2 bb:w-full bb:grow bb:overflow-hidden bb:rounded-full bb:bg-secondary",
+            ? "bb:relative bb:w-2 bb:h-full bb:grow bb:overflow-hidden bb:rounded-full bb:bg-secondary bb:forced-colors:border"
+            : "bb:relative bb:h-2 bb:w-full bb:grow bb:overflow-hidden bb:rounded-full bb:bg-secondary bb:forced-colors:border",
         TrackClass
     );
 
     // The primitive sets only the length of the fill (height when vertical, width otherwise), so the
     // styled layer pins the fill to the edge it grows from.
     private string ComputedIndicatorClass => IsVertical
-        ? "bb:absolute bb:bottom-0 bb:w-full bb:bg-primary"
-        : "bb:absolute bb:start-0 bb:h-full bb:bg-primary";
+        ? "bb:absolute bb:bottom-0 bb:w-full bb:bg-primary bb:forced-colors:bg-[Highlight]!"
+        : "bb:absolute bb:start-0 bb:h-full bb:bg-primary bb:forced-colors:bg-[Highlight]!";
 
     private string ComputedThumbClass => ClassNames.cn(
         "bb:absolute bb:block bb:h-5 bb:w-5 bb:rounded-full bb:border-2 bb:border-primary bb:bg-background bb:ring-offset-background bb:transition-colors",

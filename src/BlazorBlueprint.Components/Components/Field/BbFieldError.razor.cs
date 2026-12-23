@@ -19,6 +19,8 @@ namespace BlazorBlueprint.Components;
 /// - Custom error content via ChildContent
 /// - Destructive color styling for visibility
 /// - Support for aria-describedby association with inputs
+/// - Announced by screen readers when it appears (role="alert"); pass role="status" for a
+///   quieter announcement
 /// - Automatic rendering only when errors are present
 /// </para>
 /// </remarks>
@@ -80,6 +82,18 @@ public partial class BbFieldError : ComponentBase
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// Set by a parent that announces the same errors itself, so they are not read out twice.
+    /// </summary>
+    [CascadingParameter(Name = AnnouncedElsewhereName)]
+    private bool AnnouncedElsewhere { get; set; }
+
+    internal const string AnnouncedElsewhereName = "FieldErrorsAnnouncedElsewhere";
+
+    // An alert is read out when it is added to the page or its text changes, and not when a
+    // re-render leaves it as it was.
+    private string? Role => AnnouncedElsewhere ? null : "alert";
 
     /// <summary>
     /// Gets the computed CSS classes for the error element.

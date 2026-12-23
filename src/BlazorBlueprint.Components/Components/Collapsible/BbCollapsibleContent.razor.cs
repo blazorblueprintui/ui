@@ -111,5 +111,9 @@ public partial class BbCollapsibleContent : ComponentBase
     private string? CssClass => ClassNames.cn(Class);
 
     private static string GridCssClass =>
-        "bb:grid bb:grid-rows-[0fr] bb:transition-[grid-template-rows] bb:duration-200 bb:ease-out bb:data-[state=open]:grid-rows-[1fr]";
+        "bb:grid bb:grid-rows-[0fr] bb:transition-[grid-template-rows] bb:duration-200 bb:ease-out bb:data-[state=open]:grid-rows-[1fr] " +
+        // Zero height alone leaves the closed content focusable and readable. Only the closed state is
+        // set, since visibility: visible on an open panel would show it through a closed parent.
+        // Visibility is animated only while closing, so content can take focus as soon as it opens.
+        "bb:data-[state=closed]:invisible bb:data-[state=closed]:transition-[grid-template-rows,visibility]";
 }

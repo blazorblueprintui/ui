@@ -226,7 +226,7 @@ public partial class BbSwitch : ComponentBase
             _ => "bb:h-6 bb:w-11"
         },
         // Checked state styling
-        Checked ? "bb:bg-primary" : "bb:bg-input",
+        Checked ? "bb:bg-primary bb:forced-colors:bg-[Highlight]!" : "bb:bg-input",
         // Custom classes (if provided)
         Class
     );
@@ -260,6 +260,7 @@ public partial class BbSwitch : ComponentBase
             return ClassNames.cn(
                 // Base thumb styles
                 "bb:pointer-events-none bb:block bb:rounded-full bb:bg-background bb:shadow-lg bb:ring-0 bb:transition-transform",
+                Checked ? "bb:forced-colors:bg-[HighlightText]!" : "bb:forced-colors:bg-[CanvasText]!",
                 // Size and translation
                 thumbSize,
                 translateX,

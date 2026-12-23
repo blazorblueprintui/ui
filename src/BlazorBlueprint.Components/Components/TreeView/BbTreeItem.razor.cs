@@ -131,7 +131,7 @@ public partial class BbTreeItem : ComponentBase
                 nodeCssClass = ClassNames.cn(
                     "bb:group/treeitem bb:flex bb:items-center bb:gap-1.5 bb:py-1 bb:px-2 bb:rounded-md bb:cursor-pointer bb:select-none",
                     "bb:hover:bg-accent/50 bb:transition-colors",
-                    IsSelected ? "bb:bg-accent bb:text-accent-foreground" : "bb:text-foreground",
+                    IsSelected ? "bb-selected bb:bg-accent bb:text-accent-foreground" : "bb:text-foreground",
                     Disabled ? "bb:opacity-50 bb:cursor-not-allowed" : null,
                     Class
                 );

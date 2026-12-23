@@ -11,8 +11,16 @@
 @code {
     private TooltipContext _context = new();
     private UseControllableState<bool> _state = null!;
-    private System.Timers.Timer? _showTimer;
-    private System.Timers.Timer? _hideTimer;
+
+    /// <summary>
+    /// How long a tooltip outlives the pointer leaving its trigger, so the pointer can cross the
+    /// gap and land on the tooltip. Matches the hover card.
+    /// </summary>
+    private const int PointerGraceMilliseconds = 300;
+
+    /// <summary>The open or close still waiting for its delay, if any.</summary>
+    private CancellationTokenSource? _pending;
+    private bool _pendingOpen;
     private bool _disposed;
     private bool _deprecationWarningLogged;
 
@@ -65,8 +73,13 @@
     public int DelayDuration { get; set; } = 700;
 
     /// <summary>
-    /// The delay in milliseconds before hiding the tooltip after mouse leaves. Default is 0ms (immediate).
+    /// The delay in milliseconds before hiding the tooltip once the trigger loses focus or the
+    /// pointer. Default is 0ms.
     /// </summary>
+    /// <remarks>
+    /// After the pointer leaves, the tooltip always stays for at least 300ms so the pointer can
+    /// move onto it, and it stays open while the pointer is there. Escape hides it at once.
+    /// </remarks>
     [Parameter]
     public int HideDelay { get; set; } = 0;
 
@@ -92,11 +105,13 @@
 
         // Subscribe to context state changes
         _context.OnStateChanged += HandleContextStateChanged;
+        _context.PendingCloseCancelled += CancelPendingClose;
+        _context.DismissAsync = () => ApplyAsync(false);
 
         // If initial state is open, apply it with delay
         if (_state.Value)
         {
-            _ = SetOpenWithDelayAsync(true);
+            _ = ApplyAfterDelayAsync(true, DelayDuration);
         }
     }
 
@@ -131,10 +146,10 @@
         // capture the intent and reset state immediately to prevent premature rendering
         var intentOpen = _context.State.IsOpen;
 
-        // If closing and we have a pending show timer, cancel it immediately
-        if (!intentOpen && _showTimer != null)
+        // If closing while the tooltip is still waiting to open, there is nothing to close
+        if (!intentOpen && _pending is not null && _pendingOpen)
         {
-            CancelTimers();
+            CancelPending();
             return;
         }
 
@@ -143,101 +158,89 @@
             // Reset context state immediately (delay will update it later)
             _context.State.IsOpen = _state.Value;
 
-            // Apply delay before actually opening/closing
-            _ = SetOpenWithDelayAsync(intentOpen);
+            var delay = intentOpen ? DelayDuration
+                : _context.IsClosingFromPointer ? Math.Max(HideDelay, PointerGraceMilliseconds)
+                : HideDelay;
+            _ = ApplyAfterDelayAsync(intentOpen, delay);
         }
     }
 
-    private async Task SetOpenWithDelayAsync(bool open)
+    private async Task ApplyAfterDelayAsync(bool open, int delay)
     {
-        // Cancel any pending timers
-        CancelTimers();
+        CancelPending();
 
-        if (open)
+        if (delay <= 0)
         {
-            // Apply delay for showing
-            if (DelayDuration > 0)
-            {
-                _showTimer = new System.Timers.Timer(DelayDuration);
-                _showTimer.Elapsed += async (sender, e) =>
-                {
-                    await InvokeAsync(async () =>
-                    {
-                        // Update both state and context
-                        _context.State.IsOpen = true;
-                        await _state.SetValueAsync(true);
-                        StateHasChanged();
-                    });
-
-                    _showTimer?.Dispose();
-                    _showTimer = null;
-                };
-                _showTimer.AutoReset = false;
-                _showTimer.Start();
-            }
-            else
-            {
-                // Show immediately
-                _context.State.IsOpen = true;
-                await _state.SetValueAsync(true);
-                StateHasChanged();
-            }
+            await ApplyAsync(open);
+            return;
         }
-        else
-        {
-            // Apply hide delay if configured
-            if (HideDelay > 0)
-            {
-                _hideTimer = new System.Timers.Timer(HideDelay);
-                _hideTimer.Elapsed += async (sender, e) =>
-                {
-                    await InvokeAsync(async () =>
-                    {
-                        // Update both state and context
-                        _context.State.IsOpen = false;
-                        await _state.SetValueAsync(false);
-                        StateHasChanged();
-                    });
 
-                    _hideTimer?.Dispose();
-                    _hideTimer = null;
-                };
-                _hideTimer.AutoReset = false;
-                _hideTimer.Start();
-            }
-            else
+        using var pending = new CancellationTokenSource();
+        _pending = pending;
+        _pendingOpen = open;
+
+        try
+        {
+            await Task.Delay(delay, pending.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            return;
+        }
+
+        await InvokeAsync(async () =>
+        {
+            // Checked again here: the pointer may have come back while this waited its turn.
+            if (ReferenceEquals(_pending, pending))
             {
-                // Hide immediately
-                _context.State.IsOpen = false;
-                await _state.SetValueAsync(false);
-                StateHasChanged();
+                _pending = null;
+                await ApplyAsync(open);
             }
+        });
+    }
+
+    private async Task ApplyAsync(bool open)
+    {
+        CancelPending();
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (!open)
+        {
+            // The content goes away without a mouseleave of its own
+            _context.IsPointerOverContent = false;
+        }
+
+        // Update both state and context
+        _context.State.IsOpen = open;
+        await _state.SetValueAsync(open);
+        StateHasChanged();
+    }
+
+    private void CancelPendingClose()
+    {
+        if (!_pendingOpen)
+        {
+            CancelPending();
         }
     }
 
-    private void CancelTimers()
+    private void CancelPending()
     {
-        if (_showTimer != null)
-        {
-            _showTimer.Stop();
-            _showTimer.Dispose();
-            _showTimer = null;
-        }
-
-        if (_hideTimer != null)
-        {
-            _hideTimer.Stop();
-            _hideTimer.Dispose();
-            _hideTimer = null;
-        }
+        var pending = _pending;
+        _pending = null;
+        pending?.Cancel();
     }
 
     public void Dispose()
     {
         if (!_disposed)
         {
-            CancelTimers();
+            CancelPending();
             _context.OnStateChanged -= HandleContextStateChanged;
+            _context.PendingCloseCancelled -= CancelPendingClose;
             _disposed = true;
         }
     }

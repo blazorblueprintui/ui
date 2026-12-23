@@ -52,6 +52,27 @@ public class FocusManager : IFocusManager, IAsyncDisposable
     };
 
     /// <inheritdoc />
+    public async Task ReleaseTrap(
+        IAsyncDisposable trap,
+        bool returnFocus,
+        ElementReference? fallbackElement = null)
+    {
+        ArgumentNullException.ThrowIfNull(trap);
+
+        if (trap is FocusTrapHandle handle)
+        {
+            await handle.ReleaseAsync(returnFocus, fallbackElement);
+            return;
+        }
+
+        await trap.DisposeAsync();
+        if (returnFocus)
+        {
+            await RestoreFocus(fallbackElement);
+        }
+    }
+
+    /// <inheritdoc />
     public async Task RestoreFocus(ElementReference? previousElement)
     {
         if (previousElement.HasValue)
@@ -107,6 +128,20 @@ public class FocusManager : IFocusManager, IAsyncDisposable
         public FocusTrapHandle(IJSObjectReference cleanupFunction)
         {
             _cleanupFunction = cleanupFunction;
+        }
+
+        public async Task ReleaseAsync(bool returnFocus, ElementReference? fallbackElement)
+        {
+            try
+            {
+                // An uncaptured ElementReference has no id, and cannot be sent to JavaScript.
+                await _cleanupFunction.InvokeVoidAsync(
+                    "release", returnFocus, fallbackElement is { Id: not null } ? fallbackElement : null);
+            }
+            catch
+            {
+                // Cleanup function may already be disposed
+            }
         }
 
         public async ValueTask DisposeAsync()

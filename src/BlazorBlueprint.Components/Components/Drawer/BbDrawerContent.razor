@@ -20,6 +20,8 @@
          data-state="open"
          role="dialog"
          aria-modal="true"
+         aria-labelledby="@LabelledBy"
+         aria-describedby="@Context.DescriptionId"
          tabindex="-1"
          @attributes="AdditionalAttributes" style="@MergedSnapStyle">
         @if (ShowHandle)
@@ -99,6 +101,7 @@
 
     private ElementReference _contentRef;
     private IAsyncDisposable? _focusTrap;
+    private int _trapVersion;
     private IJSObjectReference? _portalModule;
     private IJSObjectReference? _scrollLockCleanup;
     private IJSObjectReference? _escapeModule;
@@ -106,6 +109,7 @@
     private string _instanceId = Guid.NewGuid().ToString("N");
     private bool _isInitialized;
     private bool _disposed;
+    private BbDrawer? labelSource;
     private IJSObjectReference? snapModule;
     private string? lastSnapConfiguration;
     private bool HasSnapPoints => Context?.SnapPoints.Count > 0;
@@ -129,6 +133,23 @@
         }
     }
 
+    // aria-labelledby beats aria-label, so a name given on the drawer itself has to switch it off.
+    private string? LabelledBy =>
+        AdditionalAttributes?.ContainsKey("aria-label") == true ? null : Context?.TitleId;
+
+    protected override void OnParametersSet()
+    {
+        if (ReferenceEquals(labelSource, Context)) { return; }
+        labelSource?.LabelsChanged -= HandleLabelsChanged;
+        labelSource = Context;
+        labelSource?.LabelsChanged += HandleLabelsChanged;
+    }
+
+    private void HandleLabelsChanged()
+    {
+        if (!_disposed) { _ = InvokeAsync(StateHasChanged); }
+    }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (Context?.IsOpen == true && !_isInitialized)
@@ -140,7 +161,18 @@
             {
                 try
                 {
-                    _focusTrap = await FocusManager.TrapFocus(_contentRef, InitialFocus, InitialFocusElement);
+                    var version = ++_trapVersion;
+                    var trap = await FocusManager.TrapFocus(_contentRef, InitialFocus, InitialFocusElement);
+                    if (version == _trapVersion)
+                    {
+                        _focusTrap = trap;
+                    }
+                    else
+                    {
+                        // Closed while the trap was being set up. It hides the page behind it, so
+                        // it must not be left open.
+                        await FocusManager.ReleaseTrap(trap, returnFocus: Context?.IsOpen != true, Context?.TriggerElement);
+                    }
                 }
                 catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
                 {
@@ -188,10 +220,12 @@
         }
         else if (Context?.IsOpen != true && _isInitialized)
         {
+            var trapped = _focusTrap is not null;
             await CleanupAsync();
-            // Only an intentional close restores focus. Disposal during navigation must not
-            // move focus back into the page being removed, and the trap must be released first.
-            await FocusManager.RestoreFocus(Context?.TriggerElement);
+            if (!trapped)
+            {
+                await FocusManager.RestoreFocus(Context?.TriggerElement);
+            }
         }
         await ConfigureSnapsAsync();
     }
@@ -250,18 +284,20 @@
             try { await snapModule.InvokeVoidAsync("dispose", _contentRef); }
             catch (Exception ex) when (ex is JSDisconnectedException or JSException or TaskCanceledException or ObjectDisposedException) { }
         }
-        // Dispose focus trap
-        if (_focusTrap != null)
+        // Only an intentional close returns focus. Disposal during navigation must not move focus
+        // back into the page being removed.
+        _trapVersion++;
+        if (_focusTrap is { } trap)
         {
+            _focusTrap = null;
             try
             {
-                await _focusTrap.DisposeAsync();
+                await FocusManager.ReleaseTrap(trap, returnFocus: Context?.IsOpen != true, Context?.TriggerElement);
             }
             catch
             {
                 // Ignore disposal errors
             }
-            _focusTrap = null;
         }
 
         // Unlock body scroll
@@ -300,6 +336,7 @@
     public async ValueTask DisposeAsync()
     {
         _disposed = true;
+        labelSource?.LabelsChanged -= HandleLabelsChanged;
         GC.SuppressFinalize(this);
 
         await CleanupAsync();

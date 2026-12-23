@@ -632,8 +632,8 @@ public partial class BbFormWizard : ComponentBase
         "bb:flex bb:h-8 bb:w-8 bb:shrink-0 bb:items-center bb:justify-center bb:rounded-full bb:border-2 bb:text-sm bb:font-medium bb:transition-colors",
         state switch
         {
-            WizardStepState.Active => "bb:border-primary bb:bg-primary bb:text-primary-foreground",
-            WizardStepState.Completed => "bb:border-primary bb:bg-primary bb:text-primary-foreground",
+            WizardStepState.Active => "bb-selected bb:border-primary bb:bg-primary bb:text-primary-foreground",
+            WizardStepState.Completed => "bb-selected bb:border-primary bb:bg-primary bb:text-primary-foreground",
             WizardStepState.Invalid => "bb:border-destructive bb:bg-destructive bb:text-destructive-foreground",
             WizardStepState.Skipped => "bb:border-muted-foreground/50 bb:text-muted-foreground",
             _ => "bb:border-muted-foreground/25 bb:text-muted-foreground"
@@ -661,13 +661,13 @@ public partial class BbFormWizard : ComponentBase
         {
             return ClassNames.cn(
                 "bb:flex-1 bb:mx-2 bb:mt-4 bb:transition-colors",
-                state == WizardStepState.Completed ? "bb:h-0.5 bb:bg-primary" : "bb:h-0.5 bb:bg-border"
+                state == WizardStepState.Completed ? "bb:h-0.5 bb:bg-primary bb:forced-colors:bg-[Highlight]!" : "bb:h-0.5 bb:bg-border bb:forced-colors:bg-[CanvasText]!"
             );
         }
 
         return ClassNames.cn(
             "bb:transition-colors bb:ms-[15px]",
-            state == WizardStepState.Completed ? "bb:w-0.5 bb:h-8 bb:bg-primary" : "bb:w-0.5 bb:h-8 bb:bg-border"
+            state == WizardStepState.Completed ? "bb:w-0.5 bb:h-8 bb:bg-primary bb:forced-colors:bg-[Highlight]!" : "bb:w-0.5 bb:h-8 bb:bg-border bb:forced-colors:bg-[CanvasText]!"
         );
     }
 }

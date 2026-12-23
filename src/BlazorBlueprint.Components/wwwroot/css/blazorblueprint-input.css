@@ -652,6 +652,11 @@
     transition-timing-function: var(--tw-ease, var(--bb-default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--bb-default-transition-duration));
   }
+
+  /* A closing panel stays visible until it has collapsed. */
+  .bb\:data-\[state\=closed\]\:transition-\[grid-template-rows\,visibility\][data-state="closed"] {
+    transition-property: grid-template-rows, visibility;
+  }
 }
 
 /* AspectRatio component - content wrapper fills parent and children fill wrapper */
@@ -968,6 +973,10 @@
 /* Global animation disable — add class="bb-no-animate" to <html> to turn off
    transitions and decorative animations.
 
+   Transitions get 0s, not a tiny duration: every element has `transition-property: all` by
+   default, so any duration above zero makes `visibility` transition too. An overlay is then still
+   hidden at the moment it is revealed, and cannot take focus.
+
    Looping status indicators are exempt: spinners (.animate-spin) and pulse
    (.animate-pulse) communicate ongoing work, not decoration, so freezing them
    would misrepresent state. Both BB's prefixed form and a consumer's bare form
@@ -978,21 +987,77 @@
   .bb-no-animate *:not(.animate-spin, .bb\:animate-spin, .animate-pulse, .bb\:animate-pulse, .bb-animate-keep)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
 
 } /* end @layer bb */
 
 /* Accessibility — respect user's reduced-motion preference.
-   Left UNLAYERED on purpose so it cannot be defeated by any layered rule. */
+   Left UNLAYERED on purpose so it cannot be defeated by any layered rule.
+   Transitions get 0s for the reason given at .bb-no-animate. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+  }
+}
+
+/* Accessibility — forced colours (Windows High Contrast). That mode removes box-shadow and replaces
+   backgrounds, which is how components show focus (rings) and the highlighted option (accent), so
+   both get an outline. Left UNLAYERED so it beats every outline-none utility; an app's own
+   unlayered outline can still replace it. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  [role="option"]:is([data-focused="true"], [data-active="true"]) {
+    outline: 2px solid Highlight;
+  }
+
+  /* These fill or sit in a box that scrolls or clips, so the outline goes inside their edge. */
+  :is([role="option"], [role="listbox"], [role="tabpanel"], [role^="menuitem"], [role="row"], [role="gridcell"], pre, textarea, input:not([type="checkbox"], [type="radio"])) {
+    outline-offset: -2px;
+  }
+
+  /* Selected and pressed controls are otherwise marked only by a background. `bb-selected` is for
+     the ones with no ARIA state to match. The class test leaves an app's own controls alone. Small
+     solid parts (Switch thumb, Slider fill) use forced-colors: utilities instead, important because
+     a stylesheet loaded later (PdfViewer) repeats the plain ones they replace. */
+  .bb-selected,
+  [class*="bb:"]:is(
+    [role="tab"][aria-selected="true"],
+    [role="gridcell"][aria-selected="true"],
+    [aria-pressed="true"],
+    [data-state="on"],
+    a[aria-current="page"],
+    button[aria-current="page"]
+  ) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+
+    & * {
+      background-color: transparent;
+      color: inherit;
+    }
+
+    /* Highlight on Highlight would hide the focus outline. */
+    &:focus-visible,
+    & :focus-visible {
+      outline-color: HighlightText;
+      outline-offset: -4px;
+    }
+  }
+
+  /* A row can hold anything, so it gets an edge rather than a fill. */
+  tr[class*="bb:"][aria-selected="true"] > :first-child {
+    border-inline-start: 4px solid Highlight;
   }
 }
 

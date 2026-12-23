@@ -115,9 +115,9 @@ else
         AriaControls = ParentTriggerContext?.AriaControls,
         OnKeyDown = ParentTriggerContext?.OnKeyDown,
         OnMouseEnter = () => Context.Open(_asChildTriggerRef),
-        OnMouseLeave = () => Context.Close(),
+        OnMouseLeave = () => Context.CloseFromPointer(),
         OnFocus = () => Context.Open(_asChildTriggerRef),
-        OnBlur = () => Context.Close(),
+        OnBlur = () => Context.CloseFromBlur(),
         SetTriggerElement = (el) =>
         {
             _asChildTriggerRef = el;
@@ -139,8 +139,8 @@ else
 
     private async Task HandleMouseLeave(MouseEventArgs args)
     {
-        // Close tooltip
-        Context.Close();
+        // Close tooltip, unless the pointer is on its way to the content
+        Context.CloseFromPointer();
 
         // Invoke custom handler if provided
         if (OnMouseLeave.HasDelegate)
@@ -158,7 +158,7 @@ else
     private void HandleBlur(FocusEventArgs args)
     {
         // Close tooltip on blur
-        Context.Close();
+        Context.CloseFromBlur();
     }
 
     protected override void OnInitialized()

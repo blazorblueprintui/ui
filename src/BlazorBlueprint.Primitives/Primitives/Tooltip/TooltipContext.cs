@@ -64,6 +64,8 @@ public class TooltipContext : PrimitiveContextWithEvents<TooltipState>
     /// <param name="triggerElement">Optional trigger element reference for positioning.</param>
     public void Open(ElementReference? triggerElement = null)
     {
+        CancelPendingClose();
+
         UpdateState(state =>
         {
             // Store trigger element but don't change IsOpen yet
@@ -84,6 +86,52 @@ public class TooltipContext : PrimitiveContextWithEvents<TooltipState>
     // Signal close intent - this will trigger the delay logic in Tooltip component
     public void Close() =>
         UpdateState(state => state.IsOpen = false);
+
+    /// <summary>
+    /// Raised when the pointer comes back to the trigger, or reaches the content, before a delayed
+    /// close has happened.
+    /// </summary>
+    internal event Action? PendingCloseCancelled;
+
+    /// <summary>Closes the tooltip at once, whatever the hide delay.</summary>
+    internal Func<Task>? DismissAsync { get; set; }
+
+    /// <summary>
+    /// Whether the pointer is on the content. Losing focus does not close the tooltip then: a
+    /// click to select its text takes focus off the trigger.
+    /// </summary>
+    internal bool IsPointerOverContent { get; set; }
+
+    /// <summary>True while a close asked for by the pointer leaving is being handled.</summary>
+    internal bool IsClosingFromPointer { get; private set; }
+
+    internal void CancelPendingClose() => PendingCloseCancelled?.Invoke();
+
+    /// <summary>
+    /// Signals that the pointer left the trigger or the content, which leaves time for it to
+    /// reach the other one.
+    /// </summary>
+    internal void CloseFromPointer()
+    {
+        IsClosingFromPointer = true;
+        try
+        {
+            Close();
+        }
+        finally
+        {
+            IsClosingFromPointer = false;
+        }
+    }
+
+    /// <summary>Signals that the trigger lost focus.</summary>
+    internal void CloseFromBlur()
+    {
+        if (!IsPointerOverContent)
+        {
+            Close();
+        }
+    }
 
     /// <summary>
     /// Sets the placement for the tooltip.

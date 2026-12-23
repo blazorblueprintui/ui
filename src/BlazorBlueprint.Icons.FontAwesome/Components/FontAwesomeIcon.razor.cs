@@ -46,8 +46,9 @@ public partial class FontAwesomeIcon : ComponentBase
     public string? Class { get; set; }
 
     /// <summary>
-    /// ARIA label for accessibility (screen readers).
-    /// Recommended for icon-only buttons.
+    /// The icon's accessible name. Set it when the icon carries meaning that no text beside it
+    /// gives, such as the only content of a button. Without it the icon is decorative and hidden
+    /// from screen readers.
     /// </summary>
     [Parameter]
     public string? AriaLabel { get; set; }
@@ -57,6 +58,24 @@ public partial class FontAwesomeIcon : ComponentBase
     /// </summary>
     [Parameter(CaptureUnmatchedValues = true)]
     public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    /// <summary>
+    /// Whether the icon has an accessible name, from <see cref="AriaLabel"/> or a naming attribute.
+    /// Without one it is decorative and hidden from screen readers, which would otherwise announce
+    /// an unnamed image.
+    /// </summary>
+    private bool IsLabelled =>
+        !string.IsNullOrWhiteSpace(AriaLabel) ||
+        HasAttribute("aria-label") || HasAttribute("aria-labelledby") || HasAttribute("title");
+
+    private string? Role => IsLabelled ? "img" : null;
+
+    private string? AriaHidden => IsLabelled ? null : "true";
+
+    private bool HasAttribute(string name) =>
+        AdditionalAttributes is not null &&
+        AdditionalAttributes.TryGetValue(name, out var value) &&
+        !string.IsNullOrWhiteSpace(value?.ToString());
 
     private const int DefaultSize = 16;
 

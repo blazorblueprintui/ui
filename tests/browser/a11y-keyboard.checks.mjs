@@ -121,7 +121,7 @@ async function closesWith(page, { check }, { dialog, trigger, name, how, steps }
     }
 }
 
-// Dialog, AlertDialog and Sheet. `escape: false` is for AlertDialog, which documents that Escape does not close it.
+// Dialog, AlertDialog, Sheet and Drawer. `escape: false` is for AlertDialog, which documents that Escape does not close it.
 async function modal(page, audit, { trigger, name, at, close, escape = true }) {
     const { check } = audit;
     const dialog = page.getByRole(name === "alert dialog" ? "alertdialog" : "dialog");
@@ -136,6 +136,9 @@ async function modal(page, audit, { trigger, name, at, close, escape = true }) {
     }
     await check(`Focus moves into the ${name} when it opens`, "serious", `${at}, press Enter.`, () =>
         until(page, () => holdsFocus(dialog), `Focus stayed outside the ${name}`),
+    );
+    await check(`The page behind the ${name} is hidden from screen readers`, "serious", `${at}, press Enter, then read on with a screen reader.`, () =>
+        until(page, async () => (await page.getByRole("heading", { level: 1 }).count()) === 0, "The page heading can still be reached"),
     );
     await check(`Tab keeps focus inside the ${name}`, "serious", `${at}, press Enter, then Tab repeatedly.`, () =>
         trapped(page, dialog, "Tab", `the ${name}`),
@@ -223,6 +226,11 @@ const scenarios = {
     async sheet(page, audit) {
         const trigger = example(page, "Side: Right (Default)", page.getByRole("button", { name: "Open Sheet", exact: true }));
         await modal(page, audit, { trigger, name: "sheet", at: "Tab to “Open Sheet” (Side: Right)", close: "Close" });
+    },
+
+    async drawer(page, audit) {
+        const trigger = example(page, "Basic Example", page.getByRole("button", { name: "Open Drawer", exact: true }));
+        await modal(page, audit, { trigger, name: "drawer", at: "Tab to “Open Drawer” (Basic Example)", close: "Cancel" });
     },
 
     async popover(page, audit) {
@@ -431,7 +439,7 @@ const scenarios = {
             return;
         }
         const searching = await check("Focus moves to the search box when the list opens", "serious", `${at}, press Enter.`, () =>
-            until(page, () => inPage(content, (el) => el.contains(document.activeElement) && document.activeElement.tagName === "INPUT"), "The search box is not focused, so typing and arrow keys do nothing"),
+            until(page, () => inPage(content, (el) => document.activeElement.tagName === "INPUT" && el.closest("[data-portal-id]").contains(document.activeElement)), "The search box is not focused, so typing and arrow keys do nothing"),
         );
         if (searching) {
             const all = await options.count();
@@ -621,6 +629,33 @@ const scenarios = {
         );
     },
 
+    async "radio-group"(page, audit) {
+        const { check } = audit;
+        const at = "Count the Tab stops in each radio group.";
+        const stops = () => page.locator('#main-content [role="radiogroup"]').evaluateAll((groups) =>
+            groups.map((group) => {
+                const radios = [...group.querySelectorAll('[role="radio"]')].filter((radio) => !radio.disabled);
+                return { name: group.getAttribute("aria-label"), enabled: radios.length, stops: radios.filter((radio) => radio.tabIndex >= 0).length };
+            }),
+        );
+        await check("Each radio group has one Tab stop", "critical", at, async () => {
+            const wrong = (await stops()).filter((group) => group.stops !== (group.enabled ? 1 : 0));
+            if (wrong.length) {
+                throw new Error(wrong.map((group) => `"${group.name}" has ${group.stops}`).join(", "));
+            }
+        });
+
+        const group = page.getByRole("radiogroup", { name: "Choose notification preference" });
+        const radio = (name) => group.getByRole("radio", { name, exact: true });
+        const empty = "Tab to the group with nothing selected (Form Integration)";
+        await tabTo(page, radio("Email"));
+        await page.keyboard.press("ArrowDown");
+        await check("Arrow Down moves on from the first item when nothing is selected", "moderate", `${empty}, press Arrow Down.`, () =>
+            until(page, async () => (await isFocused(radio("SMS"))) && (await radio("SMS").getAttribute("aria-checked")) === "true", "SMS is not selected and focused"),
+        );
+        await page.keyboard.press("Tab");
+        await check("Tab leaves the group", "critical", `${empty}, press Arrow Down, then Tab.`, () => until(page, async () => !(await holdsFocus(group)), "Focus is still in the group"));
+    },
     async tooltip(page, audit) {
         const { check } = audit;
         const trigger = example(page, "Basic Usage", page.locator('[id$="-trigger"]'));

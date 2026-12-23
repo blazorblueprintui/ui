@@ -148,6 +148,7 @@ else if (Context.IsPresent)
 
     private ElementReference _contentRef;
     private IAsyncDisposable? _focusTrap;
+    private int _trapVersion;
     private IJSObjectReference? _portalModule;
     private IJSObjectReference? _scrollLockCleanup;
     private IJSObjectReference? _escapeModule;
@@ -272,7 +273,18 @@ else if (Context.IsPresent)
             {
                 try
                 {
-                    _focusTrap = await FocusManager.TrapFocus(_contentRef, InitialFocus, InitialFocusElement);
+                    var version = ++_trapVersion;
+                    var trap = await FocusManager.TrapFocus(_contentRef, InitialFocus, InitialFocusElement);
+                    if (version == _trapVersion)
+                    {
+                        _focusTrap = trap;
+                    }
+                    else
+                    {
+                        // Closed while the trap was being set up. It hides the page behind it, so
+                        // it must not be left open.
+                        await FocusManager.ReleaseTrap(trap, returnFocus: !Context.IsOpen);
+                    }
                 }
                 catch (Exception ex) when (ex is JSDisconnectedException or TaskCanceledException or ObjectDisposedException)
                 {
@@ -475,11 +487,13 @@ else if (Context.IsPresent)
 
     private async Task CleanupJsAsync()
     {
-        // Dispose focus trap
-        if (_focusTrap != null)
+        // Only a close returns focus. Disposal while still open means the page is going away, and
+        // focus must not be moved back into it.
+        _trapVersion++;
+        if (_focusTrap is { } trap)
         {
-            await _focusTrap.DisposeAsync();
             _focusTrap = null;
+            await FocusManager.ReleaseTrap(trap, returnFocus: !Context.IsOpen);
         }
 
         // Unlock body scroll

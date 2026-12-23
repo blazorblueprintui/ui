@@ -7,6 +7,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ---
 
 
+## Unreleased (v4.4.0)
+
+A first round of accessibility fixes, aimed at WCAG 2.2 AA (#686). Most need no change in your app, but several alter markup or behaviour, so read the upgrade notes first.
+
+### Upgrade notes
+
+- **Icons without a name are hidden from screen readers.** Lucide, Heroicons, Feather and Font Awesome icons render `aria-hidden="true"` and no `role="img"`, unless they have an `AriaLabel`, `aria-label`, `aria-labelledby` or `title`. Give an icon that stands alone, such as the only content of a button, a name on the icon or the button. Tests that find icons by the `img` role need another selector. The warning sign for a missing icon is no longer a `role="alert"`; its message is in the `title`.
+- **An open modal hides the page behind it.** While a Dialog, AlertDialog, Sheet, Drawer or `DialogService` dialog is open, the rest of the page is `aria-hidden`, except `aria-live` regions and popups opened from the modal. Tests that look up page content by role while a modal is open will no longer find it. `TrapFocus="false"` and non-modal sheets leave the page as it was.
+- **Closing a modal returns focus.** Focus goes back to where it was before the modal opened, or to the menu button if a menu item opened it. It stays put if the user has already moved it or the page is changing. Code that restored focus by hand can go.
+- **Tooltips stay for at least 300 ms after the pointer leaves**, even with `HideDelay="0"`, so the pointer can move onto them. Escape closes an open tooltip before the dialog around it, so closing that dialog takes a second Escape.
+- **`BbFieldError` is a `role="alert"`.** Screen readers read an error out when it appears. Pass `role="status"` for a quieter announcement, and remove any live region of your own around it, or errors are read twice.
+- **Closed Accordion and Collapsible content is `visibility: hidden`** instead of only having no height, so Tab skips the controls inside. Scripts that focus or measure visible content in a closed panel have to open it first.
+- **`transitionend` no longer fires with reduced motion.** With `prefers-reduced-motion: reduce` or `bb-no-animate`, transitions now last `0s` instead of `0.01ms`. This covers your own elements too, so don't rely on the event to finish work in those modes.
+- **High Contrast mode adds outlines.** With `forced-colors: active`, every element with keyboard focus gets a 2px outline in the system highlight colour, your own elements included. An unlayered `outline` rule in your app can replace it.
+
+### Added
+
+- **Slider, Progress**: `AriaLabel` and `AriaLabelledBy`, on the components and the primitives. The name goes on the element with the role; an `aria-label` on `BbSlider` landed on a wrapper that screen readers ignore.
+- **Focus**: `IFocusManager.ReleaseTrap(trap, returnFocus, fallbackElement)` ends a focus trap and can put focus back. It has a default implementation, so existing implementers still compile.
+- **High Contrast mode**: focus, the highlighted option, and selected, pressed and current states are visible with `forced-colors: active`. Switch thumbs, radio dots, slider and progress bars, carousel dots and notification dots are drawn in system colours, and selected table rows get a highlighted edge.
+
+### Fixed
+
+- **Dialog, AlertDialog, Sheet, Drawer**: closing one puts focus back where it was, including for nested dialogs and dialogs opened from a menu or from code. A keyboard user was left at the top of the page before.
+- **Drawer**: named by its `BbDrawerTitle` and described by its `BbDrawerDescription`. An `aria-label` on `BbDrawerContent` wins over the title.
+- **DropdownMenu, Select, Combobox**: take focus when they open with reduced motion or `bb-no-animate`. The keyboard did not work in them before.
+- **Forms**: errors are announced once when they appear, including those from FileUpload and the RichTextEditor link dialog. With `ShowValidationSummary`, `BbDynamicForm` announces only the summary. A slider in a `BbDynamicForm` is named by its field label.
+- **RadioGroup**: a group with nothing selected, or only a disabled item selected, can be reached with Tab. Focus lands on the first enabled item and the arrow keys move on from it.
+- **Tooltip**: Escape hides it, the pointer can move onto it, and coming back to the trigger during `HideDelay` keeps it open.
+- **DataGrid, DashboardGrid, TreeView**: column filter and menu buttons, the widget remove button and tree item actions appear on keyboard focus, not only on hover.
+
 ## 2026-12-17 (v4.3.0)
 
 ### Upgrade notes
