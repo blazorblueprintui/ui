@@ -95,7 +95,7 @@ Add to `_Imports.razor`:
 | `Color` | `string` | `"currentColor"` | Icon color (CSS color value, inherits from parent by default) |
 | `StrokeWidth` | `double?` | `null` | SVG stroke width (for outline variant only) |
 | `Class` | `string?` | `null` | Additional CSS classes |
-| `AriaLabel` | `string?` | `null` | Accessibility label for screen readers |
+| `AriaLabel` | `string?` | `null` | Accessible name. Without it the icon is hidden from screen readers |
 | `AdditionalAttributes` | `Dictionary<string, object>?` | `null` | Any additional SVG attributes |
 
 ### Icon Variants
@@ -234,7 +234,7 @@ Use Tailwind utility classes (Heroicons are designed for Tailwind):
 
 ### Decorative Icons (Next to Text)
 
-Icons next to text are decorative and don't need labels:
+Icons next to text are decorative and don't need labels. Without `AriaLabel` (or an `aria-label`, `aria-labelledby` or `title` attribute) an icon is hidden from screen readers with `aria-hidden="true"`:
 
 ```razor
 <button>

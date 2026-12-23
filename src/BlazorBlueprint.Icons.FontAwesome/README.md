@@ -95,7 +95,7 @@ Add to `_Imports.razor`:
 | `Size` | `int?` | `16` | Icon width in pixels. Height is scaled proportionally to preserve aspect ratio. |
 | `Color` | `string` | `"currentColor"` | Icon color (any CSS color value, inherits from parent by default) |
 | `Class` | `string?` | `null` | Additional CSS classes |
-| `AriaLabel` | `string?` | `null` | Accessibility label for screen readers |
+| `AriaLabel` | `string?` | `null` | Accessible name. Without it the icon is hidden from screen readers |
 | `AdditionalAttributes` | `Dictionary<string, object>?` | `null` | Any additional SVG attributes |
 
 ### Icon Variants
@@ -220,7 +220,7 @@ Use Tailwind utility classes:
 
 ### Decorative Icons (Next to Text)
 
-Icons next to text are decorative and don't need labels:
+Icons next to text are decorative and don't need labels. Without `AriaLabel` (or an `aria-label`, `aria-labelledby` or `title` attribute) an icon is hidden from screen readers with `aria-hidden="true"`:
 
 ```razor
 <button>

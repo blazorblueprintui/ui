@@ -77,7 +77,7 @@ Add to `_Imports.razor`:
 | `Color` | `string` | `"currentColor"` | Icon color (CSS color value, inherits from parent by default) |
 | `StrokeWidth` | `double` | `2.0` | SVG stroke width (Feather icons designed with 2px strokes) |
 | `Class` | `string?` | `null` | Additional CSS classes |
-| `AriaLabel` | `string?` | `null` | Accessibility label for screen readers |
+| `AriaLabel` | `string?` | `null` | Accessible name. Without it the icon is hidden from screen readers |
 | `AdditionalAttributes` | `Dictionary<string, object>?` | `null` | Any additional SVG attributes |
 
 ### Examples
@@ -185,7 +185,7 @@ Use Tailwind utility classes:
 
 ### Decorative Icons (Next to Text)
 
-Icons next to text are decorative and don't need labels:
+Icons next to text are decorative and don't need labels. Without `AriaLabel` (or an `aria-label`, `aria-labelledby` or `title` attribute) an icon is hidden from screen readers with `aria-hidden="true"`:
 
 ```razor
 <button>
