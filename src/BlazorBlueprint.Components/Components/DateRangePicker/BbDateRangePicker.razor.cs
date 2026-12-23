@@ -241,9 +241,9 @@ public partial class BbDateRangePicker : ComponentBase
     // Pre-computed CSS class constants — eliminates ~168 ClassNames.cn()/TailwindMerge calls per render
     private const string CellEmpty = "bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0";
     private const string CellDefault = "bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative";
-    private const string CellInRange = "bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative bb:bg-accent";
-    private const string CellRangeStart = "bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative bb:rounded-s-md bb:bg-accent";
-    private const string CellRangeEnd = "bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative bb:rounded-e-md bb:bg-accent";
+    private const string CellInRange = "bb-selected bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative bb:bg-accent";
+    private const string CellRangeStart = "bb-selected bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative bb:rounded-s-md bb:bg-accent";
+    private const string CellRangeEnd = "bb-selected bb:h-9 bb:w-9 bb:flex-1 bb:text-center bb:text-sm bb:p-0 bb:relative bb:rounded-e-md bb:bg-accent";
 
     private const string DayBase = "bb:inline-flex bb:h-9 bb:w-full bb:items-center bb:justify-center bb:rounded-md bb:text-sm bb:font-normal bb:ring-offset-background bb:transition-colors bb:focus-visible:outline-none bb:focus-visible:ring-2 bb:focus-visible:ring-ring bb:focus-visible:ring-offset-2 bb:disabled:pointer-events-none bb:disabled:opacity-50";
     private const string DayDefault = DayBase + " bb:hover:bg-accent bb:hover:text-accent-foreground";
@@ -672,7 +672,7 @@ public partial class BbDateRangePicker : ComponentBase
     {
         return ClassNames.cn(
             "bb:whitespace-nowrap bb:shrink-0 bb:justify-start",
-            isSelected ? "bb:bg-primary bb:text-primary-foreground bb:hover:bg-primary bb:hover:text-primary-foreground" : null
+            isSelected ? "bb-selected bb:bg-primary bb:text-primary-foreground bb:hover:bg-primary bb:hover:text-primary-foreground" : null
         );
     }
 

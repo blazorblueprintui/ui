@@ -147,7 +147,7 @@ public partial class BbRadioGroupItem<TValue> : ComponentBase
     /// Gets the computed CSS classes for the inner circle indicator.
     /// </summary>
     private string CircleIndicatorClass => ClassNames.cn(
-        "bb:h-2 bb:w-2 bb:rounded-full bb:bg-background",
+        "bb:h-2 bb:w-2 bb:rounded-full bb:bg-background bb:forced-colors:bg-[CanvasText]!",
         !IsChecked ? "bb:scale-0" : null,
         "bb:transition-transform bb:duration-100"
     );

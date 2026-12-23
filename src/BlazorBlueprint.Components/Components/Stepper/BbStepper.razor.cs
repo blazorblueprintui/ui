@@ -344,8 +344,8 @@ public partial class BbStepper : ComponentBase, IAsyncDisposable
         "bb:border-2 bb:text-sm bb:font-medium bb:transition-colors",
         state switch
         {
-            StepState.Active => "bb:border-primary bb:bg-primary bb:text-primary-foreground",
-            StepState.Completed => "bb:border-primary bb:bg-primary bb:text-primary-foreground",
+            StepState.Active => "bb-selected bb:border-primary bb:bg-primary bb:text-primary-foreground",
+            StepState.Completed => "bb-selected bb:border-primary bb:bg-primary bb:text-primary-foreground",
             StepState.Error => "bb:border-destructive bb:bg-destructive bb:text-destructive-foreground",
             StepState.Skipped => "bb:border-muted-foreground/50 bb:text-muted-foreground",
             _ => "bb:border-muted-foreground/25 bb:text-muted-foreground"
@@ -370,7 +370,7 @@ public partial class BbStepper : ComponentBase, IAsyncDisposable
     private string ConnectorCssClass(StepState state) => ClassNames.cn(
         "bb:transition-colors",
         IsVertical ? "bb:ms-[15px] bb:h-8 bb:w-0.5" : "bb:mx-2 bb:mt-4 bb:h-0.5 bb:flex-1",
-        state == StepState.Completed ? "bb:bg-primary" : "bb:bg-border"
+        state == StepState.Completed ? "bb:bg-primary bb:forced-colors:bg-[Highlight]!" : "bb:bg-border bb:forced-colors:bg-[CanvasText]!"
     );
 
     private string ContentCssClass => ClassNames.cn(

@@ -1016,13 +1016,48 @@
     outline-offset: 2px;
   }
 
-  [role="option"][data-focused="true"] {
+  [role="option"]:is([data-focused="true"], [data-active="true"]) {
     outline: 2px solid Highlight;
   }
 
   /* These fill or sit in a box that scrolls or clips, so the outline goes inside their edge. */
   :is([role="option"], [role="listbox"], [role="tabpanel"], [role^="menuitem"], [role="row"], [role="gridcell"], pre, textarea, input:not([type="checkbox"], [type="radio"])) {
     outline-offset: -2px;
+  }
+
+  /* Selected and pressed controls are otherwise marked only by a background. `bb-selected` is for
+     the ones with no ARIA state to match. The class test leaves an app's own controls alone. Small
+     solid parts (Switch thumb, Slider fill) use forced-colors: utilities instead, important because
+     a stylesheet loaded later (PdfViewer) repeats the plain ones they replace. */
+  .bb-selected,
+  [class*="bb:"]:is(
+    [role="tab"][aria-selected="true"],
+    [role="gridcell"][aria-selected="true"],
+    [aria-pressed="true"],
+    [data-state="on"],
+    a[aria-current="page"],
+    button[aria-current="page"]
+  ) {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+
+    & * {
+      background-color: transparent;
+      color: inherit;
+    }
+
+    /* Highlight on Highlight would hide the focus outline. */
+    &:focus-visible,
+    & :focus-visible {
+      outline-color: HighlightText;
+      outline-offset: -4px;
+    }
+  }
+
+  /* A row can hold anything, so it gets an edge rather than a fill. */
+  tr[class*="bb:"][aria-selected="true"] > :first-child {
+    border-inline-start: 4px solid Highlight;
   }
 }
 
