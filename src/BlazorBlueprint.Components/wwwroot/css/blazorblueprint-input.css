@@ -968,6 +968,10 @@
 /* Global animation disable — add class="bb-no-animate" to <html> to turn off
    transitions and decorative animations.
 
+   Transitions get 0s, not a tiny duration: every element has `transition-property: all` by
+   default, so any duration above zero makes `visibility` transition too. An overlay is then still
+   hidden at the moment it is revealed, and cannot take focus.
+
    Looping status indicators are exempt: spinners (.animate-spin) and pulse
    (.animate-pulse) communicate ongoing work, not decoration, so freezing them
    would misrepresent state. Both BB's prefixed form and a consumer's bare form
@@ -978,21 +982,22 @@
   .bb-no-animate *:not(.animate-spin, .bb\:animate-spin, .animate-pulse, .bb\:animate-pulse, .bb-animate-keep)::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
 
 } /* end @layer bb */
 
 /* Accessibility — respect user's reduced-motion preference.
-   Left UNLAYERED on purpose so it cannot be defeated by any layered rule. */
+   Left UNLAYERED on purpose so it cannot be defeated by any layered rule.
+   Transitions get 0s for the reason given at .bb-no-animate. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
   }
 }
 
