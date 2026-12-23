@@ -652,6 +652,11 @@
     transition-timing-function: var(--tw-ease, var(--bb-default-transition-timing-function));
     transition-duration: var(--tw-duration, var(--bb-default-transition-duration));
   }
+
+  /* A closing panel stays visible until it has collapsed. */
+  .bb\:data-\[state\=closed\]\:transition-\[grid-template-rows\,visibility\][data-state="closed"] {
+    transition-property: grid-template-rows, visibility;
+  }
 }
 
 /* AspectRatio component - content wrapper fills parent and children fill wrapper */
@@ -998,6 +1003,26 @@
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0s !important;
+  }
+}
+
+/* Accessibility — forced colours (Windows High Contrast). That mode removes box-shadow and replaces
+   backgrounds, which is how components show focus (rings) and the highlighted option (accent), so
+   both get an outline. Left UNLAYERED so it beats every outline-none utility; an app's own
+   unlayered outline can still replace it. */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  [role="option"][data-focused="true"] {
+    outline: 2px solid Highlight;
+  }
+
+  /* These fill or sit in a box that scrolls or clips, so the outline goes inside their edge. */
+  :is([role="option"], [role="listbox"], [role="tabpanel"], [role^="menuitem"], [role="row"], [role="gridcell"], pre, textarea, input:not([type="checkbox"], [type="radio"])) {
+    outline-offset: -2px;
   }
 }
 
