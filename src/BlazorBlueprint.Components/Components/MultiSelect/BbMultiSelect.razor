@@ -6,7 +6,8 @@
 <CascadingValue Value="this" IsFixed="true">
 <div class="@ContainerClass" @attributes="AdditionalAttributes">
     <BbPopover Open="_isOpen" OpenChanged="HandleOpenChanged" RestoreFocusOnClose="_restoreFocusOnClose">
-        <BbPopoverTrigger AsChild="false" role="combobox" aria-label="@AriaLabel"
+        <div class="@TriggerCssClass" aria-invalid="@(EffectiveInvalid ? "true" : null)">
+            <BbPopoverTrigger AsChild="false" role="combobox" aria-label="@AriaLabel"
                         aria-expanded="@_isOpen.ToString().ToLower()"
                         aria-controls="@($"{Id}-listbox")"
                         aria-haspopup="listbox"
@@ -14,9 +15,11 @@
                         aria-describedby="@AriaDescribedBy"
                         aria-invalid="@(EffectiveInvalid ? "true" : null)"
                         disabled="@Disabled"
-                        class="@TriggerCssClass"
+                        class="bb:absolute bb:inset-0 bb:rounded-[inherit] bb:focus-visible:outline-none bb:focus-visible:ring-2 bb:focus-visible:ring-ring bb:focus-visible:ring-offset-2"
                         @attributes="triggerButtonAttributes">
-            <div class="@TagListClass">
+                <span class="bb:sr-only">@(HasSelectedItems ? string.Join(", ", SelectedValues.Select(GetDisplayText)) : EffectivePlaceholder)</span>
+            </BbPopoverTrigger>
+            <div class="@TagListClass bb:pointer-events-none bb:relative">
                 @if (HasSelectedItems)
                 {
                     @foreach (var value in SelectedValues.Take(MaxDisplayTags))
@@ -24,7 +27,8 @@
                         <BbBadge @key="value" Variant="BadgeVariant.Secondary" Class="@TagBadgeClass">
                             @GetDisplayText(value)
                             <button type="button"
-                                    class="@TagRemoveButtonCssClass"
+                                    class="@TagRemoveButtonCssClass bb:pointer-events-auto"
+                                    disabled="@Disabled"
                                     aria-label="@Localizer["MultiSelect.Remove", GetDisplayText(value)]"
                                     @onclick="GetRemoveHandler(value)"
                                     @onclick:stopPropagation="true">
@@ -44,7 +48,7 @@
                     <span class="bb:text-muted-foreground">@EffectivePlaceholder</span>
                 }
             </div>
-            <div class="bb:flex bb:shrink-0 bb:items-center bb:gap-1 bb:ms-2">
+            <div class="bb:flex bb:shrink-0 bb:items-center bb:gap-1 bb:ms-2 bb:pointer-events-none bb:relative">
                 @if (HasSelectedItems && OverflowCount > 0 && SingleLine)
                 {
                     <span class="bb:shrink-0 bb:whitespace-nowrap bb:text-xs bb:text-muted-foreground">@Localizer["MultiSelect.More", OverflowCount]</span>
@@ -52,7 +56,8 @@
                 @if (HasSelectedItems)
                 {
                     <button type="button"
-                            class="bb:rounded-sm bb:opacity-70 bb:hover:opacity-100 bb:focus:outline-none"
+                            class="bb:pointer-events-auto bb:rounded-sm bb:opacity-70 bb:hover:opacity-100 bb:focus:outline-none"
+                            disabled="@Disabled"
                             aria-label="@Localizer["MultiSelect.Clear"]"
                             @onclick="ClearAll"
                             @onclick:stopPropagation="true">
@@ -61,7 +66,7 @@
                 }
                 <LucideIcon Name="chevron-down" Size="16" Class="bb:h-4 bb:w-4 bb:shrink-0 bb:opacity-50" />
             </div>
-        </BbPopoverTrigger>
+        </div>
 
         <BbPopoverContent Side="@PopoverSide.Bottom"
                         Align="@PopoverAlign.Start"

@@ -940,6 +940,7 @@ public partial class BbMultiSelect<TValue> : ComponentBase, IAsyncDisposable
     /// Uses caching to avoid recomputation on every render.
     /// </summary>
     private string TriggerCssClass => ClassNames.cn(
+        "bb:relative bb:has-[:disabled]:opacity-50",
         "bb:inline-flex bb:items-center bb:justify-between bb:rounded-md bb:text-sm bb:font-medium",
         "bb:transition-colors bb:focus-visible:outline-none bb:focus-visible:ring-2 bb:focus-visible:ring-ring",
         "bb:disabled:opacity-50 bb:disabled:pointer-events-none",
