@@ -83,6 +83,12 @@ public partial class BbFormFieldMultiSelect<TValue> : FormFieldBase
     public bool ShowSelectAll { get; set; } = true;
 
     /// <summary>
+    /// Keeps the trigger on one row at a fixed height when enabled.
+    /// </summary>
+    [Parameter]
+    public bool SingleLine { get; set; }
+
+    /// <summary>
     /// Gets or sets the label for the Clear button.
     /// When null, the inner multi-select uses IBbLocalizer with key "MultiSelect.Clear" ("Clear").
     /// </summary>

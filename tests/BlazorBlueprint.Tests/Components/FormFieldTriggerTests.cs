@@ -14,6 +14,20 @@ public class FormFieldTriggerTests
 {
     private static readonly SelectOption<string>[] Options = [new("a", "Alpha")];
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MultiSelectForwardsSingleLine(bool singleLine)
+    {
+        await using var context = CreateContext();
+
+        var cut = context.Render<BbFormFieldMultiSelect<string>>(parameters => parameters
+            .Add(p => p.Options, Options)
+            .Add(p => p.SingleLine, singleLine));
+
+        Assert.Equal(singleLine, cut.FindComponent<BbMultiSelect<string>>().Instance.SingleLine);
+    }
+
     private sealed class Model
     {
         public string? Fruit { get; set; }
