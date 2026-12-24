@@ -11,7 +11,68 @@
 export function resolveThemeColors(option, contextElement) {
   if (!option || !contextElement) return option;
   const resolved = applyPageFont(deepResolve(structuredClone(option), contextElement), contextElement);
-  return applyLineDots(resolved, contextElement);
+  return applyLineDots(applyInactiveLegendColors(resolved, contextElement), contextElement);
+}
+
+/** The colour the chart sits on. */
+function surfaceColor(style) {
+  return convertToUsableColor(
+    style.getPropertyValue('--bb-surface').trim() || style.getPropertyValue('--background').trim() || '#fff');
+}
+
+/**
+ * Greys a hidden series' legend entry with the theme's muted colour (#688). ECharts' own fixed
+ * #ccc is close to the normal text colour on a dark card. The mix is solid, as a transparent
+ * colour would show darker where the ring overlaps the line.
+ * @param {object} option - Resolved ECharts option
+ * @param {HTMLElement} el - The chart's element
+ * @returns {object}
+ */
+function applyInactiveLegendColors(option, el) {
+  const legend = option?.legend;
+  if (!legend || typeof legend !== 'object' || Array.isArray(legend)) return option;
+  const style = getComputedStyle(el);
+  const muted = style.getPropertyValue('--muted-foreground').trim();
+  if (!muted) return option;
+
+  const color = convertToUsableColor(
+    `color-mix(in srgb, ${convertToUsableColor(muted)} 45%, ${surfaceColor(style)})`);
+  legend.inactiveColor ??= color;
+  legend.inactiveBorderColor ??= color;
+  legend.lineStyle = { ...legend.lineStyle, inactiveColor: legend.lineStyle?.inactiveColor ?? color };
+  return option;
+}
+
+/** A ring with a 2px stroke, as an ECharts image symbol `box` pixels wide. */
+function ringSymbol(box, fill, stroke) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}" viewBox="0 0 ${box} ${box}">`
+    + `<circle cx="${box / 2}" cy="${box / 2}" r="${box / 2 - 1}" fill="${fill}" stroke="${stroke}" stroke-width="2"/></svg>`;
+  return `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+}
+
+/**
+ * Has the legend draw a line's own legend ring rather than its points' image (#688). ECharts
+ * can't recolour an image as it does its own symbols, and stretches it to the legend's size.
+ * The legend reads the series' symbol, so that becomes the ring for the series' current state,
+ * shown or hidden, and each point is given the point's image. A visual stage runs on every
+ * update, before anything is drawn, so this covers clicks on the legend too.
+ * @param {object} echarts - The ECharts library; call before creating a chart
+ */
+export function registerLegendRings(echarts) {
+  echarts.registerVisual({
+    seriesType: 'line',
+    // Hidden series too: the legend still draws them.
+    performRawSeries: true,
+    reset(series, ecModel) {
+      const rings = series.get('bbLegendRings');
+      if (!rings) return;
+      const hidden = ecModel.isSeriesFiltered(series);
+      series.getData().setVisual('symbol', hidden ? rings.hidden : rings.shown);
+      if (hidden) return;
+      const point = series.get('symbol');
+      return { dataEach: (data, index) => data.setItemVisual(index, 'symbol', point) };
+    }
+  });
 }
 
 /**
@@ -30,8 +91,10 @@ function applyLineDots(option, el) {
   if (lines.length === 0) return option;
 
   const style = getComputedStyle(el);
-  const surface = convertToUsableColor(
-    style.getPropertyValue('--bb-surface').trim() || style.getPropertyValue('--background').trim() || '#fff');
+  const surface = surfaceColor(style);
+  // ECharts draws a line's symbol in the legend at 0.8 of the item's height, 14 by default.
+  const legendBox = (option.legend?.itemHeight ?? 14) * 0.8;
+  const inactive = option.legend?.inactiveBorderColor ?? '#ccc';
   const palette = Array.isArray(option.color) ? option.color : [];
   const paletteIndex = paletteIndexer(option.series);
 
@@ -44,9 +107,11 @@ function applyLineDots(option, el) {
     // ECharts draws its own ring.
     const size = (typeof series.symbolSize === 'number' ? series.symbolSize : 4);
     const box = size + 2;
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${box}" height="${box}" viewBox="0 0 ${box} ${box}">`
-      + `<circle cx="${box / 2}" cy="${box / 2}" r="${size / 2}" fill="${surface}" stroke="${color}" stroke-width="2"/></svg>`;
-    series.symbol = `image://data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    series.symbol = ringSymbol(box, surface, color);
+    series.bbLegendRings = {
+      shown: ringSymbol(legendBox, surface, color),
+      hidden: ringSymbol(legendBox, surface, inactive)
+    };
     series.symbolSize = box;
     // The line and the tooltip's mark take the colour the palette would have given.
     series.lineStyle = { ...(series.lineStyle || {}), color: series.lineStyle?.color ?? color };
