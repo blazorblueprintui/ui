@@ -80,6 +80,26 @@ function toClickArgs(params) {
 }
 
 /**
+ * Makes WebKit paint each frame of a clip's animation, such as the reveal of a line (#696).
+ * ECharts grows the shape inside a <clipPath>, and WebKit can go on painting what it clips with
+ * the old shape, which leaves the line cut off once the animation ends. Re-attaching the shape
+ * makes it notice.
+ * @param {any} chart - ECharts instance
+ * @param {HTMLElement} element - The chart's element
+ */
+function repaintChangedClips(chart, element) {
+  const shapes = new WeakMap();
+  chart.getZr().on('rendered', () => {
+    for (const clip of element.querySelectorAll('clipPath')) {
+      const shape = clip.innerHTML;
+      if (shapes.get(clip) === shape) continue;
+      shapes.set(clip, shape);
+      clip.append(...clip.childNodes);
+    }
+  });
+}
+
+/**
  * Initialize an ECharts instance on a DOM element.
  * @param {string} chartId - Unique chart identifier (matches element id)
  * @param {object} option - ECharts option object (JSON from C#)
@@ -103,6 +123,7 @@ export async function initialize(chartId, option, dotNetRef) {
   pendingInitializations.delete(chartId);
 
   const chart = echarts.init(element, null, { renderer: 'svg' });
+  repaintChangedClips(chart, element);
 
   // Resolve CSS variables and set options
   const resolvedOption = resolveThemeColors(prepareWorldMap(option, element), element);
