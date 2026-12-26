@@ -1,7 +1,7 @@
 // echarts-renderer.js
 // Manages ECharts instance lifecycle: create, update, resize, dispose
 
-import { resolveThemeColors, watchThemeChanges } from './chart-theme.js';
+import { registerLegendRings, resolveThemeColors, watchThemeChanges } from './chart-theme.js';
 import { ensureWorldMap, prepareWorldMap, resizeWorldMap } from './world-map.js';
 import { applyNumberFormats } from './chart-number-format.js';
 
@@ -25,6 +25,7 @@ async function loadECharts() {
 
   // Check for globally loaded ECharts first (e.g., via <script> tag)
   if (window.echarts) {
+    registerLegendRings(window.echarts);
     echartsLib = window.echarts;
     return echartsLib;
   }
@@ -34,6 +35,7 @@ async function loadECharts() {
       // Resolve relative to this module's own URL
       const libPath = new URL('../lib/echarts/echarts.min.js', import.meta.url).href;
       const mod = await import(libPath);
+      registerLegendRings(mod);
       return mod;
     })();
   }
