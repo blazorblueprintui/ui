@@ -327,7 +327,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
                 series.Emphasis = new EChartsEmphasisOption
                 {
                     Focus = "none",
-                    ItemStyle = new EChartsItemStyleOption { Color = WithOpacity(color, hover) }
+                    ItemStyle = new EChartsItemStyleOption { Color = HoverFill(color, hover, style) }
                 };
             }
 
@@ -343,7 +343,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
                 var pointColor = pointStyle.GetValueOrDefault("color") as string ?? color;
                 if (style.FillOpacity is { } fill && pointColor is not null)
                 {
-                    pointStyle["color"] = WithOpacity(pointColor, fill);
+                    pointStyle["color"] = FadedFill(pointColor, fill);
                 }
 
                 if (style.BorderWidth is { } width)
@@ -356,7 +356,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
                 {
                     point["emphasis"] = new Dictionary<string, object?>
                     {
-                        ["itemStyle"] = new Dictionary<string, object?> { ["color"] = WithOpacity(pointColor, pointHover) }
+                        ["itemStyle"] = new Dictionary<string, object?> { ["color"] = HoverFill(pointColor, pointHover, style) }
                     };
                 }
             }
@@ -367,7 +367,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
     {
         if (style.FillOpacity is { } fill && color is not null)
         {
-            itemStyle.Color = WithOpacity(color, fill);
+            itemStyle.Color = FadedFill(color, fill);
         }
 
         if (style.BorderWidth is { } width)
@@ -376,6 +376,35 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
             itemStyle.BorderColor = style.BorderColor ?? color;
         }
     }
+
+    /// <summary>
+    /// A bar's fill at the given opacity, with the tooltip's dot left in the full colour (#689).
+    /// ECharts gives the dot the bar's fill, or a gradient's first stop. So this is a gradient of
+    /// one flat colour, whose first stop is the full colour and has no width. It starts a bar's
+    /// height above the bar, since at the bar's edge antialiasing could show that stop as a line.
+    /// </summary>
+    private static EChartsLinearGradient FadedFill(string color, double opacity)
+    {
+        var faded = WithOpacity(color, opacity);
+        return new EChartsLinearGradient
+        {
+            Y = -1,
+            Y2 = 1,
+            ColorStops =
+            [
+                new EChartsColorStop { Offset = 0, Color = color },
+                new EChartsColorStop { Offset = 0, Color = faded },
+                new EChartsColorStop { Offset = 1, Color = faded }
+            ]
+        };
+    }
+
+    /// <summary>
+    /// The fill under the pointer: the same kind as the bar's own fill, because ECharts doesn't
+    /// animate between a gradient and a plain colour.
+    /// </summary>
+    private static object HoverFill(string color, double opacity, BarStyle style) =>
+        style.FillOpacity is null ? WithOpacity(color, opacity) : FadedFill(color, opacity);
 
     /// <summary>
     /// The palette colour ECharts gives the series at <paramref name="index"/>. ECharts hands out

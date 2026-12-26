@@ -16,7 +16,7 @@ function boxes(locator, selector) {
             const r = el.getBoundingClientRect();
             return {
                 left: r.left - origin.left, right: r.right - origin.left, text: el.textContent,
-                fill: el.getAttribute('fill'), fillOpacity: el.getAttribute('fill-opacity'), stroke: el.getAttribute('stroke')
+                fill: el.getAttribute('fill'), stroke: el.getAttribute('stroke')
             };
         });
     }, selector);
@@ -42,8 +42,15 @@ test('#670 an outlined bar has a faded fill and a solid outline', async ({ page 
     const host = chart(page, 'outlined-bar-chart');
     await ready(host);
 
-    // ECharts' SVG writes a colour's alpha as fill-opacity.
-    const bars = (await boxes(host, 'svg path')).filter(p => p.fillOpacity !== null);
+    // The fill is a flat gradient (#689); ECharts' SVG writes a colour's alpha as stop-opacity.
+    const bars = await host.evaluate(el => [...el.querySelectorAll('svg path[fill^="url(#"]')].map(path => {
+        const stops = el.querySelectorAll(`${path.getAttribute('fill').slice(4, -1)} stop`);
+        const last = stops[stops.length - 1];
+        return {
+            stroke: path.getAttribute('stroke'),
+            fill: last.getAttribute('stop-color'), fillOpacity: last.getAttribute('stop-opacity')
+        };
+    }));
     expect(bars.length).toBe(6);
     expect(Number(bars[0].fillOpacity)).toBeCloseTo(0.25, 2);
     // The outline is the same colour at full strength.
@@ -76,6 +83,19 @@ test('#670 tooltips carry the bb-chart-tooltip class', async ({ page }) => {
     const box = await host.boundingBox();
     await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
     await expect(host.locator('.bb-chart-tooltip')).toBeVisible();
+});
+
+test('#689 the tooltip dot of a faded bar keeps the full colour', async ({ page }) => {
+    await page.goto('/charts/bar', { waitUntil: 'networkidle' });
+    const host = chart(page, 'outlined-bar-chart');
+    await ready(host);
+    await host.scrollIntoViewIfNeeded();
+    const box = await host.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+
+    const dot = host.locator('.bb-chart-tooltip span[style*="background-color"]').first();
+    await expect(dot).toBeVisible();
+    expect(await dot.evaluate(el => getComputedStyle(el).backgroundColor)).toMatch(/^rgb\(/);
 });
 
 for (const scheme of ['light', 'dark']) {
