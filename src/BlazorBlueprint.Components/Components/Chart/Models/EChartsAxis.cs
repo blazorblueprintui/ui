@@ -110,6 +110,18 @@ internal sealed class EChartsAxisLabelOption
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? Rotate { get; set; }
 
+    [JsonPropertyName("alignMinLabel")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AlignMinLabel { get; set; }
+
+    [JsonPropertyName("alignMaxLabel")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? AlignMaxLabel { get; set; }
+
+    [JsonPropertyName("showMinLabel")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? ShowMinLabel { get; set; }
+
     [JsonPropertyName("formatter")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Formatter { get; set; }

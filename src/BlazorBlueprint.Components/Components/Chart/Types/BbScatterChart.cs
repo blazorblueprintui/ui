@@ -34,7 +34,7 @@ public class BbScatterChart : BbChartBase
             Left = "12",
             Right = "12",
             Top = "10",
-            Bottom = "0",
+            Bottom = "4",
             ContainLabel = true
         };
 

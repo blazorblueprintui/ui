@@ -171,6 +171,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
         ApplyHiddenSeries(option);
         ApplyReferenceLines(option);
         AdjustLayoutForLegend(option);
+        KeepEndLabelsInside(option);
 
         return option;
     }
@@ -497,8 +498,7 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
         if (option.Grid is { SetByComponent: false } grid)
         {
             var side = onLeft ? grid.Left : grid.Right;
-            var margin = int.TryParse(side, NumberStyles.Integer, CultureInfo.InvariantCulture, out var px) ? px : 12;
-            var room = (margin + width).ToString(CultureInfo.InvariantCulture);
+            var room = (MarginInPixels(side) + width).ToString(CultureInfo.InvariantCulture);
             if (onLeft)
             {
                 grid.Left = room;
@@ -531,6 +531,64 @@ public abstract partial class BbChartBase : ComponentBase, IAsyncDisposable
         var longest = names.Count == 0 ? 0 : names.Max(n => n.Length);
         return Math.Clamp((longest * 7) + 40, 48, 240);
     }
+
+    /// <summary>
+    /// Keeps the first and last labels of the horizontal axis inside the chart (#680). ECharts
+    /// centres each label on its tick, so where the axis runs to the edge of the plot, half of an
+    /// end label has to fit in the grid's margin. One that may not fit starts or ends at the edge
+    /// of the plot instead. Runs after <see cref="AdjustLayoutForLegend"/>, which can widen a margin.
+    /// </summary>
+    private static void KeepEndLabelsInside(EChartsOption option)
+    {
+        // Rotated labels already hang from one end, so aligning them would push them into the plot.
+        if (option.Grid is not { } grid
+            || option.XAxis is not { Show: not false, AxisLabel: { Show: not false, Rotate: null or 0 } label } axis)
+        {
+            return;
+        }
+
+        // With a boundary gap, a category's label sits in the middle of its band, not at the edge.
+        var isCategory = axis.Type is null or "category";
+        if (isCategory && axis.BoundaryGap is not false)
+        {
+            return;
+        }
+
+        var categories = isCategory ? axis.Data : null;
+        var fontSize = label.FontSize ?? 12;
+
+        if (HalfLabelWidth(categories?.FirstOrDefault(), fontSize) > MarginInPixels(grid.Left))
+        {
+            label.AlignMinLabel = "left";
+
+            // When only two labels fit and they overlap, ECharts drops both unless one is preferred.
+            // A time axis hides its first label by default, because it can fall between two ticks.
+            label.ShowMinLabel = axis.Type == "time" ? null : true;
+        }
+
+        if (HalfLabelWidth(categories?.LastOrDefault(), fontSize) > MarginInPixels(grid.Right))
+        {
+            label.AlignMaxLabel = "right";
+        }
+    }
+
+    /// <summary>
+    /// Half a label's width, at about 7px a character for a 12px font and a full em for East Asian
+    /// characters. The browser writes the labels of a value or time axis, so for those
+    /// (<paramref name="text"/> is null) it assumes a long number.
+    /// </summary>
+    private static double HalfLabelWidth(string? text, int fontSize)
+    {
+        const int longNumber = 12;
+        var ems = text is null
+            ? longNumber * 7 / 12.0
+            : text.Sum(c => c >= '\u1100' ? 1 : 7 / 12.0);
+        return ems * fontSize / 2;
+    }
+
+    /// <summary>A grid margin in pixels. A percentage isn't known here, so it counts as the default 12.</summary>
+    private static int MarginInPixels(string? margin) =>
+        int.TryParse(margin, NumberStyles.Integer, CultureInfo.InvariantCulture, out var px) ? px : 12;
 
     private static void ShrinkPieRadius(EChartsSeriesOption series, double scale)
     {

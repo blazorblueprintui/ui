@@ -438,7 +438,7 @@ XAxis also has: `LabelInside` (`bool`), `BoundaryGap` (`bool?`).
 | `Left` | `string` | `"12"` | Distance from left |
 | `Right` | `string` | `"12"` | Distance from right |
 | `Top` | `string` | `"0"` | Distance from top |
-| `Bottom` | `string` | `"0"` | Distance from bottom |
+| `Bottom` | `string` | `"4"` | Distance from bottom |
 | `ContainLabel` | `bool` | `true` | Grid area contains axis labels |
 
 ### ChartTooltip
